@@ -1,0 +1,84 @@
+import Link from "next/link";
+import { Logo } from "@/components/logo";
+import { SITE } from "@/lib/constants";
+
+const columns = [
+  {
+    title: "Kupowanie",
+    links: [
+      { label: "Wszystkie samochody", href: "/samochody" },
+      { label: "Brykado Deal", href: "/samochody?deal=1" },
+      { label: "Auta z Proof", href: "/samochody?proof=1" },
+      { label: "Auta na zamianę", href: "/zamiana" },
+    ],
+  },
+  {
+    title: "Sprzedawanie",
+    links: [
+      { label: "Wystaw za darmo", href: "/panel/ogloszenia/dodaj" },
+      { label: "Jak działa Brykado", href: "/jak-to-dziala" },
+      { label: "Dla komisów i dealerów", href: "/dla-dealerow" },
+      { label: "Bezpieczeństwo", href: "/bezpieczenstwo" },
+    ],
+  },
+  {
+    title: "Systemy Brykado",
+    links: [
+      { label: "Brykado Deal", href: "/deal" },
+      { label: "Brykado Proof", href: "/proof" },
+      { label: "Brykado Swap", href: "/swap" },
+      { label: "Pomoc i FAQ", href: "/pomoc" },
+    ],
+  },
+];
+
+export function Footer() {
+  return (
+    <footer className="site-footer">
+      <div className="container footer-top">
+        <div className="footer-brand">
+          <Logo tone="light" />
+          <p>
+            Kupuj. Sprzedawaj. Negocjuj. Zamieniaj. Marketplace samochodowy, który daje
+            więcej możliwości bez opłat za ogłoszenia.
+          </p>
+          <div className="footer-zero">
+            <strong>0 zł</strong>
+            <span>za ogłoszenie. Zawsze.</span>
+          </div>
+        </div>
+        <div className="footer-columns">
+          {columns.map((column) => (
+            <div key={column.title} className="footer-column">
+              <h3>{column.title}</h3>
+              {column.links.map((link) => (
+                <Link key={link.href + link.label} href={link.href}>
+                  {link.label}
+                </Link>
+              ))}
+            </div>
+          ))}
+          <div className="footer-column">
+            <h3>Kontakt</h3>
+            <a href="mailto:kontakt@brykado.pl">kontakt@brykado.pl</a>
+            <span>Pon.–pt. 9:00–17:00</span>
+            <Link href="/bezpieczenstwo">Zasady bezpieczeństwa</Link>
+            <Link href="/pomoc">Centrum pomocy</Link>
+          </div>
+        </div>
+      </div>
+      <div className="container footer-bottom">
+        <div className="footer-legal">
+          <span>© {new Date().getFullYear()} BRYKADO</span>
+          <Link href="/regulamin">Regulamin</Link>
+          <Link href="/polityka-prywatnosci">Polityka prywatności</Link>
+          <Link href="/cookies">Cookies</Link>
+        </div>
+        <p className="footer-note">
+          {SITE.domain} · Ogłoszenia wystawia się bezpłatnie. Nie pobieramy prowizji od
+          sprzedaży. Platforma nie jest stroną transakcji.
+        </p>
+      </div>
+    </footer>
+  );
+}
