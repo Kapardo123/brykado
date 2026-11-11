@@ -1,15 +1,31 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, Expand, Play, X } from "lucide-react";
+import { Camera, ChevronLeft, ChevronRight, Expand, Play, X } from "lucide-react";
 import type { ListingMedia } from "@/lib/types";
+
+function GalleryOwnerHint({ editHref }: { editHref?: string }) {
+  if (!editHref) return null;
+  return (
+    <div className="gallery-owner-hint">
+      <Camera size={16} />
+      <span>Dodaj więcej zdjęć, aby zwiększyć zainteresowanie ogłoszeniem.</span>
+      <Link href={editHref}>Uzupełnij galerię</Link>
+    </div>
+  );
+}
 
 export function ListingGallery({
   media,
   title,
+  isOwner = false,
+  editHref,
 }: {
   media: ListingMedia[];
   title: string;
+  isOwner?: boolean;
+  editHref?: string;
 }) {
   const [open, setOpen] = useState(false);
   const [index, setIndex] = useState(0);
@@ -31,14 +47,16 @@ export function ListingGallery({
 
   if (!media.length) {
     return (
-      <div className="gallery-main">
-        <div className="gallery-empty">Brak zdjęć</div>
+      <div className="listing-gallery">
+        <div className="gallery-main">
+          <div className="gallery-empty">Brak zdjęć</div>
+        </div>
+        {isOwner ? <GalleryOwnerHint editHref={editHref} /> : null}
       </div>
     );
   }
 
   const current = media[Math.min(index, media.length - 1)];
-  const main = media[0];
 
   function move(direction: number) {
     setIndex((value) => (value + direction + media.length) % media.length);
@@ -48,33 +66,47 @@ export function ListingGallery({
     <>
       <div className="listing-gallery">
         <div className="gallery-main">
-          {main.kind === "video" ? (
-            <video src={main.url} controls preload="metadata" aria-label={`${title} — film`} />
+          {current.kind === "video" ? (
+            <video src={current.url} controls preload="metadata" aria-label={`${title} — film`} />
           ) : (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={main.url} alt={`${title} — zdjęcie 1`} fetchPriority="high" />
+            <img src={current.url} alt={`${title} — zdjęcie ${index + 1}`} fetchPriority="high" />
           )}
           <button
             type="button"
             className="gallery-main-open"
-            onClick={() => {
-              setIndex(0);
-              setOpen(true);
-            }}
+            onClick={() => setOpen(true)}
             aria-label="Powiększ galerię"
           />
+          {media.length > 1 ? (
+            <>
+              <button
+                type="button"
+                className="gallery-main-arrow prev"
+                onClick={() => move(-1)}
+                aria-label="Poprzednie zdjęcie"
+              >
+                <ChevronLeft size={20} />
+              </button>
+              <button
+                type="button"
+                className="gallery-main-arrow next"
+                onClick={() => move(1)}
+                aria-label="Następne zdjęcie"
+              >
+                <ChevronRight size={20} />
+              </button>
+            </>
+          ) : null}
           <button
             type="button"
             className="icon-button gallery-expand"
-            onClick={() => {
-              setIndex(0);
-              setOpen(true);
-            }}
+            onClick={() => setOpen(true)}
             aria-label="Otwórz galerię pełnoekranową"
           >
             <Expand size={17} />
           </button>
-          <span className="gallery-count">1 / {media.length}</span>
+          <span className="gallery-count">{index + 1} / {media.length}</span>
         </div>
         {media.length > 1 ? (
           <div className="gallery-thumbs" aria-label="Miniatury zdjęć">
@@ -82,12 +114,9 @@ export function ListingGallery({
               <button
                 key={item.id}
                 type="button"
-                className={`gallery-thumb${itemIndex === 0 ? " active" : ""}`}
-                onClick={() => {
-                  setIndex(itemIndex);
-                  setOpen(true);
-                }}
-                aria-label={`Otwórz ${item.kind === "video" ? "film" : "zdjęcie"} ${itemIndex + 1}`}
+                className={`gallery-thumb${itemIndex === index ? " active" : ""}`}
+                onClick={() => setIndex(itemIndex)}
+                aria-label={`Pokaż ${item.kind === "video" ? "film" : "zdjęcie"} ${itemIndex + 1}`}
               >
                 {item.kind === "video" ? (
                   <span className="gallery-thumb-video"><Play size={16} /> Film</span>
@@ -99,6 +128,7 @@ export function ListingGallery({
             ))}
           </div>
         ) : null}
+        {isOwner && media.length < 4 ? <GalleryOwnerHint editHref={editHref} /> : null}
       </div>
 
       {open ? (

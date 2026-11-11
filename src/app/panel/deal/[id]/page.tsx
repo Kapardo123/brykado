@@ -26,6 +26,10 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
+function dealTone(status: string) {
+  return status === "viewed" ? "deal" : DEAL_TONE[status] || "neutral";
+}
+
 export default async function DealDetailPage({
   params,
   searchParams,
@@ -53,7 +57,7 @@ export default async function DealDetailPage({
       <div className="panel-page-head">
         <div>
           <div className="cluster">
-            <Badge tone={DEAL_TONE[negotiation.status] || "neutral"}>
+            <Badge tone={dealTone(negotiation.status)}>
               {DEAL_STATUS_LABELS[negotiation.status] || negotiation.status}
             </Badge>
             <span className="tiny muted">Negocjacja {negotiation.public_id}</span>
@@ -133,7 +137,7 @@ export default async function DealDetailPage({
                 <h2>Oś negocjacji</h2>
                 <p>Każda propozycja i odpowiedź jest zapisana w historii</p>
               </div>
-              <Badge tone={DEAL_TONE[negotiation.status] || "neutral"}>
+              <Badge tone={dealTone(negotiation.status)}>
                 {DEAL_STATUS_LABELS[negotiation.status] || negotiation.status}
               </Badge>
             </div>

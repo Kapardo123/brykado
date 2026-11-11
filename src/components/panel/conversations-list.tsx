@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { MessageCircle } from "lucide-react";
+import { getConversationType, CONVERSATION_TYPE_META } from "@/lib/conversation-type";
 import { formatPrice, formatRelative, truncate } from "@/lib/format";
 import type { Conversation } from "@/lib/types";
 
@@ -26,6 +27,8 @@ export function ConversationsList({
     <div className="conversations-list">
       {conversations.map((conversation) => {
         const active = conversation.id === activeId;
+        const type = getConversationType(conversation.subject);
+        const typeMeta = CONVERSATION_TYPE_META[type];
         return (
           <Link
             key={conversation.id}
@@ -45,6 +48,7 @@ export function ConversationsList({
               </div>
               <span className="conversation-listing">{conversation.listing_brand} {conversation.listing_model} · {formatPrice(conversation.listing_price || null)}</span>
               <p>{truncate(conversation.last_message || "Brak wiadomości", 55)}</p>
+              <span className={`conversation-type ${type}`}>{typeMeta.label}</span>
             </div>
             {conversation.unread_count ? <span className="conversation-unread">{conversation.unread_count}</span> : null}
           </Link>

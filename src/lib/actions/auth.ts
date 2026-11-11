@@ -128,7 +128,7 @@ export async function registerAction(
           user.lastInsertRowid,
         ]);
       }
-      run(db, "INSERT INTO notifications (user_id, type, title, body, link) VALUES (?, 'welcome', 'Witaj w BRYKADO', 'Twoje konto jest gotowe. Możesz bezpłatnie wystawić pierwszy samochód.', '/panel/ogloszenia/dodaj')", [
+      run(db, "INSERT INTO notifications (user_id, type, title, body, link) VALUES (?, 'welcome', 'Witaj w BRYKADO', 'Twoje konto jest gotowe. Możesz bezpłatnie wystawić pierwszy samochód.', '/wystaw')", [
         user.lastInsertRowid,
       ]);
       return user.lastInsertRowid;

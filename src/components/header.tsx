@@ -5,7 +5,6 @@ import { countUnreadMessages } from "@/lib/queries/messages";
 import { countUnreadNotifications } from "@/lib/queries/user";
 import { logoutAction } from "@/lib/actions/auth";
 import { Logo } from "@/components/logo";
-import { ThemeToggle } from "@/components/theme-toggle";
 import { MobileMenu } from "@/components/mobile-menu";
 
 export async function Header() {
@@ -19,32 +18,24 @@ export async function Header() {
     .join("");
 
   return (
-    <header className="site-header">
-      <div className="container header-inner">
+    <>
+      <header className="site-header">
+        <div className="container header-inner">
         <Logo />
         <nav className="main-nav" aria-label="Nawigacja główna">
           <Link href="/samochody" className="nav-link">
-            Kup samochód
+            Ogłoszenia
           </Link>
-          <Link href="/zamiana" className="nav-link">
-            Zamień samochód
-          </Link>
-          <Link href="/jak-to-dziala" className="nav-link">
-            Jak działa Brykado
-          </Link>
-          {!user ? (
-            <>
-              <Link href="/panel/ulubione" className="nav-link">
-                Ulubione
-              </Link>
-              <Link href="/panel/wiadomosci" className="nav-link">
-                Wiadomości
-              </Link>
-            </>
-          ) : null}
         </nav>
         <div className="header-actions">
-          <ThemeToggle />
+          <Link
+            href="/panel/ulubione"
+            className="icon-button header-desktop-only header-favorite"
+            aria-label="Ulubione"
+            title="Ulubione"
+          >
+            <Heart size={19} />
+          </Link>
           {user ? (
             <>
               <Link
@@ -55,14 +46,6 @@ export async function Header() {
               >
                 <MessageCircle size={19} />
                 {unreadMessages > 0 ? <span className="notification-dot">{unreadMessages > 9 ? "9+" : unreadMessages}</span> : null}
-              </Link>
-              <Link
-                href="/panel/ulubione"
-                className="icon-button header-desktop-only"
-                aria-label="Ulubione"
-                title="Ulubione"
-              >
-                <Heart size={19} />
               </Link>
               <Link
                 href="/panel/powiadomienia"
@@ -89,7 +72,7 @@ export async function Header() {
                   <Link href="/panel/ogloszenia">
                     <Search size={16} /> Moje ogłoszenia
                   </Link>
-                  <Link href="/panel/ogloszenia/dodaj">
+                  <Link href="/wystaw">
                     <Plus size={16} /> Dodaj samochód
                   </Link>
                   {user.role === "admin" ? (
@@ -115,8 +98,10 @@ export async function Header() {
               </Link>
             </>
           )}
-          <Link href="/panel/ogloszenia/dodaj" className="btn btn-primary btn-sm header-cta">
-            <Plus size={17} /> Wystaw za darmo
+          <Link href="/wystaw" className="btn btn-primary btn-sm header-cta">
+            <Plus size={17} />
+            <span className="header-cta-desktop">Dodaj ogłoszenie</span>
+            <span className="header-cta-mobile">Dodaj</span>
           </Link>
           <MobileMenu
             user={
@@ -130,8 +115,9 @@ export async function Header() {
                 : null
             }
           />
+          </div>
         </div>
-      </div>
-    </header>
+      </header>
+    </>
   );
 }

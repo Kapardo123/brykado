@@ -59,7 +59,7 @@ export default async function SwapMatchesPage({
           title="Nie masz auta dostępnego na zamianę"
           description="Aby znaleźć dopasowania, włącz opcję Brykado Swap w swoim ogłoszeniu i określ preferencje."
           action={{ href: "/panel/ogloszenia", label: "Przejdź do ogłoszeń" }}
-          secondaryAction={{ href: "/panel/ogloszenia/dodaj", label: "Dodaj samochód" }}
+          secondaryAction={{ href: "/wystaw", label: "Dodaj samochód" }}
         />
       ) : (
         <>

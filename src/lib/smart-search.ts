@@ -49,15 +49,20 @@ export function parseSmartQuery(query: string): SmartSearchResult {
   const recognized: string[] = [];
 
   const bodyAliases: Array<[RegExp, string]> = [
-    [/\b(suv|crossover|cross-over)\b/, "suv"],
+    [/\b(suv)\b/, "suv"],
+    [/\b(crossover|cross-over)\b/, "crossover"],
     [/\b(sedan|limuzyna)\b/, "sedan"],
     [/\b(kombi|avant|estate)\b/, "kombi"],
     [/\b(hatchback|hatch)\b/, "hatchback"],
     [/\b(coupe|coupé|kupe)\b/, "coupe"],
     [/\b(kabriolet|kabrio)\b/, "kabriolet"],
     [/\b(pickup|pick-up)\b/, "pickup"],
-    [/\b(minivan)\b/, "minivan"],
-    [/\b(van)\b/, "van"],
+    [/\b(minivan|van)\b/, "minivan"],
+    [/\b(fastback)\b/, "fastback"],
+    [/\b(liftback)\b/, "liftback"],
+    [/\b(off[- ]?road)\b/, "off-road"],
+    [/\b(sportowy|sport)\b/, "sportowy"],
+    [/\b(karawan)\b/, "karawan"],
   ];
   for (const [pattern, value] of bodyAliases) {
     if (pattern.test(text)) {
@@ -77,6 +82,9 @@ export function parseSmartQuery(query: string): SmartSearchResult {
   } else if (/\b(elektryczn\w*|elektryk|bezemisyjn\w*|\bev\b)\b/.test(text)) {
     filters.paliwo = "elektryczny";
     recognized.push(FUEL_LABEL.elektryczny);
+  } else if (/\b(hybryd\w*\s+diesla|diesel\s+hybrid)\b/.test(text)) {
+    filters.paliwo = "hybryda-diesla";
+    recognized.push(FUEL_LABEL["hybryda-diesla"]);
   } else if (/\b(hybryd\w*|hybrid)\b/.test(text)) {
     filters.paliwo = "hybryda";
     recognized.push(FUEL_LABEL.hybryda);
@@ -86,6 +94,15 @@ export function parseSmartQuery(query: string): SmartSearchResult {
   } else if (/\b(benzyn\w*|benzynowy)\b/.test(text)) {
     filters.paliwo = "benzyna";
     recognized.push(FUEL_LABEL.benzyna);
+  } else if (/\bcng\b/.test(text)) {
+    filters.paliwo = "cng";
+    recognized.push(FUEL_LABEL.cng);
+  } else if (/\b(wodor|wodór|hydrogen)\b/.test(text)) {
+    filters.paliwo = "wodor";
+    recognized.push(FUEL_LABEL.wodor);
+  } else if (/\b(etanol|ethanol)\b/.test(text)) {
+    filters.paliwo = "etanol";
+    recognized.push(FUEL_LABEL.etanol);
   } else if (/\blpg\b|\bgaz\b/.test(text)) {
     filters.paliwo = "lpg";
     recognized.push(FUEL_LABEL.lpg);

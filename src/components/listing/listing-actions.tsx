@@ -4,15 +4,14 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useActionState, useEffect, useState } from "react";
 import {
-  ArrowLeftRight,
-  BadgeCheck,
   Check,
+  Eye,
   Flag,
   HandCoins,
   MessageCircle,
   Pencil,
   Phone,
-  ShieldCheck,
+  Settings2,
   TriangleAlert,
 } from "lucide-react";
 import { Modal } from "@/components/ui/modal";
@@ -31,8 +30,7 @@ interface Props {
   swapAvailable: boolean;
   sellerName: string;
   sellerPhone: string | null;
-  sellerIsBusiness: boolean;
-  businessVerified: boolean;
+  sellerPhoneAvailable: boolean;
   isActive: boolean;
   isOwner: boolean;
   isLoggedIn: boolean;
@@ -46,8 +44,7 @@ export function ListingActions({
   swapAvailable,
   sellerName,
   sellerPhone,
-  sellerIsBusiness,
-  businessVerified,
+  sellerPhoneAvailable,
   isActive,
   isOwner,
   isLoggedIn,
@@ -90,180 +87,182 @@ export function ListingActions({
     target();
   }
 
-  const contactButton = !isActive ? null : isOwner ? (
-    <Link href={`/panel/ogloszenia/${listingId}/edytuj`} className="btn btn-primary">
-      <Pencil size={17} /> Edytuj ogłoszenie
-    </Link>
-  ) : (
-    <button
-      type="button"
-      className="btn btn-primary"
-      onClick={() => requireLogin(() => setContactOpen(true))}
-    >
-      <MessageCircle size={17} /> Napisz do sprzedającego
-    </button>
-  );
+  const contactIsPrimary = !(isActive && dealEnabled);
 
   return (
     <>
-      <aside className="listing-sidebar">
-        <div className="contact-card">
-          <div className="contact-card-head">
-            <span className="contact-seller-avatar">{initials || "B"}</span>
-            <div className="contact-seller-info">
-              <strong>{sellerName}</strong>
-              <span>
-                {sellerIsBusiness ? "Sprzedawca profesjonalny" : "Osoba prywatna"}
-                {sellerIsBusiness && businessVerified ? " · profil zweryfikowany" : ""}
-              </span>
-            </div>
-            {sellerIsBusiness && businessVerified ? <BadgeCheck size={18} className="text-success" /> : null}
+      <div className="listing-buybox">
+        <div className="listing-buybox-price">
+          <span className="listing-buybox-label">Cena ofertowa</span>
+          <strong>{formatPrice(price)}</strong>
+          <span className="listing-buybox-note">
+            {dealEnabled ? "Możliwa negocjacja przez Brykado Deal" : "Cena ustalona przez sprzedającego"}
+          </span>
+        </div>
+
+        {!isActive && !isOwner ? (
+          <div className="listing-buybox-alert">
+            To ogłoszenie nie jest już aktywne. Sprawdź podobne samochody.
           </div>
-          <div className="contact-card-price">
-            <strong>{formatPrice(price)}</strong>
-            <span>{dealEnabled ? "Cena wywoławcza · możliwe negocjacje" : "Cena ofertowa"}</span>
+        ) : null}
+
+        {isOwner ? (
+          <div className="listing-owner-actions">
+            <span className="listing-owner-label">To Twoje ogłoszenie</span>
+            <Link href={`/panel/ogloszenia/${listingId}/edytuj`} className="btn btn-primary btn-block">
+              <Pencil size={17} /> Edytuj ogłoszenie
+            </Link>
+            <Link href="/panel/ogloszenia" className="btn btn-outline btn-block">
+              <Settings2 size={17} /> Zarządzaj ogłoszeniem
+            </Link>
+            <a
+              href={pathname}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-ghost btn-block"
+            >
+              <Eye size={17} /> Zobacz widok kupującego
+            </a>
           </div>
-          <div className="contact-actions">
-            {!isActive && !isOwner ? (
-              <div className="alert alert-warning" style={{ marginBottom: 4 }}>
-                To ogłoszenie nie jest już aktywne. Sprawdź podobne samochody.
-              </div>
-            ) : null}
-            {!isActive && !isOwner ? (
-              <Link href="/samochody" className="btn btn-primary">
-                Zobacz aktywne ogłoszenia
-              </Link>
-            ) : null}
-            {contactButton}
-            {!isOwner ? (
+        ) : (
+          <div className="listing-buybox-actions">
+            {isActive && dealEnabled ? (
               <button
                 type="button"
-                className="btn btn-outline"
-                onClick={() => {
-                  if (!isLoggedIn) {
-                    router.push(`/logowanie?dalszy=${encodeURIComponent(pathname)}`);
-                    return;
-                  }
-                  setPhoneVisible(true);
-                }}
-              >
-                <Phone size={16} /> {phoneVisible && sellerPhone ? sellerPhone : "Pokaż numer"}
-              </button>
-            ) : null}
-            {isActive && dealEnabled && !isOwner ? (
-              <button
-                type="button"
-                className="btn btn-outline"
+                className="btn btn-primary btn-block listing-action-primary"
                 onClick={() => requireLogin(() => setOfferOpen(true))}
               >
-                <HandCoins size={16} /> Zaproponuj cenę
+                <HandCoins size={18} /> Zaproponuj swoją cenę
               </button>
             ) : null}
-            {isActive && swapAvailable && !isOwner ? (
+            {isActive && swapAvailable ? (
               <Link
                 href={
                   isLoggedIn
                     ? `/panel/swap/nowa?cel=${listingId}`
                     : `/logowanie?dalszy=${encodeURIComponent(`/panel/swap/nowa?cel=${listingId}`)}`
                 }
-                className="btn btn-outline"
+                className="btn btn-swap btn-block"
               >
-                <ArrowLeftRight size={16} /> Zaproponuj zamianę
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/brand/icons/swap.svg" alt="" width={18} height={18} className="button-brand-icon" /> Zaproponuj zamianę
               </Link>
             ) : null}
-          </div>
-          {isActive && dealEnabled ? (
-            <div className="contact-deal-hint">
-              <strong>Brykado Deal jest aktywne.</strong> Możesz przedstawić swoją propozycję
-              i prowadzić rozmowę o cenie bez wychodzenia z platformy.
-            </div>
-          ) : null}
-          {phoneVisible ? (
-            <div className="contact-phone">
-              {sellerPhone ? (
-                <a href={`tel:${sellerPhone.replace(/\s/g, "")}`}>{sellerPhone}</a>
+            <button
+              type="button"
+              className={`btn ${contactIsPrimary ? "btn-primary" : "btn-contact"} btn-block`}
+              onClick={() => requireLogin(() => setContactOpen(true))}
+            >
+              <MessageCircle size={17} /> Napisz do sprzedającego
+            </button>
+            {!isActive ? (
+              <Link href="/samochody" className="btn btn-outline btn-block">
+                Zobacz aktywne ogłoszenia
+              </Link>
+            ) : null}
+            {sellerPhoneAvailable ? (
+              phoneVisible && sellerPhone ? (
+                <a
+                  href={`tel:${sellerPhone.replace(/\s/g, "")}`}
+                  className="btn btn-ghost btn-block listing-phone-action"
+                >
+                  <Phone size={16} /> {sellerPhone}
+                </a>
               ) : (
-                <span className="small muted">Sprzedawca nie dodał numeru telefonu.</span>
-              )}
-            </div>
-          ) : null}
-          {isOwner ? (
-            <Link href="/panel/ogloszenia" className="btn btn-ghost btn-sm btn-block" style={{ marginTop: 7 }}>
-              Zarządzaj ogłoszeniami
-            </Link>
-          ) : null}
-          <div className="contact-safe">
-            <ShieldCheck size={13} />
-            <span>
-              Nigdy nie wysyłaj zaliczki przed oględzinami pojazdu. Sprawdź dokumenty
-              i tożsamość sprzedającego. BRYKADO nie jest stroną transakcji.
-            </span>
+                <button
+                  type="button"
+                  className="btn btn-ghost btn-block listing-phone-action"
+                  onClick={() => {
+                    if (!isLoggedIn) {
+                      router.push(`/logowanie?dalszy=${encodeURIComponent(pathname)}`);
+                      return;
+                    }
+                    setPhoneVisible(true);
+                  }}
+                >
+                  <Phone size={16} /> Pokaż numer telefonu
+                </button>
+              )
+            ) : null}
           </div>
+        )}
+
+        {isActive && dealEnabled && !isOwner ? (
+          <p className="listing-buybox-hint">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/brand/icons/deal.svg" alt="" width={14} height={14} className="listing-buybox-hint-icon" />
+            Negocjuj cenę bezpośrednio na platformie — bez wychodzenia z Brykado.
+          </p>
+        ) : null}
+
+        {!isOwner ? (
           <button
             type="button"
             className="listing-report-link"
             onClick={() => requireLogin(() => setReportOpen(true))}
           >
-            <Flag size={12} /> Zgłoś to ogłoszenie
+            <Flag size={13} /> Zgłoś to ogłoszenie
           </button>
-        </div>
-      </aside>
-
-      {isActive ? <div className="mobile-contact-bar">
-        <div className="mobile-contact-price">
-          <span>Cena ofertowa</span>
-          <strong>{formatPrice(price)}</strong>
-        </div>
-        {!isOwner && (
-          <>
-            <button
-              type="button"
-              className="btn btn-outline"
-              onClick={() => {
-                if (!isLoggedIn) {
-                  router.push(`/logowanie?dalszy=${encodeURIComponent(pathname)}`);
-                  return;
-                }
-                setPhoneVisible(true);
-                if (sellerPhone) window.location.href = `tel:${sellerPhone.replace(/\s/g, "")}`;
-              }}
-              aria-label="Zadzwoń do sprzedającego"
-            >
-              <Phone size={16} />
-            </button>
-            {isActive && dealEnabled ? (
-              <button
-                type="button"
-                className="btn btn-outline"
-                onClick={() => requireLogin(() => setOfferOpen(true))}
-              >
-                <HandCoins size={16} /> Cena
-              </button>
-            ) : null}
-            {swapAvailable ? (
-              <Link
-                href={
-                  isLoggedIn
-                    ? `/panel/swap/nowa?cel=${listingId}`
-                    : `/logowanie?dalszy=${encodeURIComponent(`/panel/swap/nowa?cel=${listingId}`)}`
-                }
-                className="btn btn-outline"
-                aria-label="Zaproponuj zamianę"
-              >
-                <ArrowLeftRight size={16} />
-              </Link>
-            ) : null}
-            <button type="button" className="btn btn-primary" onClick={() => requireLogin(() => setContactOpen(true))}>
-              <MessageCircle size={16} /> Napisz
-            </button>
-          </>
-        )}
-        {isOwner ? (
-          <Link href={`/panel/ogloszenia/${listingId}/edytuj`} className="btn btn-primary">
-            Edytuj
-          </Link>
         ) : null}
-      </div> : null}
+      </div>
+
+      {isActive ? (
+        <div className="mobile-contact-bar">
+          <div className="mobile-contact-price">
+            <span>Cena ofertowa</span>
+            <strong>{formatPrice(price)}</strong>
+          </div>
+          {!isOwner ? (
+            <>
+              {dealEnabled ? (
+                <button
+                  type="button"
+                  className="mobile-bar-icon"
+                  onClick={() => requireLogin(() => setContactOpen(true))}
+                  aria-label="Napisz do sprzedającego"
+                >
+                  <MessageCircle size={18} />
+                </button>
+              ) : null}
+              {swapAvailable ? (
+                <Link
+                  href={
+                    isLoggedIn
+                      ? `/panel/swap/nowa?cel=${listingId}`
+                      : `/logowanie?dalszy=${encodeURIComponent(`/panel/swap/nowa?cel=${listingId}`)}`
+                  }
+                  className="mobile-bar-icon"
+                  aria-label="Zaproponuj zamianę"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/brand/icons/swap.svg" alt="" width={18} height={18} />
+                </Link>
+              ) : null}
+              {dealEnabled ? (
+                <button
+                  type="button"
+                  className="btn btn-primary mobile-bar-primary"
+                  onClick={() => requireLogin(() => setOfferOpen(true))}
+                >
+                  <HandCoins size={17} /> Zaproponuj cenę
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="btn btn-primary mobile-bar-primary"
+                  onClick={() => requireLogin(() => setContactOpen(true))}
+                >
+                  <MessageCircle size={17} /> Napisz
+                </button>
+              )}
+            </>
+          ) : (
+            <Link href="/panel/ogloszenia" className="btn btn-primary mobile-bar-primary">
+              <Settings2 size={17} /> Zarządzaj
+            </Link>
+          )}
+        </div>
+      ) : null}
 
       <Modal
         open={contactOpen}

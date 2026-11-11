@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
-  ArrowLeftRight,
   ArrowRight,
   Check,
   Info,
@@ -11,8 +10,8 @@ import {
 import { getCurrentUser } from "@/lib/auth";
 import { getSwapListings } from "@/lib/queries/listings";
 import { ListingCard } from "@/components/listing-card";
-import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
+import { SwapIcon } from "@/components/ui/service-icon";
 
 export const metadata: Metadata = {
   title: "Brykado Swap — zamiana samochodów",
@@ -30,7 +29,14 @@ export default async function SwapFeaturePage() {
       <section className="feature-page-hero swap-feature-hero">
         <div className="container feature-page-hero-inner">
           <div className="feature-page-hero-copy">
-            <Badge tone="swap"><ArrowLeftRight size={12} /> BRYKADO SWAP</Badge>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/brand/brykado-swap-logo.webp"
+              alt="Brykado Swap"
+              width={900}
+              height={310}
+              className="feature-brand-logo"
+            />
             <h1>Nie musisz sprzedawać, żeby zmienić samochód.</h1>
             <p>
               Twoje auto może być częścią zapłaty za kolejne. Brykado porównuje oba
@@ -54,7 +60,7 @@ export default async function SwapFeaturePage() {
                 <span>Twoje BMW 320d</span>
                 <strong>84 900 zł</strong>
               </div>
-              <div className="swap-feature-arrows"><ArrowLeftRight size={20} /><span>+ 15 000 zł</span></div>
+              <div className="swap-feature-arrows"><SwapIcon size={20} /><span>+ 15 000 zł</span></div>
               <div className="swap-feature-car">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src="/images/pexels-car-2.jpg" alt="" />
@@ -82,7 +88,7 @@ export default async function SwapFeaturePage() {
             </div>
           </div>
           <div className="process-grid process-grid-4">
-            <div className="process-card"><span className="process-number">01</span><span className="process-icon"><ArrowLeftRight size={21} /></span><h3>Włącz zamianę</h3><p>W swoim ogłoszeniu zaznacz, że jesteś otwarty na zamianę, i opisz preferowany samochód.</p></div>
+            <div className="process-card"><span className="process-number">01</span><span className="process-icon"><SwapIcon size={21} /></span><h3>Włącz zamianę</h3><p>W swoim ogłoszeniu zaznacz, że jesteś otwarty na zamianę, i opisz preferowany samochód.</p></div>
             <div className="process-card"><span className="process-number">02</span><span className="process-icon"><Sparkles size={21} /></span><h3>Znajdź dopasowanie</h3><p>System porównuje marki, nadwozia, roczniki, przebieg, wartości, dopłaty i odległość.</p></div>
             <div className="process-card"><span className="process-number">03</span><span className="process-icon"><Wallet size={21} /></span><h3>Zaproponuj warunki</h3><p>Wybierasz swoje auto, auto drugiej strony, kierunek dopłaty i wysyłasz wiadomość.</p></div>
             <div className="process-card"><span className="process-number">04</span><span className="process-icon"><Check size={21} /></span><h3>Ustalcie szczegóły</h3><p>Po akceptacji do rozmów umawiacie oględziny i finalizację. Platforma nie przenosi własności.</p></div>
@@ -131,7 +137,7 @@ export default async function SwapFeaturePage() {
               {listings.map((listing) => <ListingCard key={listing.id} listing={listing} />)}
             </div>
           ) : (
-            <EmptyState icon={<ArrowLeftRight size={24} />} title="Brak aut na zamianę" description="Gdy właściciele włączą Swap, ich oferty pojawią się w tej sekcji." action={{ href: "/zamiana", label: "Przeglądaj zamiany" }} compact />
+            <EmptyState icon={<SwapIcon size={24} />} title="Brak aut na zamianę" description="Gdy właściciele włączą Swap, ich oferty pojawią się w tej sekcji." action={{ href: "/zamiana", label: "Przeglądaj zamiany" }} compact />
           )}
         </div>
       </section>
@@ -153,7 +159,7 @@ export default async function SwapFeaturePage() {
       <section className="section final-cta-section">
         <div className="container">
           <div className="final-cta">
-            <div className="final-cta-mark"><ArrowLeftRight size={44} /></div>
+            <div className="final-cta-mark"><SwapIcon size={44} /></div>
             <div><span className="section-index">Nowy samochód bez sprzedaży</span><h2>Sprawdź, kto szuka właśnie Twojego auta.</h2><p>Ustaw preferencje i zobacz potencjalne zamiany.</p></div>
             <div className="final-cta-actions"><Link href="/panel/swap/dopasowania" className="btn btn-primary btn-lg">Znajdź dopasowanie <ArrowRight size={16} /></Link></div>
           </div>

@@ -61,6 +61,7 @@ export interface Listing {
   business_id: number | null;
   brand_id: number | null;
   model_id: number | null;
+  vehicle_category: string;
   brand: string;
   model: string;
   generation: string | null;
@@ -75,9 +76,20 @@ export interface Listing {
   drive: string | null;
   doors: number | null;
   seats: number | null;
+  standing_places: number | null;
+  gross_weight_kg: number | null;
+  payload_kg: number | null;
+  axles: number | null;
+  euro_standard: string | null;
+  cabin_type: string | null;
+  operating_hours: number | null;
+  length_mm: number | null;
+  width_mm: number | null;
+  height_mm: number | null;
   color: string | null;
   country_origin: string | null;
   first_registration: string | null;
+  vin: string | null;
   condition: string | null;
   accident_free_declared: number | null;
   service_history: string | null;
@@ -154,6 +166,7 @@ export interface ListingDetails {
 }
 
 export interface ListingFilters {
+  kategoria?: string;
   marka?: string;
   model?: string;
   generacja?: string;
@@ -366,6 +379,7 @@ export interface SwapProposal {
   message: string | null;
   status: string;
   conversation_id: number | null;
+  last_actor_id?: number | null;
   created_at: string;
   updated_at: string;
   completed_at: string | null;

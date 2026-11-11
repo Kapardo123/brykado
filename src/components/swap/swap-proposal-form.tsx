@@ -52,7 +52,7 @@ export function SwapProposalForm({
         </p>
         <div className="empty-state-actions">
           <Link href="/panel/ogloszenia" className="btn btn-primary">Przejdź do ogłoszeń</Link>
-          <Link href="/panel/ogloszenia/dodaj" className="btn btn-outline"><Plus size={14} /> Dodaj auto</Link>
+          <Link href="/wystaw" className="btn btn-outline"><Plus size={14} /> Dodaj auto</Link>
         </div>
       </div>
     );

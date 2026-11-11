@@ -58,6 +58,7 @@ export function parseListingFilters(source: Record<string, string | string[] | u
     return (Array.isArray(value) ? value : [value]).map((item) => item.trim()).filter(Boolean);
   };
   return {
+    kategoria: single("kategoria"),
     marka: single("marka"),
     model: single("model"),
     generacja: single("generacja"),
@@ -104,6 +105,10 @@ function buildSearchSql(filters: ListingFilters): { where: string; params: SqlPa
   const conditions: string[] = ["l.status = 'active'"];
   const params: SqlParam[] = [];
 
+  if (filters.kategoria) {
+    conditions.push("l.vehicle_category = ?");
+    params.push(filters.kategoria);
+  }
   if (filters.marka) {
     conditions.push("l.brand = ?");
     params.push(filters.marka);
@@ -391,20 +396,60 @@ export function getBodyTypeFacets(): Array<{ body_type: string; count: number }>
 
 export function getCatalogFacets() {
   const db = getDb();
+  const catalogBrands = all<{ id: number; category: string; name: string; slug: string }>(
+    db,
+    "SELECT id, category, name, slug FROM vehicle_catalog_brands ORDER BY name COLLATE NOCASE ASC",
+  ).map((item) => ({ ...item }));
+  const catalogModels = all<{
+    id: number;
+    brand_id: number;
+    category: string;
+    name: string;
+    slug: string;
+    body_type: string | null;
+  }>(
+    db,
+    "SELECT id, brand_id, category, name, slug, body_type FROM vehicle_catalog_models ORDER BY CASE WHEN lower(name) = 'inny' THEN 1 ELSE 0 END, name COLLATE NOCASE ASC",
+  ).map((item) => ({ ...item }));
+  const carBrands = catalogBrands.filter((item) => item.category === "car");
+  const carBrandIds = new Set(carBrands.map((item) => item.id));
+  const carModels = catalogModels.filter((item) => carBrandIds.has(item.brand_id));
   return {
-    brands: all<{ id: number; name: string; slug: string }>(
+    brands: carBrands,
+    models: carModels,
+    catalogBrands,
+    catalogModels,
+    categoryCounts: all<{ category: string; count: number }>(
       db,
-      "SELECT id, name, slug FROM vehicle_brands ORDER BY name ASC",
-    ).map((item) => ({ ...item })),
-    models: all<{ id: number; brand_id: number; name: string; slug: string }>(
-      db,
-      "SELECT id, brand_id, name, slug FROM vehicle_models ORDER BY name ASC",
-    ).map((item) => ({ ...item })),
+      "SELECT vehicle_category AS category, COUNT(*) AS count FROM vehicle_listings WHERE status = 'active' GROUP BY vehicle_category",
+    ),
     cities: all<{ city: string; count: number }>(
       db,
       "SELECT location_city AS city, COUNT(*) AS count FROM vehicle_listings WHERE status = 'active' GROUP BY location_city ORDER BY count DESC, city ASC",
     ).map((item) => ({ ...item })),
   };
+}
+
+export function getHeroCatalog(): {
+  brands: Array<{ id: number; category: string; name: string }>;
+  models: Record<string, string[]>;
+} {
+  const db = getDb();
+  const brands = all<{ id: number; category: string; name: string }>(
+    db,
+    "SELECT id, category, name FROM vehicle_catalog_brands ORDER BY name COLLATE NOCASE ASC",
+  ).map((item) => ({ ...item }));
+  const rows = all<{ brand_id: number; name: string }>(
+    db,
+    `SELECT brand_id, name FROM vehicle_catalog_models
+     ORDER BY CASE WHEN lower(name) = 'inny' THEN 1 ELSE 0 END, name COLLATE NOCASE ASC`,
+  );
+  const models: Record<string, string[]> = {};
+  for (const row of rows) {
+    const key = String(row.brand_id);
+    (models[key] ||= []).push(row.name);
+  }
+  return { brands, models };
 }
 
 export function getPlatformStats() {
@@ -492,13 +537,39 @@ export function getListingMedia(listingId: number): ListingMedia[] {
 }
 
 export function getSimilarListings(listing: Listing, viewerId: number | null, limit = 4): Listing[] {
+  const priceFloor = Math.max(0, Math.round(listing.price * 0.65));
+  const priceCeiling = Math.round(listing.price * 1.35);
   return getListingCards({
     limit,
     viewerId,
-    where: "l.status = 'active' AND l.id <> ? AND (l.brand = ? OR l.body_type = ?)",
-    params: [listing.id, listing.brand, listing.body_type || ""],
-    order: "CASE WHEN l.brand = ? THEN 0 ELSE 1 END, ABS(l.price - ?) ASC",
-    orderParams: [listing.brand, listing.price],
+    where: `l.status = 'active' AND l.id <> ? AND l.vehicle_category = ? AND (
+      l.model = ? OR l.body_type = ? OR l.brand = ? OR l.price BETWEEN ? AND ?
+    )`,
+    params: [
+      listing.id,
+      listing.vehicle_category || "car",
+      listing.model,
+      listing.body_type || "",
+      listing.brand,
+      priceFloor,
+      priceCeiling,
+    ],
+    order: `CASE
+        WHEN l.model = ? THEN 0
+        WHEN l.body_type = ? THEN 1
+        WHEN l.brand = ? THEN 2
+        ELSE 3
+      END,
+      CASE WHEN l.location_city = ? THEN 0 ELSE 1 END,
+      ABS(l.price - ?) ASC,
+      l.published_at DESC`,
+    orderParams: [
+      listing.model,
+      listing.body_type || "",
+      listing.brand,
+      listing.location_city,
+      listing.price,
+    ],
   });
 }
 

@@ -1,14 +1,21 @@
 import { z } from "zod";
 import {
   ALL_FEATURES,
-  BODY_TYPES,
+  ALL_FUEL_TYPES,
+  ALL_TRANSMISSIONS,
+  BODY_TYPES_ALL,
+  CABIN_TYPES,
+  CATEGORY_BODY_TYPES,
+  CATEGORY_FUEL_TYPES,
+  CATEGORY_TRANSMISSIONS,
   COLORS,
   COUNTRIES,
   DRIVE_TYPES,
-  FUEL_TYPES,
+  EURO_STANDARDS,
   SERVICE_HISTORY,
-  TRANSMISSIONS,
+  VEHICLE_CATEGORIES,
   VEHICLE_CONDITIONS,
+  type VehicleCategory,
 } from "@/lib/constants";
 
 const currentYear = new Date().getFullYear() + 1;
@@ -23,26 +30,45 @@ const optionalText = (max: number) =>
 
 export const listingInputSchema = z
   .object({
+    category: z.enum(enumValues(VEHICLE_CATEGORIES)).default("car"),
     brand: z.string().trim().min(1, "Podaj markę.").max(60),
     model: z.string().trim().min(1, "Podaj model.").max(80),
     generation: optionalText(80),
     version: optionalText(120),
     year: z.coerce.number().int().min(1900, "Podaj poprawny rocznik.").max(currentYear),
     mileage: z.coerce.number().int().min(0, "Przebieg nie może być ujemny.").max(2_000_000),
-    fuel: z.enum(enumValues(FUEL_TYPES), { message: "Wybierz rodzaj paliwa." }),
-    transmission: z.enum(enumValues(TRANSMISSIONS), { message: "Wybierz skrzynię biegów." }),
+    fuel: z.enum(enumValues(ALL_FUEL_TYPES), { message: "Wybierz rodzaj paliwa." }),
+    transmission: z.enum(enumValues(ALL_TRANSMISSIONS), { message: "Wybierz skrzynię biegów." }),
     engineCc: z.coerce.number().int().min(0).max(12_000).nullable().optional(),
     powerHp: z.coerce.number().int().min(0).max(2_500).nullable().optional(),
-    bodyType: z.enum(enumValues(BODY_TYPES)).nullable().optional(),
+    bodyType: z.enum(enumValues(BODY_TYPES_ALL)).nullable().optional(),
     drive: z.enum(enumValues(DRIVE_TYPES)).nullable().optional(),
     doors: z.coerce.number().int().min(1).max(7).nullable().optional(),
-    seats: z.coerce.number().int().min(1).max(9).nullable().optional(),
+    seats: z.coerce.number().int().min(1).max(200).nullable().optional(),
+    standingPlaces: z.coerce.number().int().min(0).max(300).nullable().optional(),
+    grossWeightKg: z.coerce.number().int().min(0).max(100_000).nullable().optional(),
+    payloadKg: z.coerce.number().int().min(0).max(100_000).nullable().optional(),
+    axles: z.coerce.number().int().min(0).max(20).nullable().optional(),
+    euroStandard: z.enum([...EURO_STANDARDS] as [string, ...string[]]).nullable().optional(),
+    cabinType: z.enum([...CABIN_TYPES] as [string, ...string[]]).nullable().optional(),
+    operatingHours: z.coerce.number().int().min(0).max(200_000).nullable().optional(),
+    lengthMm: z.coerce.number().int().min(0).max(50_000).nullable().optional(),
+    widthMm: z.coerce.number().int().min(0).max(10_000).nullable().optional(),
+    heightMm: z.coerce.number().int().min(0).max(10_000).nullable().optional(),
     color: z.enum([...COLORS] as [string, ...string[]]).nullable().optional(),
     countryOrigin: z.enum([...COUNTRIES] as [string, ...string[]]).nullable().optional(),
     firstRegistration: z
       .union([z.string().regex(/^\d{4}-\d{2}$/, "Format daty: RRRR-MM."), z.literal(""), z.null()])
       .optional()
       .transform((value) => value || null),
+    vin: z
+      .union([
+        z.string().trim().regex(/^[A-HJ-NPR-Z0-9]{17}$/i, "VIN ma 17 znaków (bez I, O, Q)."),
+        z.literal(""),
+        z.null(),
+      ])
+      .optional()
+      .transform((value) => (value ? value.toUpperCase() : null)),
     condition: z.enum(enumValues(VEHICLE_CONDITIONS)).nullable().optional(),
     accidentFreeDeclared: z.boolean().nullable().optional(),
     serviceHistory: z.enum(enumValues(SERVICE_HISTORY)).nullable().optional(),
@@ -53,7 +79,7 @@ export const listingInputSchema = z
     region: optionalText(80),
     price: z.coerce.number().int().min(0, "Cena nie może być ujemna.").max(100_000_000),
     description: z.string().trim().max(12_000).default(""),
-    equipment: z.array(z.string()).max(80).default([]),
+    equipment: z.array(z.string()).max(200).default([]),
     deal: z
       .object({
         enabled: z.boolean().default(false),
@@ -86,9 +112,66 @@ export const listingInputSchema = z
     if (value.year < 1900 || value.year > currentYear) {
       ctx.addIssue({ code: "custom", path: ["year"], message: "Wybierz prawidłowy rocznik." });
     }
+    const category = value.category as VehicleCategory;
+    const allowedBodies = CATEGORY_BODY_TYPES[category].map((item) => item.value);
+    const allowedFuels = CATEGORY_FUEL_TYPES[category].map((item) => item.value);
+    const allowedTransmissions = CATEGORY_TRANSMISSIONS[category].map((item) => item.value);
+    if (value.bodyType && !allowedBodies.includes(value.bodyType)) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["bodyType"],
+        message: "Wybrany typ nadwozia nie pasuje do kategorii pojazdu.",
+      });
+    }
+    if (!allowedFuels.includes(value.fuel)) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["fuel"],
+        message: "Wybrany rodzaj paliwa nie pasuje do kategorii pojazdu.",
+      });
+    }
+    if (!allowedTransmissions.includes(value.transmission)) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["transmission"],
+        message: "Wybrana skrzynia biegów nie pasuje do kategorii pojazdu.",
+      });
+    }
     if (isActive) {
       if (!value.bodyType) {
         ctx.addIssue({ code: "custom", path: ["bodyType"], message: "Wybierz typ nadwozia." });
+      }
+      if (category === "trailer") {
+        if (!value.grossWeightKg) {
+          ctx.addIssue({
+            code: "custom",
+            path: ["grossWeightKg"],
+            message: "Podaj DMC przyczepy.",
+          });
+        }
+        if (!value.axles) {
+          ctx.addIssue({
+            code: "custom",
+            path: ["axles"],
+            message: "Podaj liczbę osi przyczepy.",
+          });
+        }
+      }
+      if (category === "agricultural" || category === "construction") {
+        if (value.operatingHours == null) {
+          ctx.addIssue({
+            code: "custom",
+            path: ["operatingHours"],
+            message: "Podaj liczbę motogodzin.",
+          });
+        }
+      }
+      if (category === "bus" && !value.seats) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["seats"],
+          message: "Podaj liczbę miejsc siedzących.",
+        });
       }
       if (!value.condition) {
         ctx.addIssue({ code: "custom", path: ["condition"], message: "Wybierz stan pojazdu." });

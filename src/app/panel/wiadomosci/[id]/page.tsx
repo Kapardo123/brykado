@@ -8,6 +8,7 @@ import { ConversationsList } from "@/components/panel/conversations-list";
 import { MessageThread } from "@/components/panel/message-thread";
 import { ConversationSafety } from "@/components/panel/conversation-safety";
 import { Badge } from "@/components/ui/badge";
+import { getConversationType, CONVERSATION_TYPE_META } from "@/lib/conversation-type";
 import { formatDate, formatPrice } from "@/lib/format";
 
 export const metadata: Metadata = {
@@ -28,6 +29,8 @@ export default async function ConversationPage({
   if (!details) notFound();
   const conversations = getConversationsForUser(user.id);
   const { conversation, listing, buyer, otherUser, isBlocked } = details;
+  const conversationType = getConversationType(conversation.subject);
+  const conversationTypeMeta = CONVERSATION_TYPE_META[conversationType];
   const displayMessages = details.messages.map((message, index) => {
     const date = new Date(message.created_at);
     const previous = index > 0 ? new Date(details.messages[index - 1].created_at) : null;
@@ -67,6 +70,7 @@ export default async function ConversationPage({
               <div>
                 <strong>{otherUser.display_name}</strong>
                 <span>{otherUser.role === "professional" ? "Sprzedawca profesjonalny" : "Osoba prywatna"}</span>
+                <span className={`conversation-type ${conversationType}`}>{conversationTypeMeta.label}</span>
               </div>
             </div>
             <div className="conversation-head-actions">

@@ -12,17 +12,19 @@ export function Logo({
   const content = (
     <span className={`logo logo-${tone}${compact ? " logo-compact" : ""}`}>
       <span className="logo-mark" aria-hidden="true">
-        <svg viewBox="0 0 48 48" fill="none">
-          <rect x="1" y="1" width="46" height="46" rx="14" className="logo-tile" />
-          <path d="M13 19h17l-5-5" className="logo-arrow" />
-          <path d="M35 29H18l5 5" className="logo-arrow" />
-          <path d="M28 11h8v8" className="logo-corner" />
-          <path d="M20 37h-8v-8" className="logo-corner" />
-        </svg>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/brand/brykado-icon.webp"
+          alt=""
+          width={512}
+          height={512}
+          className="logo-mark-image"
+        />
       </span>
       <span className="logo-word">
-        brykado<span className="logo-dot">.</span>
+        Brykado<span className="logo-dot">.pl</span>
       </span>
+      {!compact ? <span className="logo-market">PL</span> : null}
     </span>
   );
   if (!href) return content;

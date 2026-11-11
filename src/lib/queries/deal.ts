@@ -121,6 +121,21 @@ export function countIncomingDeals(userId: number): number {
   );
 }
 
+export function countDealsAwaitingUser(userId: number): number {
+  const db = getDb();
+  expireDealNegotiations(db);
+  return (
+    get<{ count: number }>(
+      db,
+      `SELECT COUNT(*) AS count FROM deal_negotiations
+       WHERE (buyer_id = ? OR seller_id = ?)
+         AND status IN ('sent', 'viewed', 'countered')
+         AND COALESCE(last_actor_id, 0) <> ?`,
+      [userId, userId, userId],
+    )?.count ?? 0
+  );
+}
+
 export function getPendingDealOfferForListing(
   listingId: number,
   userId: number,

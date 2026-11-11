@@ -16,6 +16,7 @@ import { getProofOverview } from "@/lib/queries/proof";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
 import { LISTING_STATUS_META } from "@/lib/status";
+import { PROOF_STAGES } from "@/lib/constants";
 import { formatRelative } from "@/lib/format";
 
 export const metadata: Metadata = {
@@ -31,9 +32,11 @@ export default async function ProofCenterPage() {
     proof: getProofOverview(listing.id, { includePrivate: true }),
   }));
   const started = rows.filter((row) => row.proof && row.proof.media.length + row.proof.documents.length > 0);
-  const totalCompleteness = rows.length
-    ? Math.round(rows.reduce((sum, row) => sum + (row.proof?.completeness || 0), 0) / rows.length)
-    : 0;
+  const completedStages = rows.reduce(
+    (sum, row) => sum + Object.values(row.proof?.stages || {}).filter((stage) => stage.complete).length,
+    0,
+  );
+  const totalStages = rows.length * PROOF_STAGES.length;
 
   return (
     <>
@@ -63,8 +66,8 @@ export default async function ProofCenterPage() {
           </p>
         </div>
         <div className="proof-overall-score">
-          <strong>{totalCompleteness}%</strong>
-          <span>średnia kompletność Twoich ogłoszeń</span>
+          <strong>{completedStages}/{totalStages}</strong>
+          <span>ukończonych etapów dokumentacji</span>
         </div>
       </div>
 
@@ -72,7 +75,7 @@ export default async function ProofCenterPage() {
         <div className="proof-listing-grid">
           {rows.map(({ listing, proof }) => {
             const status = LISTING_STATUS_META[listing.status] || LISTING_STATUS_META.draft;
-            const completeness = proof?.completeness || 0;
+            const completed = Object.values(proof?.stages || {}).filter((stage) => stage.complete).length;
             return (
               <article className="proof-listing-card" key={listing.id}>
                 <div className="proof-listing-media">
@@ -83,8 +86,8 @@ export default async function ProofCenterPage() {
                     <div className="proof-listing-placeholder"><Camera size={24} /></div>
                   )}
                   <div className="proof-listing-score">
-                    <strong>{completeness}%</strong>
-                    <span>materiałów</span>
+                    <strong>{completed}/{PROOF_STAGES.length}</strong>
+                    <span>etapów</span>
                   </div>
                   <Badge tone={status.tone} className="proof-listing-badge">{status.label}</Badge>
                 </div>
@@ -97,12 +100,23 @@ export default async function ProofCenterPage() {
                     <span><FileText size={12} /> {proof?.documents.length || 0} dokumentów</span>
                     <span><TriangleAlert size={12} /> {proof?.damageMarkers.length || 0} wad</span>
                   </div>
+                  <div className="proof-listing-stages">
+                    {PROOF_STAGES.map((stage) => {
+                      const progress = proof?.stages[stage];
+                      return (
+                        <span key={stage} className={progress?.complete ? "done" : ""}>
+                          {progress?.complete ? <Check size={10} /> : null}
+                          {stage}
+                        </span>
+                      );
+                    })}
+                  </div>
                   <div className="proof-listing-foot">
                     <span className="tiny muted">
                       {proof ? `Aktualizacja ${formatRelative(proof.checklist.updated_at)}` : "Dokumentacja nie rozpoczęta"}
                     </span>
                     <Link href={`/panel/proof/${listing.id}`} className="btn btn-dark btn-sm">
-                      {proof && proof.media.length + proof.documents.length > 0 ? "Uzupełnij" : "Rozpocznij"} <ArrowRight size={13} />
+                      {proof && proof.media.length + proof.documents.length > 0 ? "Kontynuuj dokumentację" : "Rozpocznij dokumentację"} <ArrowRight size={13} />
                     </Link>
                   </div>
                   {listing.status === "active" && proof && proof.media.length > 0 ? (
@@ -117,10 +131,11 @@ export default async function ProofCenterPage() {
         </div>
       ) : (
         <EmptyState
+          compact
           icon={<ShieldCheck size={25} />}
           title="Dodaj ogłoszenie, aby zbudować dokumentację Proof"
           description="Proof jest opcjonalny i nie blokuje publikacji. Możesz zacząć od zdjęć zewnętrznych, a resztę uzupełnić później."
-          action={{ href: "/panel/ogloszenia/dodaj", label: "Dodaj samochód za 0 zł" }}
+          action={{ href: "/wystaw", label: "Dodaj samochód za 0 zł" }}
           secondaryAction={{ href: "/proof", label: "Poznaj Brykado Proof" }}
         />
       )}

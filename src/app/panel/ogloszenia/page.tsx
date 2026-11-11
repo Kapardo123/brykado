@@ -2,14 +2,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import {
   CarFront,
+  CheckCircle2,
   Copy,
   Eye,
+  EyeOff,
+  MoreHorizontal,
   Pencil,
   Plus,
+  RotateCcw,
   Search,
   Trash2,
-  CheckCircle2,
-  EyeOff,
 } from "lucide-react";
 import { requireUser } from "@/lib/auth";
 import { getUserListings } from "@/lib/queries/listings";
@@ -23,6 +25,7 @@ import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ConfirmSubmitButton } from "@/components/ui/confirm-submit-button";
 import { LISTING_STATUS_META } from "@/lib/status";
+import { CATEGORY_LABEL } from "@/lib/constants";
 import { formatPrice, formatRelative } from "@/lib/format";
 
 export const metadata: Metadata = {
@@ -47,7 +50,8 @@ export default async function ListingsPage({
   const params = await searchParams;
   const allListings = getUserListings(user.id);
   const status = statusTabs.some((tab) => tab.value === params.status) ? params.status : "all";
-  const query = (params.q || "").trim().toLowerCase();
+  const rawQuery = (params.q || "").trim();
+  const query = rawQuery.toLowerCase();
   const listings = allListings.filter((listing) => {
     if (status !== "all" && listing.status !== status) return false;
     if (query) {
@@ -58,18 +62,24 @@ export default async function ListingsPage({
   });
   const counts = new Map<string, number>();
   for (const listing of allListings) counts.set(listing.status, (counts.get(listing.status) || 0) + 1);
-  const statusTone = (value: string) => LISTING_STATUS_META[value] || LISTING_STATUS_META.draft;
+
+  function tabHref(value: string) {
+    const next = new URLSearchParams();
+    if (value !== "all") next.set("status", value);
+    if (rawQuery) next.set("q", rawQuery);
+    return `/panel/ogloszenia${next.size ? `?${next.toString()}` : ""}`;
+  }
 
   return (
-    <>
+    <div className="panel-listings-page">
       <div className="panel-page-head">
         <div>
           <h1>Moje ogłoszenia</h1>
-          <p>Zarządzaj samochodami, statusami i widocznością. Każde ogłoszenie możesz edytować bez opłat.</p>
+          <p>Zarządzaj pojazdami, statusami i widocznością. Każde ogłoszenie możesz edytować bez opłat.</p>
         </div>
         <div className="panel-page-actions">
-          <Link href="/panel/ogloszenia/dodaj" className="btn btn-primary">
-            <Plus size={15} /> Dodaj samochód
+          <Link href="/wystaw" className="btn btn-primary">
+            <Plus size={15} /> Dodaj pojazd
           </Link>
         </div>
       </div>
@@ -80,26 +90,26 @@ export default async function ListingsPage({
       {params.masowo ? <div className="alert alert-success panel-alert"><CheckCircle2 size={17} /> Zaktualizowano {params.masowo} ogłoszeń.</div> : null}
       {params.blad ? <div className="alert alert-error panel-alert">{params.blad}</div> : null}
 
-      <div className="panel-tabs">
-        {statusTabs.map((tab) => (
-          <Link
-            key={tab.value}
-            href={`/panel/ogloszenia${tab.value === "all" ? "" : `?status=${tab.value}`}`}
-            className={`panel-tab${status === tab.value ? " active" : ""}`}
-          >
-            {tab.label}
-            <span style={{ marginLeft: 4, opacity: 0.55 }}>
-              {tab.value === "all" ? allListings.length : counts.get(tab.value) || 0}
-            </span>
-          </Link>
-        ))}
+      <div className="panel-toolbar">
+        <div className="panel-tabs">
+          {statusTabs.map((tab) => (
+            <Link
+              key={tab.value}
+              href={tabHref(tab.value)}
+              className={`panel-tab${status === tab.value ? " active" : ""}`}
+            >
+              {tab.label}
+              <span className="pill">{tab.value === "all" ? allListings.length : counts.get(tab.value) || 0}</span>
+            </Link>
+          ))}
+        </div>
       </div>
 
       <form method="get" className="panel-search-row">
         {status !== "all" ? <input type="hidden" name="status" value={status} /> : null}
         <div className="filter-search" style={{ flex: 1 }}>
           <Search size={15} />
-          <input name="q" defaultValue={params.q || ""} placeholder="Szukaj po marce, modelu lub ID" aria-label="Szukaj ogłoszeń" />
+          <input name="q" defaultValue={rawQuery} placeholder="Szukaj po marce, modelu lub ID" aria-label="Szukaj ogłoszeń" />
         </div>
         <button type="submit" className="btn btn-outline btn-sm">Szukaj</button>
       </form>
@@ -107,11 +117,9 @@ export default async function ListingsPage({
       {listings.length ? (
         <>
           <form id="bulk-listings-form" action={bulkListingAction} className="bulk-toolbar">
-            <label className="checkbox-label">
-              <span>Zaznacz ogłoszenia, aby wykonać akcję masową.</span>
-            </label>
+            <span className="checkbox-label">Zaznacz ogłoszenia, aby wykonać akcję masową.</span>
             <div className="cluster">
-              <select name="action" className="select" style={{ width: 185, minHeight: 35, fontSize: 11 }}>
+              <select name="action" className="select">
                 <option value="activate">Aktywuj</option>
                 <option value="hide">Ukryj</option>
                 <option value="sold">Oznacz jako sprzedane</option>
@@ -121,120 +129,113 @@ export default async function ListingsPage({
             </div>
           </form>
 
-          <div className="table-wrap panel-listing-table">
-            <table className="data-table">
-              <thead>
-                <tr>
-                  <th></th>
-                  <th>Samochód</th>
-                  <th>Cena</th>
-                  <th>Status</th>
-                  <th>Wyświetlenia</th>
-                  <th>Dodano</th>
-                  <th>Akcje</th>
-                </tr>
-              </thead>
-              <tbody>
-                {listings.map((listing) => {
-                  const meta = statusTone(listing.status);
-                  return (
-                    <tr key={listing.id}>
-                      <td data-label="Wybór">
-                        <input
-                          type="checkbox"
-                          name="listingIds"
-                          value={listing.id}
-                          form="bulk-listings-form"
-                          aria-label={`Wybierz ${listing.brand} ${listing.model}`}
-                          style={{ accentColor: "var(--mint-strong)" }}
-                        />
-                      </td>
-                      <td data-label="Samochód">
-                        <div className="td-title">
-                          {listing.primary_image ? (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img src={listing.primary_image} alt="" className="td-thumb" />
-                          ) : (
-                            <span className="td-thumb" style={{ display: "grid", placeItems: "center" }}><CarFront size={16} /></span>
-                          )}
-                          <div>
-                            <strong>{listing.brand} {listing.model}</strong>
-                            <div className="tiny muted">{listing.year} · {listing.location_city} · {listing.public_id}</div>
-                          </div>
-                        </div>
-                      </td>
-                      <td data-label="Cena"><span className="panel-price">{formatPrice(listing.price)}</span></td>
-                      <td data-label="Status">
-                        <div className="panel-listing-status">
-                          <Badge tone={meta.tone}>{meta.label}</Badge>
-                          {listing.deal_enabled === 1 ? <span className="tiny muted">Deal</span> : null}
-                          {listing.swap_available === 1 ? <span className="tiny muted">Swap</span> : null}
-                        </div>
-                      </td>
-                      <td data-label="Wyświetlenia"><span className="small"><Eye size={12} /> {listing.views}</span></td>
-                      <td data-label="Dodano"><span className="tiny muted">{formatRelative(listing.published_at || listing.created_at)}</span></td>
-                      <td data-label="Akcje">
-                        <div className="td-actions">
-                          <Link href={`/panel/ogloszenia/${listing.id}/edytuj`} className="icon-button" title="Edytuj" aria-label="Edytuj">
-                            <Pencil size={14} />
-                          </Link>
-                          {listing.status === "active" ? (
-                            <Link href={`/samochody/${listing.slug}`} className="icon-button" title="Zobacz publicznie" aria-label="Zobacz publicznie">
-                              <Eye size={14} />
-                            </Link>
-                          ) : null}
-                          <form action={cloneListingAction}>
+          <div className="panel-listing-list">
+            {listings.map((listing) => {
+              const meta = LISTING_STATUS_META[listing.status] || LISTING_STATUS_META.draft;
+              const isActive = listing.status === "active";
+              return (
+                <article className="panel-listing-row" key={listing.id}>
+                  <label className="panel-listing-check">
+                    <input
+                      type="checkbox"
+                      name="listingIds"
+                      value={listing.id}
+                      form="bulk-listings-form"
+                      aria-label={`Wybierz ${listing.brand} ${listing.model}`}
+                    />
+                  </label>
+
+                  <div className="panel-listing-car">
+                    {listing.primary_image ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={listing.primary_image} alt="" />
+                    ) : (
+                      <span className="panel-listing-thumb-empty"><CarFront size={18} /></span>
+                    )}
+                    <div className="panel-listing-car-copy">
+                      <strong>{listing.brand} {listing.model}</strong>
+                      <span>{CATEGORY_LABEL[listing.vehicle_category as keyof typeof CATEGORY_LABEL] || "Pojazd"} · {listing.year} · {listing.location_city} · {listing.public_id}</span>
+                      <div className="panel-listing-tags">
+                        {listing.deal_enabled === 1 ? <span className="panel-listing-tag">Deal</span> : null}
+                        {listing.proof_media_count && listing.proof_media_count > 0 ? <span className="panel-listing-tag proof">Proof</span> : null}
+                        {listing.swap_available === 1 ? <span className="panel-listing-tag swap">Swap</span> : null}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="panel-listing-price">{formatPrice(listing.price)}</div>
+
+                  <div className="panel-listing-status">
+                    <Badge tone={meta.tone}>{meta.label}</Badge>
+                  </div>
+
+                  <div className="panel-listing-stat"><Eye size={13} /> {listing.views}</div>
+                  <div className="panel-listing-date">{formatRelative(listing.published_at || listing.created_at)}</div>
+
+                  <div className="panel-listing-actions">
+                    <Link href={`/panel/ogloszenia/${listing.id}/edytuj`} className="btn btn-outline btn-sm">
+                      <Pencil size={13} /> Edytuj
+                    </Link>
+                    <Link href={`/samochody/${listing.slug}`} className="btn btn-ghost btn-sm">
+                      <Eye size={13} /> Zobacz
+                    </Link>
+                    <details className="panel-more">
+                      <summary aria-label={`Więcej działań dla ${listing.brand} ${listing.model}`} title="Więcej działań">
+                        <MoreHorizontal size={16} />
+                      </summary>
+                      <div className="panel-more-menu">
+                        <form action={cloneListingAction}>
+                          <input type="hidden" name="listingId" value={listing.id} />
+                          <button type="submit"><Copy size={14} /> Duplikuj</button>
+                        </form>
+                        {isActive ? (
+                          <form action={changeListingStatusAction}>
                             <input type="hidden" name="listingId" value={listing.id} />
-                            <button type="submit" className="icon-button" title="Kopiuj ogłoszenie" aria-label="Kopiuj ogłoszenie">
-                              <Copy size={14} />
-                            </button>
+                            <input type="hidden" name="status" value="hidden" />
+                            <button type="submit"><EyeOff size={14} /> Ukryj</button>
                           </form>
-                          {listing.status === "active" ? (
-                            <>
-                              <form action={changeListingStatusAction}>
-                                <input type="hidden" name="listingId" value={listing.id} />
-                                <input type="hidden" name="status" value="hidden" />
-                                <button type="submit" className="icon-button" title="Ukryj" aria-label="Ukryj"><EyeOff size={14} /></button>
-                              </form>
-                              <form action={changeListingStatusAction}>
-                                <input type="hidden" name="listingId" value={listing.id} />
-                                <input type="hidden" name="status" value="sold" />
-                                <button type="submit" className="btn btn-outline btn-sm">Sprzedane</button>
-                              </form>
-                            </>
-                          ) : listing.status === "draft" || listing.status === "hidden" ? (
-                            <form action={changeListingStatusAction}>
-                              <input type="hidden" name="listingId" value={listing.id} />
-                              <input type="hidden" name="status" value="active" />
-                              <button type="submit" className="btn btn-outline btn-sm">Aktywuj</button>
-                            </form>
-                          ) : listing.status === "sold" ? (
-                            <form action={changeListingStatusAction}>
-                              <input type="hidden" name="listingId" value={listing.id} />
-                              <input type="hidden" name="status" value="active" />
-                              <button type="submit" className="btn btn-outline btn-sm">Przywróć</button>
-                            </form>
-                          ) : null}
-                          <form action={deleteListingAction}>
+                        ) : null}
+                        {isActive ? (
+                          <form action={changeListingStatusAction}>
                             <input type="hidden" name="listingId" value={listing.id} />
-                            <ConfirmSubmitButton
-                              className="icon-button"
-                              message={`Czy na pewno usunąć ogłoszenie ${listing.brand} ${listing.model}? Tej operacji nie można cofnąć.`}
-                            >
-                              <Trash2 size={14} />
-                            </ConfirmSubmitButton>
+                            <input type="hidden" name="status" value="sold" />
+                            <button type="submit"><CheckCircle2 size={14} /> Oznacz jako sprzedane</button>
                           </form>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+                        ) : null}
+                        {listing.status === "draft" || listing.status === "hidden" ? (
+                          <form action={changeListingStatusAction}>
+                            <input type="hidden" name="listingId" value={listing.id} />
+                            <input type="hidden" name="status" value="active" />
+                            <button type="submit"><Eye size={14} /> Aktywuj</button>
+                          </form>
+                        ) : null}
+                        {listing.status === "sold" ? (
+                          <form action={changeListingStatusAction}>
+                            <input type="hidden" name="listingId" value={listing.id} />
+                            <input type="hidden" name="status" value="active" />
+                            <button type="submit"><RotateCcw size={14} /> Przywróć</button>
+                          </form>
+                        ) : null}
+                        <form action={deleteListingAction}>
+                          <input type="hidden" name="listingId" value={listing.id} />
+                          <ConfirmSubmitButton
+                            className="danger"
+                            message={`Czy na pewno usunąć ogłoszenie ${listing.brand} ${listing.model}? Tej operacji nie można cofnąć.`}
+                          >
+                            <Trash2 size={14} /> Usuń
+                          </ConfirmSubmitButton>
+                        </form>
+                      </div>
+                    </details>
+                  </div>
+                </article>
+              );
+            })}
           </div>
         </>
       ) : (
         <EmptyState
+          compact
           icon={<CarFront size={25} />}
           title={query || status !== "all" ? "Brak wyników" : "Nie masz jeszcze ogłoszeń"}
           description={
@@ -242,10 +243,10 @@ export default async function ListingsPage({
               ? "Zmień filtr lub wyczyść wyszukiwanie."
               : "Dodaj pierwszy samochód bezpłatnie. Możesz zapisać wersję roboczą i wrócić do niej później."
           }
-          action={{ href: "/panel/ogloszenia/dodaj", label: "Dodaj samochód" }}
+          action={{ href: "/wystaw", label: "Dodaj samochód" }}
           secondaryAction={status !== "all" || query ? { href: "/panel/ogloszenia", label: "Wyczyść filtr" } : undefined}
         />
       )}
-    </>
+    </div>
   );
 }

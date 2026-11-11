@@ -21,6 +21,42 @@ import {
 import { formatDate } from "@/lib/format";
 import type { ProofOverview } from "@/lib/types";
 
+function ProofEmpty({ isOwner, listingId }: { isOwner: boolean; listingId: number }) {
+  return (
+    <section className="listing-section listing-proof listing-proof-empty" id="proof">
+      <div className="listing-proof-banner">
+        <span className="listing-proof-icon"><ShieldCheck size={24} /></span>
+        <div className="listing-proof-copy">
+          <span className="listing-proof-eyebrow">Brykado Proof</span>
+          <h2>Dokumentacja stanu pojazdu</h2>
+          <p>
+            Sprzedający nie dodał jeszcze uporządkowanej dokumentacji zdjęć, filmów
+            i zgłoszonych wad. Możesz zapytać o dodatkowe materiały w wiadomości.
+          </p>
+        </div>
+        <Badge tone="neutral">Brak dokumentacji</Badge>
+      </div>
+      <div className="listing-proof-empty-grid">
+        <span><Camera size={18} /> Zdjęcia</span>
+        <span><Play size={18} /> Filmy</span>
+        <span><CircleAlert size={18} /> Wady</span>
+        <span><FileText size={18} /> Dokumenty</span>
+      </div>
+      <div className="listing-proof-actions">
+        {isOwner ? (
+          <Link href={`/panel/proof/${listingId}`} className="btn btn-primary">
+            Uzupełnij Brykado Proof
+          </Link>
+        ) : (
+          <Link href="/proof" className="link-arrow">
+            Jak działa Brykado Proof <ArrowUpRight size={14} />
+          </Link>
+        )}
+      </div>
+    </section>
+  );
+}
+
 export function ProofPublic({
   proof,
   isOwner,
@@ -31,31 +67,12 @@ export function ProofPublic({
   listingId: number;
 }) {
   if (!proof) {
-    return (
-      <section className="detail-section" id="proof">
-        <div className="proof-public">
-          <div className="proof-public-head">
-            <div>
-              <h2><ShieldCheck size={19} /> Brykado Proof</h2>
-              <p>
-                Sprzedający nie dodał jeszcze uporządkowanej dokumentacji stanu pojazdu.
-                Możesz zapytać o dodatkowe zdjęcia i filmy w wiadomości.
-              </p>
-            </div>
-            <Badge tone="neutral">Brak materiałów</Badge>
-          </div>
-          {isOwner ? (
-            <Link href={`/panel/proof/${listingId}`} className="btn btn-outline btn-sm" style={{ marginTop: 14 }}>
-              Dodaj dokumentację Proof
-            </Link>
-          ) : (
-            <Link href="/proof" className="link-arrow" style={{ marginTop: 14 }}>
-              Jak działa Brykado Proof
-            </Link>
-          )}
-        </div>
-      </section>
-    );
+    return <ProofEmpty isOwner={isOwner} listingId={listingId} />;
+  }
+
+  const hasMaterials = proof.media.length > 0 || proof.documents.length > 0 || proof.damageMarkers.length > 0;
+  if (!isOwner && !hasMaterials) {
+    return <ProofEmpty isOwner={false} listingId={listingId} />;
   }
 
   const mediaByStage = PROOF_STAGES.map((stage) => ({
@@ -64,154 +81,210 @@ export function ProofPublic({
       (item) => PROOF_CATEGORIES[item.proof_category as ProofCategory]?.stage === stage,
     ),
   })).filter((group) => group.items.length);
+  const photoCount = proof.media.filter((item) => item.kind === "image").length;
+  const videoCount = proof.media.filter((item) => item.kind === "video").length;
+  const damageCount = proof.damageMarkers.length;
+  const documentCount = proof.documents.length;
+  const isIncomplete = proof.completeness < 100;
+  const statusLabel = isIncomplete ? "Dokumentacja częściowa" : "Dokumentacja kompletna";
+  const statItems = [
+    { icon: Camera, count: photoCount, label: "zdjęć" },
+    { icon: Play, count: videoCount, label: "filmów" },
+    { icon: CircleAlert, count: damageCount, label: "zgłoszonych wad" },
+    { icon: FileText, count: documentCount, label: "dokumentów" },
+  ];
+  const visibleStats = isOwner || !isIncomplete ? statItems : statItems.filter((item) => item.count > 0);
+
+  if (isOwner && isIncomplete) {
+    return (
+      <section className="listing-section listing-proof listing-proof-owner-compact" id="proof">
+        <div className="listing-proof-banner">
+          <span className="listing-proof-icon"><ShieldCheck size={24} /></span>
+          <div className="listing-proof-copy">
+            <span className="listing-proof-eyebrow">Brykado Proof</span>
+            <h2>Dokumentacja stanu pojazdu</h2>
+            <p>
+              Uzupełnij materiały, aby kupujący zobaczył zdjęcia, filmy, zgłoszone wady
+              i dokumenty w jednym miejscu.
+            </p>
+          </div>
+          <Badge tone="info">W trakcie uzupełniania</Badge>
+        </div>
+        <div className="listing-proof-owner-compact-progress">
+          <div>
+            <span>Kompletność materiałów</span>
+            <strong>{proof.completeness}%</strong>
+          </div>
+          <div className="listing-proof-progress" aria-hidden="true">
+            <span style={{ width: `${proof.completeness}%` }} />
+          </div>
+        </div>
+        <div className="listing-proof-owner-compact-meta">
+          <span>{photoCount} zdjęć</span>
+          <span>{videoCount} filmów</span>
+          <span>{damageCount} zgłoszonych wad</span>
+          <span>{documentCount} dokumentów</span>
+          <span>Aktualizacja: {formatDate(proof.checklist.updated_at)}</span>
+        </div>
+        <div className="listing-proof-actions">
+          <Link href={`/panel/proof/${listingId}`} className="btn btn-primary">
+            Uzupełnij Brykado Proof
+          </Link>
+        </div>
+      </section>
+    );
+  }
 
   return (
-    <section className="detail-section" id="proof">
-      <div className="proof-public">
-        <div className="proof-public-head">
-          <div>
-            <h2><ShieldCheck size={20} /> Brykado Proof</h2>
-            <p>
-              Dokumentacja stanu dodana przez sprzedającego. Pokazuje wykonane materiały,
-              nie jest badaniem technicznym ani niezależną inspekcją.
-            </p>
-            <div className="cluster" style={{ marginTop: 9 }}>
-              <Badge tone="info">Materiały dodane przez sprzedającego</Badge>
-              {proof.checklist.format_verified === 1 ? (
-                <Badge tone="mint"><Check size={11} /> Format zweryfikowany</Badge>
-              ) : (
-                <Badge tone="neutral">Bez weryfikacji formatu</Badge>
-              )}
-              <Badge tone="neutral">Aktualizacja: {formatDate(proof.checklist.updated_at)}</Badge>
-            </div>
-          </div>
-          <div className="proof-progress">
-            <div
-              className="proof-progress-ring"
-              style={{ "--value": proof.completeness } as React.CSSProperties}
-              aria-label={`Kompletność wymaganych materiałów: ${proof.completeness}%`}
-            >
-              <div>
-                <strong>{proof.completeness}%</strong>
-                <small>materiałów</small>
-              </div>
-            </div>
-          </div>
+    <section className="listing-section listing-proof" id="proof">
+      <div className="listing-proof-banner">
+        <span className="listing-proof-icon"><ShieldCheck size={24} /></span>
+        <div className="listing-proof-copy">
+          <span className="listing-proof-eyebrow">Brykado Proof</span>
+          <h2>Dokumentacja stanu pojazdu</h2>
+          <p>
+            Materiały uporządkowane przez sprzedającego. Pokazują zdjęcia, filmy,
+            zgłoszone wady i dokumenty — nie są niezależną inspekcją techniczną.
+          </p>
         </div>
+        <Badge tone={isIncomplete ? "info" : "mint"}>{statusLabel}</Badge>
+      </div>
 
-        <div className="proof-stages">
-          {PROOF_STAGES.map((stage) => {
-            const progress = proof.stages[stage] || { required: 0, provided: 0, complete: false };
-            return (
-              <div key={stage} className={`proof-stage${progress.complete ? " complete" : ""}`}>
-                <span>{stage}</span>
-                <strong>
-                  {progress.complete ? <Check size={11} /> : null}
-                  {progress.provided}/{progress.required || "—"}
-                </strong>
-              </div>
-            );
-          })}
-        </div>
+      <div className={`listing-proof-stats${visibleStats.length < 4 ? " listing-proof-stats-partial" : ""}`}>
+        {visibleStats.map((item) => {
+          const Icon = item.icon;
+          return (
+            <div key={item.label}>
+              <Icon size={18} />
+              <strong>{item.count}</strong>
+              <span>{item.label}</span>
+            </div>
+          );
+        })}
+      </div>
 
-        <p className="proof-disclaimer">
-          <Info size={12} style={{ display: "inline", marginRight: 4 }} />
-          Procent oznacza kompletność wymaganych materiałów, a nie sprawność techniczną
-          pojazdu, bezwypadkowość ani gwarancję stanu.
+      <div className="listing-proof-meta">
+        <span>Materiały dodane przez sprzedającego</span>
+        {proof.checklist.format_verified === 1 ? <span><Check size={13} /> Format zweryfikowany</span> : null}
+        <span>Aktualizacja: {formatDate(proof.checklist.updated_at)}</span>
+      </div>
+
+      {!isOwner && isIncomplete ? (
+        <p className="listing-inline-note">
+          <Info size={16} />
+          Dokumentacja jest niepełna. Pokazujemy wyłącznie materiały udostępnione
+          przez sprzedającego; kompletność materiałów nie jest oceną stanu pojazdu.
         </p>
+      ) : (
+        <p className="listing-inline-note">
+          <Info size={16} />
+          Brykado Proof pokazuje kompletność materiałów, a nie stan techniczny pojazdu
+          ani niezależną weryfikację bezwypadkowości.
+        </p>
+      )}
 
-        <div className="stack-lg" style={{ marginTop: 20 }}>
+      {mediaByStage.length ? (
+        <div className="listing-proof-gallery">
           {mediaByStage.map((group) => (
-            <div key={group.stage}>
-              <h3 style={{ marginBottom: 9 }}>{group.stage}</h3>
-              <div className="proof-category-grid">
+            <div className="listing-proof-stage" key={group.stage}>
+              <h3>{group.stage}</h3>
+              <div className="listing-proof-media-grid">
                 {group.items.map((item) => (
                   <a
                     key={item.id}
                     href={item.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="proof-category-card"
+                    className="listing-proof-media"
                   >
-                    <div className="proof-category-media">
+                    <div className="listing-proof-media-visual">
                       {item.kind === "video" ? (
                         <>
                           <video src={item.url} preload="metadata" muted />
-                          <span className="proof-media-play"><Play size={16} /></span>
+                          <span className="listing-proof-play"><Play size={16} /></span>
                         </>
                       ) : (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img src={item.url} alt={item.proof_title || PROOF_CATEGORIES[item.proof_category as ProofCategory]?.label || "Dokumentacja"} loading="lazy" />
+                        <img
+                          src={item.url}
+                          alt={item.proof_title || PROOF_CATEGORIES[item.proof_category as ProofCategory]?.label || "Dokumentacja"}
+                          loading="lazy"
+                        />
                       )}
                     </div>
-                    <div>
-                      <span>{PROOF_CATEGORIES[item.proof_category as ProofCategory]?.stage || "Materiał"}</span>
-                      <strong>{item.proof_title || PROOF_CATEGORIES[item.proof_category as ProofCategory]?.label || item.proof_category}</strong>
-                    </div>
+                    <span>{PROOF_CATEGORIES[item.proof_category as ProofCategory]?.stage || "Materiał"}</span>
+                    <strong>
+                      {item.proof_title || PROOF_CATEGORIES[item.proof_category as ProofCategory]?.label || item.proof_category}
+                    </strong>
                   </a>
                 ))}
               </div>
             </div>
           ))}
         </div>
+      ) : (
+        <p className="listing-empty">Brak opublikowanych materiałów zdjęciowych lub wideo.</p>
+      )}
 
-        {proof.damageMarkers.length ? (
-          <div style={{ marginTop: 22 }}>
-            <h3 style={{ marginBottom: 9 }}>Zgłoszone wady i uszkodzenia</h3>
-            <div className="proof-damage-list">
-              {proof.damageMarkers.map((marker) => (
-                <div key={marker.id} className="proof-damage-item">
-                  <CircleAlert size={15} />
-                  <div>
-                    <strong>
-                      {DAMAGE_TYPE_LABEL[marker.damage_type] || marker.damage_type} ·{" "}
-                      {DAMAGE_SEVERITY_LABEL[marker.severity] || marker.severity}
-                    </strong>
-                    <span>
-                      {BODY_VIEW_LABEL[marker.body_view] || marker.body_view}
-                      {marker.description ? ` — ${marker.description}` : ""}
-                    </span>
-                  </div>
+      {proof.damageMarkers.length ? (
+        <div className="listing-proof-block">
+          <h3>Zgłoszone wady i uszkodzenia</h3>
+          <div className="listing-proof-damages">
+            {proof.damageMarkers.map((marker) => (
+              <div key={marker.id} className="listing-proof-damage">
+                <CircleAlert size={16} />
+                <div>
+                  <strong>
+                    {DAMAGE_TYPE_LABEL[marker.damage_type] || marker.damage_type} ·{" "}
+                    {DAMAGE_SEVERITY_LABEL[marker.severity] || marker.severity}
+                  </strong>
+                  <span>
+                    {BODY_VIEW_LABEL[marker.body_view] || marker.body_view}
+                    {marker.description ? ` — ${marker.description}` : ""}
+                  </span>
                 </div>
-              ))}
-            </div>
+              </div>
+            ))}
           </div>
-        ) : proof.media.length ? (
-          <p className="proof-disclaimer" style={{ marginTop: 18 }}>
-            Sprzedający nie zgłosił żadnych wad w sekcji „Wady i uszkodzenia”. Brak
-            zgłoszenia nie potwierdza, że pojazd jest bezwypadkowy lub bez usterek.
-          </p>
-        ) : null}
-
-        {proof.documents.length ? (
-          <div style={{ marginTop: 22 }}>
-            <h3 style={{ marginBottom: 9 }}>Dokumenty udostępnione publicznie</h3>
-            <div className="proof-document-list">
-              {proof.documents.map((document) => (
-                <a
-                  key={document.id}
-                  href={document.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="proof-document-link"
-                >
-                  <FileText size={14} /> {document.title} <ArrowUpRight size={12} style={{ marginLeft: "auto" }} />
-                </a>
-              ))}
-            </div>
-          </div>
-        ) : null}
-
-        <div className="cluster" style={{ marginTop: 18 }}>
-          {isOwner ? (
-            <Link href={`/panel/proof/${listingId}`} className="btn btn-outline btn-sm">
-              <Camera size={15} /> Edytuj dokumentację Proof
-            </Link>
-          ) : null}
-          <Link href="/proof" className="link-arrow">
-            Czym jest Brykado Proof <ArrowUpRight size={13} />
-          </Link>
         </div>
+      ) : proof.media.length ? (
+        <p className="listing-inline-note">
+          <Info size={16} />
+          Sprzedający nie zgłosił wad. Brak zgłoszenia nie potwierdza bezwypadkowości
+          ani braku usterek.
+        </p>
+      ) : null}
+
+      {proof.documents.length ? (
+        <div className="listing-proof-block">
+          <h3>Dokumenty udostępnione publicznie</h3>
+          <div className="listing-proof-documents">
+            {proof.documents.map((document) => (
+              <a
+                key={document.id}
+                href={document.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="listing-proof-document"
+              >
+                <FileText size={15} /> {document.title}
+                <ArrowUpRight size={13} />
+              </a>
+            ))}
+          </div>
+        </div>
+      ) : null}
+
+      <div className="listing-proof-actions">
+        {isOwner ? (
+          <Link href={`/panel/proof/${listingId}`} className="btn btn-outline">
+            <Camera size={16} /> Edytuj dokumentację Proof
+          </Link>
+        ) : (
+          <Link href="/proof" className="link-arrow">
+            Czym jest Brykado Proof <ArrowUpRight size={14} />
+          </Link>
+        )}
       </div>
     </section>
   );

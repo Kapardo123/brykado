@@ -1,35 +1,46 @@
 "use client";
 
-import { useMemo, useRef, useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import {
-  ArrowLeftRight,
+  Car,
+  CarFront,
   ChevronDown,
-  HandCoins,
   Loader2,
   RotateCcw,
-  Search,
-  ShieldCheck,
   SlidersHorizontal,
   X,
 } from "lucide-react";
+import { SearchCombobox } from "@/components/hero-search";
 import {
-  BODY_TYPES,
+  ALL_FUEL_TYPES,
+  ALL_TRANSMISSIONS,
+  BODY_TYPES_ALL,
+  CATEGORY_BODY_TYPES,
+  CATEGORY_DRIVE_TYPES,
+  CATEGORY_FEATURES,
+  CATEGORY_FUEL_TYPES,
+  CATEGORY_TRANSMISSIONS,
   COLORS,
   COUNTRIES,
   DRIVE_TYPES,
-  FUEL_TYPES,
   SERVICE_HISTORY,
-  TRANSMISSIONS,
   VEHICLE_CONDITIONS,
   VEHICLE_FEATURES,
+  type VehicleCategory,
 } from "@/lib/constants";
 import type { ListingFilters } from "@/lib/types";
 
 interface Props {
   filters: ListingFilters;
-  brands: Array<{ id: number; name: string; slug: string }>;
-  models: Array<{ id: number; brand_id: number; name: string; slug: string }>;
+  brands: Array<{ id: number; category: string; name: string; slug: string }>;
+  models: Array<{
+    id: number;
+    brand_id: number;
+    category: string;
+    name: string;
+    slug: string;
+  }>;
   cities: Array<{ city: string; count: number }>;
 }
 
@@ -40,12 +51,23 @@ export function CatalogFilters({ filters, brands, models, cities }: Props) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [brand, setBrand] = useState(filters.marka || "");
   const [model, setModel] = useState(filters.model || "");
+  const category = (filters.kategoria || "car") as VehicleCategory;
+  const categoryBrands = filters.kategoria
+    ? brands.filter((item) => item.category === filters.kategoria)
+    : brands.filter((item) => item.category === "car");
+  const featureGroups =
+    CATEGORY_FEATURES[category] || VEHICLE_FEATURES;
+  const bodyTypes = filters.kategoria ? CATEGORY_BODY_TYPES[category] : BODY_TYPES_ALL;
+  const fuelTypes = filters.kategoria ? CATEGORY_FUEL_TYPES[category] : ALL_FUEL_TYPES;
+  const transmissionTypes = filters.kategoria
+    ? CATEGORY_TRANSMISSIONS[category]
+    : ALL_TRANSMISSIONS;
+  const driveTypes = filters.kategoria ? CATEGORY_DRIVE_TYPES[category] : DRIVE_TYPES;
 
-  const selectedBrand = brands.find((item) => item.name === brand);
-  const availableModels = useMemo(
-    () => (selectedBrand ? models.filter((item) => item.brand_id === selectedBrand.id) : []),
-    [models, selectedBrand],
-  );
+  const selectedBrand = categoryBrands.find((item) => item.name === brand);
+  const availableModels = selectedBrand
+    ? models.filter((item) => item.brand_id === selectedBrand.id)
+    : [];
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -102,24 +124,14 @@ export function CatalogFilters({ filters, brands, models, cities }: Props) {
         </div>
 
         <form ref={formRef} onSubmit={handleSubmit} className="filters-form">
-          <div className="filter-section">
-            <div className="filter-search">
-              <Search size={15} />
-              <input
-                name="q"
-                defaultValue={filters.q || ""}
-                placeholder="Szukaj w opisie, np. panorama"
-                aria-label="Szukaj w ogłoszeniach"
-              />
-            </div>
-          </div>
+          {filters.kategoria ? <input type="hidden" name="kategoria" value={filters.kategoria} /> : null}
 
-          <div className="filter-section">
-            <h3 className="filter-title">
-              <span>Możliwości zakupu</span>
-            </h3>
+          <div className="filter-quick">
             <div className="buy-switches">
-              <label className={`buy-switch${filters.deal ? " active" : ""}`}>
+              <label
+                className={`buy-switch${filters.deal ? " active" : ""}`}
+                title="Brykado Deal — negocjacje ceny"
+              >
                 <input
                   type="checkbox"
                   name="deal"
@@ -127,13 +139,18 @@ export function CatalogFilters({ filters, brands, models, cities }: Props) {
                   defaultChecked={Boolean(filters.deal)}
                   onChange={autoSubmit}
                 />
-                <span className="buy-switch-icon"><HandCoins size={17} /></span>
-                <span>
-                  <strong>Tylko Brykado Deal</strong>
-                  <small>Aktywne negocjacje</small>
+                <span className="buy-switch-logo">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/brand/brykado-deal-pill.webp" alt="" width={1000} height={333} />
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/brand/brykado-deal-text-glow.webp" alt="" width={1000} height={333} className="buy-switch-text-glow" />
                 </span>
+                <span className="sr-only">Brykado Deal — negocjacje ceny</span>
               </label>
-              <label className={`buy-switch${filters.proof ? " active" : ""}`}>
+              <label
+                className={`buy-switch${filters.proof ? " active" : ""}`}
+                title="Brykado Proof — dokumentacja auta"
+              >
                 <input
                   type="checkbox"
                   name="proof"
@@ -141,13 +158,18 @@ export function CatalogFilters({ filters, brands, models, cities }: Props) {
                   defaultChecked={Boolean(filters.proof)}
                   onChange={autoSubmit}
                 />
-                <span className="buy-switch-icon"><ShieldCheck size={17} /></span>
-                <span>
-                  <strong>Tylko Brykado Proof</strong>
-                  <small>Dokumentacja stanu</small>
+                <span className="buy-switch-logo">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/brand/brykado-proof-pill.webp" alt="" width={1000} height={333} />
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/brand/brykado-proof-text-glow.webp" alt="" width={1000} height={333} className="buy-switch-text-glow" />
                 </span>
+                <span className="sr-only">Brykado Proof — dokumentacja auta</span>
               </label>
-              <label className={`buy-switch${filters.swap ? " active" : ""}`}>
+              <label
+                className={`buy-switch${filters.swap ? " active" : ""}`}
+                title="Brykado Swap — możliwa zamiana"
+              >
                 <input
                   type="checkbox"
                   name="swap"
@@ -155,60 +177,46 @@ export function CatalogFilters({ filters, brands, models, cities }: Props) {
                   defaultChecked={Boolean(filters.swap)}
                   onChange={autoSubmit}
                 />
-                <span className="buy-switch-icon"><ArrowLeftRight size={17} /></span>
-                <span>
-                  <strong>Tylko Brykado Swap</strong>
-                  <small>Możliwa zamiana</small>
+                <span className="buy-switch-logo">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/brand/brykado-swap-pill.webp" alt="" width={1000} height={333} />
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/brand/brykado-swap-text-glow.webp" alt="" width={1000} height={333} className="buy-switch-text-glow" />
                 </span>
+                <span className="sr-only">Brykado Swap — możliwa zamiana</span>
               </label>
             </div>
           </div>
 
-          <div className="filter-section">
+          <div className="filter-basic">
             <h3 className="filter-title">Podstawowe</h3>
             <div className="filter-fields">
-              <div className="field">
-                <label htmlFor="filter-marka">Marka</label>
-                <select
-                  id="filter-marka"
-                  name="marka"
-                  className="select"
-                  value={brand}
-                  onChange={(event) => {
-                    setBrand(event.target.value);
-                    setModel("");
-                  }}
-                >
-                  <option value="">Wszystkie</option>
-                  {brands.map((item) => (
-                    <option key={item.id} value={item.name}>{item.name}</option>
-                  ))}
-                </select>
-              </div>
-              <div className="field">
-                <label htmlFor="filter-model">Model</label>
-                <select
-                  id="filter-model"
-                  name="model"
-                  className="select"
-                  value={model}
-                  disabled={!brand}
-                  onChange={(event) => setModel(event.target.value)}
-                >
-                  <option value="">{brand ? "Wszystkie modele" : "Najpierw marka"}</option>
-                  {availableModels.map((item) => (
-                    <option key={item.id} value={item.name}>{item.name}</option>
-                  ))}
-                </select>
-              </div>
-              <div className="field">
-                <label htmlFor="filter-generacja">Generacja</label>
-                <input id="filter-generacja" name="generacja" className="input" defaultValue={filters.generacja || ""} placeholder="np. F30" />
-              </div>
-              <div className="field">
-                <label htmlFor="filter-wersja">Wersja</label>
-                <input id="filter-wersja" name="wersja" className="input" defaultValue={filters.wersja || ""} placeholder="np. M Sport" />
-              </div>
+              <SearchCombobox
+                name="marka"
+                label="Marka"
+                placeholder="Każda marka"
+                emptyLabel="Wszystkie marki"
+                value={brand}
+                options={categoryBrands.map((item) => item.name)}
+                icon={<Car size={14} aria-hidden="true" />}
+                onChange={(next) => {
+                  setBrand(next);
+                  setModel("");
+                }}
+              />
+              <SearchCombobox
+                name="model"
+                label="Model"
+                placeholder={brand ? "Każdy model" : "Najpierw marka"}
+                emptyLabel="Wszystkie modele"
+                value={model}
+                options={availableModels.map((item) => item.name)}
+                icon={<CarFront size={14} aria-hidden="true" />}
+                onChange={setModel}
+                showInitialOptions={Boolean(brand)}
+                initialHint="Najpierw wybierz markę."
+                disabled={!brand}
+              />
               <div className="field">
                 <label>Cena</label>
                 <div className="range-row">
@@ -234,69 +242,77 @@ export function CatalogFilters({ filters, brands, models, cities }: Props) {
                 </div>
               </div>
               <div className="field">
-                <label htmlFor="filter-lokalizacja">Lokalizacja</label>
-                <select id="filter-lokalizacja" name="lokalizacja" className="select" defaultValue={filters.lokalizacja || ""}>
-                  <option value="">Cała Polska</option>
-                  {cities.map((item) => (
-                    <option key={item.city} value={item.city}>{item.city}</option>
-                  ))}
-                </select>
-              </div>
-              <div className="field">
-                <label htmlFor="filter-promien">Promień</label>
-                <select id="filter-promien" name="promien" className="select" defaultValue={filters.promien ?? ""}>
-                  <option value="">Bez limitu</option>
-                  <option value="25">25 km</option>
-                  <option value="50">50 km</option>
-                  <option value="100">100 km</option>
-                  <option value="200">200 km</option>
-                  <option value="500">500 km</option>
-                  <option value="1000">1000 km</option>
-                </select>
-              </div>
-              <div className="field">
-                <label htmlFor="filter-nadwozie">Nadwozie</label>
-                <select id="filter-nadwozie" name="nadwozie" className="select" defaultValue={filters.nadwozie || ""}>
-                  <option value="">Wszystkie</option>
-                  {BODY_TYPES.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
-                </select>
-              </div>
-              <div className="field">
                 <label htmlFor="filter-paliwo">Paliwo</label>
                 <select id="filter-paliwo" name="paliwo" className="select" defaultValue={filters.paliwo || ""}>
                   <option value="">Wszystkie</option>
-                  {FUEL_TYPES.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
+                  {fuelTypes.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
                 </select>
-              </div>
-              <div className="field">
-                <label htmlFor="filter-skrzynia">Skrzynia</label>
-                <select id="filter-skrzynia" name="skrzynia" className="select" defaultValue={filters.skrzynia || ""}>
-                  <option value="">Wszystkie</option>
-                  {TRANSMISSIONS.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
-                </select>
-              </div>
-              <div className="field">
-                <label>Moc silnika (KM)</label>
-                <div className="range-row">
-                  <input name="moc_od" type="number" min="0" className="input" defaultValue={filters.moc_od ?? ""} placeholder="od" aria-label="Moc od" />
-                  <span>—</span>
-                  <input name="moc_do" type="number" min="0" className="input" defaultValue={filters.moc_do ?? ""} placeholder="do" aria-label="Moc do" />
-                </div>
               </div>
             </div>
           </div>
 
-          <details className="filter-details">
+          <details className="filter-details filter-more">
             <summary>
-              Filtry zaawansowane <ChevronDown size={15} />
+              Więcej filtrów <ChevronDown size={16} />
             </summary>
             <div className="filter-details-body">
               <div className="filter-fields">
                 <div className="field">
-                  <label htmlFor="filter-naped">Napęd</label>
+                  <label htmlFor="filter-nadwozie">Typ nadwozia</label>
+                  <select id="filter-nadwozie" name="nadwozie" className="select" defaultValue={filters.nadwozie || ""}>
+                    <option value="">Wszystkie</option>
+                    {bodyTypes.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
+                  </select>
+                </div>
+                <div className="field">
+                  <label htmlFor="filter-lokalizacja">Lokalizacja</label>
+                  <select id="filter-lokalizacja" name="lokalizacja" className="select" defaultValue={filters.lokalizacja || ""}>
+                    <option value="">Cała Polska</option>
+                    {cities.map((item) => (
+                      <option key={item.city} value={item.city}>{item.city}</option>
+                    ))}
+                  </select>
+                </div>
+                <div className="field">
+                  <label htmlFor="filter-generacja">Generacja</label>
+                  <input id="filter-generacja" name="generacja" className="input" defaultValue={filters.generacja || ""} placeholder="np. F30" />
+                </div>
+                <div className="field">
+                  <label htmlFor="filter-wersja">Wersja</label>
+                  <input id="filter-wersja" name="wersja" className="input" defaultValue={filters.wersja || ""} placeholder="np. M Sport" />
+                </div>
+                <div className="field">
+                  <label htmlFor="filter-promien">Promień</label>
+                  <select id="filter-promien" name="promien" className="select" defaultValue={filters.promien ?? ""}>
+                    <option value="">Bez limitu</option>
+                    <option value="25">25 km</option>
+                    <option value="50">50 km</option>
+                    <option value="100">100 km</option>
+                    <option value="200">200 km</option>
+                    <option value="500">500 km</option>
+                    <option value="1000">1000 km</option>
+                  </select>
+                </div>
+                <div className="field">
+                  <label htmlFor="filter-skrzynia">Skrzynia</label>
+                  <select id="filter-skrzynia" name="skrzynia" className="select" defaultValue={filters.skrzynia || ""}>
+                    <option value="">Wszystkie</option>
+                    {transmissionTypes.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
+                  </select>
+                </div>
+                <div className="field">
+                  <label>Moc silnika (KM)</label>
+                  <div className="range-row">
+                    <input name="moc_od" type="number" min="0" className="input" defaultValue={filters.moc_od ?? ""} placeholder="od" aria-label="Moc od" />
+                    <span>—</span>
+                    <input name="moc_do" type="number" min="0" className="input" defaultValue={filters.moc_do ?? ""} placeholder="do" aria-label="Moc do" />
+                  </div>
+                </div>
+                <div className="field">
+                  <label htmlFor="filter-naped">Typ napędu</label>
                   <select id="filter-naped" name="naped" className="select" defaultValue={filters.naped || ""}>
                     <option value="">Wszystkie</option>
-                    {DRIVE_TYPES.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
+                    {driveTypes.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
                   </select>
                 </div>
                 <div className="field">
@@ -362,6 +378,7 @@ export function CatalogFilters({ filters, brands, models, cities }: Props) {
                   </select>
                 </div>
               </div>
+
               <div className="filter-checkboxes">
                 <label className="checkbox-label">
                   <input type="checkbox" name="bezwypadkowy" value="1" defaultChecked={Boolean(filters.bezwypadkowy)} />
@@ -383,7 +400,7 @@ export function CatalogFilters({ filters, brands, models, cities }: Props) {
 
               <div className="feature-filter">
                 <h4>Wyposażenie</h4>
-                {VEHICLE_FEATURES.map((group) => (
+                {featureGroups.map((group) => (
                   <details key={group.group} className="feature-filter-group">
                     <summary>{group.group}<ChevronDown size={14} /></summary>
                     <div className="feature-filter-items">

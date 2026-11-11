@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition } from "react";
+import { type DragEvent, useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -11,93 +11,54 @@ import {
   ChevronRight,
   CircleDollarSign,
   FileCheck2,
-  HandCoins,
   ImagePlus,
   Info,
   Loader2,
   MapPin,
   Save,
   Sparkles,
+  Star,
   Trash2,
   UploadCloud,
 } from "lucide-react";
+import { SearchableSelect } from "@/components/creator/searchable-select";
 import {
-  ALL_FEATURES,
-  BODY_TYPES,
+  CABIN_TYPES,
+  CATEGORY_BODY_TYPES,
+  CATEGORY_DRIVE_TYPES,
+  CATEGORY_FEATURES,
+  CATEGORY_FUEL_TYPES,
+  CATEGORY_LABEL,
+  CATEGORY_TRANSMISSIONS,
   COLORS,
   COUNTRIES,
-  DRIVE_TYPES,
-  FUEL_TYPES,
+  EURO_STANDARDS,
   POLISH_CITIES,
   SERVICE_HISTORY,
-  TRANSMISSIONS,
+  VEHICLE_CATEGORIES,
   VEHICLE_CONDITIONS,
-  VEHICLE_FEATURES,
+  type VehicleCategory,
 } from "@/lib/constants";
+import { CREATOR_CATEGORY_CONFIG } from "@/lib/creator-categories";
 import { formatPrice } from "@/lib/format";
 import { saveListingAction } from "@/lib/actions/listings";
 import type { ActionState } from "@/lib/action-types";
 import type { ListingMedia } from "@/lib/types";
+import { DealIcon, SwapIcon } from "@/components/ui/service-icon";
+import {
+  CREATOR_STEPS,
+  buildCreatorPayload,
+  creatorQualityScore,
+  creatorReadiness,
+  creatorStepForFieldErrors,
+  emptyCreatorValues,
+  validateCreatorStep,
+  type CreatorValues,
+} from "@/lib/creator-data";
 
-const steps = [
-  { short: "Marka i model", title: "Czym jest ten samochód?" },
-  { short: "Dane techniczne", title: "Dane techniczne" },
-  { short: "Stan i historia", title: "Stan i historia pojazdu" },
-  { short: "Zdjęcia", title: "Zdjęcia samochodu" },
-  { short: "Opis", title: "Opis i wyposażenie" },
-  { short: "Cena", title: "Cena i lokalizacja" },
-  { short: "Deal", title: "Ustawienia Brykado Deal" },
-  { short: "Swap", title: "Ustawienia Brykado Swap" },
-  { short: "Proof", title: "Dokumentacja Brykado Proof" },
-  { short: "Publikacja", title: "Podgląd i publikacja" },
-];
+const steps = CREATOR_STEPS;
 
-export interface WizardValues {
-  brand: string;
-  model: string;
-  generation: string;
-  version: string;
-  year: string;
-  mileage: string;
-  fuel: string;
-  transmission: string;
-  engineCc: string;
-  powerHp: string;
-  bodyType: string;
-  drive: string;
-  doors: string;
-  seats: string;
-  color: string;
-  countryOrigin: string;
-  firstRegistration: string;
-  condition: string;
-  accidentFreeDeclared: string;
-  serviceHistory: string;
-  registeredInPl: boolean;
-  vatInvoice: string;
-  financingAvailable: boolean;
-  city: string;
-  region: string;
-  price: string;
-  description: string;
-  equipment: string[];
-  dealEnabled: boolean;
-  dealMinPrice: string;
-  swapEnabled: boolean;
-  swapOpenToAny: boolean;
-  swapBrands: string;
-  swapModels: string;
-  swapBodyTypes: string[];
-  swapYearMin: string;
-  swapYearMax: string;
-  swapMaxMileage: string;
-  swapTargetMin: string;
-  swapTargetMax: string;
-  swapCashAddMax: string;
-  swapCashAcceptMax: string;
-  swapCity: string;
-  swapDistance: string;
-}
+export type WizardValues = CreatorValues;
 
 export interface EditingListing {
   listingId: number;
@@ -112,89 +73,7 @@ interface FilePreview {
 }
 
 function emptyValues(): WizardValues {
-  return {
-    brand: "",
-    model: "",
-    generation: "",
-    version: "",
-    year: "",
-    mileage: "",
-    fuel: "",
-    transmission: "",
-    engineCc: "",
-    powerHp: "",
-    bodyType: "",
-    drive: "",
-    doors: "",
-    seats: "",
-    color: "",
-    countryOrigin: "Polska",
-    firstRegistration: "",
-    condition: "",
-    accidentFreeDeclared: "",
-    serviceHistory: "",
-    registeredInPl: true,
-    vatInvoice: "",
-    financingAvailable: false,
-    city: "",
-    region: "",
-    price: "",
-    description: "",
-    equipment: [],
-    dealEnabled: false,
-    dealMinPrice: "",
-    swapEnabled: false,
-    swapOpenToAny: false,
-    swapBrands: "",
-    swapModels: "",
-    swapBodyTypes: [],
-    swapYearMin: "",
-    swapYearMax: "",
-    swapMaxMileage: "",
-    swapTargetMin: "",
-    swapTargetMax: "",
-    swapCashAddMax: "",
-    swapCashAcceptMax: "",
-    swapCity: "",
-    swapDistance: "",
-  };
-}
-
-function numberOrNull(value: string): number | null {
-  if (value.trim() === "") return null;
-  const number = Number(value);
-  return Number.isFinite(number) ? Math.round(number) : null;
-}
-
-function listFromText(value: string): string[] {
-  return value
-    .split(",")
-    .map((item) => item.trim())
-    .filter(Boolean);
-}
-
-function qualityScore(values: WizardValues, photoCount: number): number {
-  const checks = [
-    values.brand,
-    values.model,
-    values.year,
-    values.mileage,
-    values.fuel,
-    values.transmission,
-    values.bodyType,
-    values.condition,
-    values.countryOrigin,
-    values.city,
-    values.price,
-    values.description.length >= 30,
-    values.equipment.length > 0,
-    photoCount > 0,
-    photoCount >= 4,
-    values.description.length >= 120,
-    values.accidentFreeDeclared !== "",
-    values.serviceHistory !== "",
-  ];
-  return Math.round((checks.filter(Boolean).length / checks.length) * 100);
+  return emptyCreatorValues();
 }
 
 export function ListingWizard({
@@ -203,8 +82,8 @@ export function ListingWizard({
   initial,
   hasBusiness,
 }: {
-  brands: Array<{ id: number; name: string; slug: string }>;
-  models: Array<{ id: number; brand_id: number; name: string; slug: string }>;
+  brands: Array<{ id: number; category: string; name: string }>;
+  models: Array<{ id: number; brand_id: number; name: string }>;
   initial?: EditingListing | null;
   hasBusiness: boolean;
 }) {
@@ -215,6 +94,7 @@ export function ListingWizard({
   const [stepError, setStepError] = useState("");
   const [existingMedia, setExistingMedia] = useState(initial?.media || []);
   const [newFiles, setNewFiles] = useState<FilePreview[]>([]);
+  const [dragging, setDragging] = useState(false);
   const [uploading, setUploading] = useState("");
   const [pending, startTransition] = useTransition();
   const [localDraftFound, setLocalDraftFound] = useState<WizardValues | null>(null);
@@ -224,11 +104,20 @@ export function ListingWizard({
 
   const storageKey = `brykado-wizard-${initial?.listingId || "new"}`;
   const photoCount = existingMedia.length + newFiles.length;
-  const score = qualityScore(values, photoCount);
-  const selectedBrand = brands.find((item) => item.name === values.brand);
+  const score = creatorQualityScore(values, photoCount);
+  const category = (values.category || "car") as VehicleCategory;
+  const creatorConfig = CREATOR_CATEGORY_CONFIG[category];
+  const categoryBodyTypes = CATEGORY_BODY_TYPES[category];
+  const categoryFuelTypes = CATEGORY_FUEL_TYPES[category];
+  const categoryTransmissions = CATEGORY_TRANSMISSIONS[category];
+  const categoryDriveTypes = CATEGORY_DRIVE_TYPES[category];
+  const categoryFeatures = CATEGORY_FEATURES[category];
+  const selectedBrand = brands.find(
+    (item) => item.category === category && item.name === values.brand,
+  );
   const modelSuggestions = selectedBrand
     ? models.filter((item) => item.brand_id === selectedBrand.id)
-    : models;
+    : [];
 
   useEffect(() => {
     if (hydratedRef.current) return;
@@ -266,6 +155,58 @@ export function ListingWizard({
     setErrors({});
   }
 
+  function updateCategory(nextCategory: VehicleCategory) {
+    setValues((previous) => {
+      const nextBrand = brands.find(
+        (item) => item.category === nextCategory && item.name === previous.brand,
+      );
+      const nextFuel = CATEGORY_FUEL_TYPES[nextCategory].some(
+        (item) => item.value === previous.fuel,
+      )
+        ? previous.fuel
+        : nextCategory === "trailer"
+          ? "nie-dotyczy"
+          : "";
+      const nextTransmission = CATEGORY_TRANSMISSIONS[nextCategory].some(
+        (item) => item.value === previous.transmission,
+      )
+        ? previous.transmission
+        : nextCategory === "trailer"
+          ? "nie-dotyczy"
+          : "";
+      const nextBodyType = CATEGORY_BODY_TYPES[nextCategory].some(
+        (item) => item.value === previous.bodyType,
+      )
+        ? previous.bodyType
+        : "";
+      const nextDrive = CATEGORY_DRIVE_TYPES[nextCategory].some(
+        (item) => item.value === previous.drive,
+      )
+        ? previous.drive
+        : nextCategory === "trailer"
+          ? "nie-dotyczy"
+          : "";
+      const allowedFeatures = new Set(
+        CATEGORY_FEATURES[nextCategory].flatMap((group) => group.items),
+      );
+      return {
+        ...previous,
+        category: nextCategory,
+        brand: nextBrand ? previous.brand : "",
+        model: nextBrand ? previous.model : "",
+        fuel: nextFuel,
+        transmission: nextTransmission,
+        bodyType: nextBodyType,
+        drive: nextDrive,
+        doors: nextCategory === previous.category ? previous.doors : "",
+        seats: nextCategory === previous.category ? previous.seats : "",
+        equipment: previous.equipment.filter((item) => allowedFeatures.has(item)),
+      };
+    });
+    setStepError("");
+    setErrors({});
+  }
+
   function toggleEquipment(item: string) {
     setValues((previous) => ({
       ...previous,
@@ -277,7 +218,7 @@ export function ListingWizard({
 
   function restoreLocalDraft() {
     if (!localDraftFound) return;
-    setValues(localDraftFound);
+    setValues({ ...emptyValues(), ...localDraftFound });
     setLocalDraftFound(null);
   }
 
@@ -286,39 +227,8 @@ export function ListingWizard({
     setLocalDraftFound(null);
   }
 
-  function validateStep(index: number): string {
-    if (index === 0) {
-      if (!values.brand.trim() || !values.model.trim()) return "Podaj markę i model.";
-      if (!values.year || Number(values.year) < 1900) return "Podaj prawidłowy rocznik.";
-    }
-    if (index === 1) {
-      if (!values.mileage.trim()) return "Podaj przebieg.";
-      if (!values.fuel) return "Wybierz rodzaj paliwa.";
-      if (!values.transmission) return "Wybierz skrzynię biegów.";
-    }
-    if (index === 2) {
-      if (!values.condition) return "Wybierz stan pojazdu.";
-      if (!values.countryOrigin) return "Wybierz kraj pochodzenia.";
-    }
-    if (index === 5) {
-      if (!values.price || Number(values.price) <= 0) return "Podaj cenę ofertową.";
-      if (!values.city) return "Wybierz miejscowość.";
-    }
-    if (index === 6 && values.dealEnabled && values.dealMinPrice) {
-      if (Number(values.dealMinPrice) > Number(values.price)) {
-        return "Minimalna propozycja Deal nie może być wyższa niż cena ofertowa.";
-      }
-    }
-    if (index === 7 && values.swapEnabled) {
-      if (values.swapYearMin && values.swapYearMax && Number(values.swapYearMin) > Number(values.swapYearMax)) {
-        return "Rok od nie może być późniejszy niż rok do.";
-      }
-    }
-    return "";
-  }
-
   function goNext() {
-    const error = validateStep(step);
+    const error = validateCreatorStep(values, step, photoCount);
     if (error) {
       setStepError(error);
       return;
@@ -390,6 +300,40 @@ export function ListingWizard({
     });
   }
 
+  function moveExistingMedia(index: number, direction: number) {
+    setExistingMedia((previous) => {
+      const next = [...previous];
+      const target = index + direction;
+      if (target < 0 || target >= next.length) return previous;
+      [next[index], next[target]] = [next[target], next[index]];
+      return next;
+    });
+  }
+
+  function setMainExisting(index: number) {
+    setExistingMedia((previous) => {
+      if (index <= 0) return previous;
+      const next = [...previous];
+      const [item] = next.splice(index, 1);
+      return [item, ...next];
+    });
+  }
+
+  function setMainNew(index: number) {
+    setNewFiles((previous) => {
+      if (index <= 0) return previous;
+      const next = [...previous];
+      const [item] = next.splice(index, 1);
+      return [item, ...next];
+    });
+  }
+
+  function handleDrop(event: DragEvent<HTMLButtonElement>) {
+    event.preventDefault();
+    setDragging(false);
+    addFiles(event.dataTransfer.files);
+  }
+
   async function uploadFiles(): Promise<Array<{ id: number; url: string }>> {
     const uploaded: Array<{ id: number; url: string }> = [];
     for (let index = 0; index < newFiles.length; index += 1) {
@@ -410,66 +354,6 @@ export function ListingWizard({
     return uploaded;
   }
 
-  function buildPayload(mediaIds: number[]) {
-    return {
-      brand: values.brand.trim(),
-      model: values.model.trim(),
-      generation: values.generation || null,
-      version: values.version || null,
-      year: numberOrNull(values.year) || 0,
-      mileage: numberOrNull(values.mileage) || 0,
-      fuel: values.fuel,
-      transmission: values.transmission,
-      engineCc: numberOrNull(values.engineCc),
-      powerHp: numberOrNull(values.powerHp),
-      bodyType: values.bodyType || null,
-      drive: values.drive || null,
-      doors: numberOrNull(values.doors),
-      seats: numberOrNull(values.seats),
-      color: values.color || null,
-      countryOrigin: values.countryOrigin || null,
-      firstRegistration: values.firstRegistration || null,
-      condition: values.condition || null,
-      accidentFreeDeclared:
-        values.accidentFreeDeclared === "1"
-          ? true
-          : values.accidentFreeDeclared === "0"
-            ? false
-            : null,
-      serviceHistory: values.serviceHistory || null,
-      registeredInPl: values.registeredInPl,
-      vatInvoice: values.vatInvoice || null,
-      financingAvailable: values.financingAvailable,
-      city: values.city.trim(),
-      region: values.region || null,
-      price: numberOrNull(values.price) || 0,
-      description: values.description.trim(),
-      equipment: values.equipment.filter((item) => ALL_FEATURES.includes(item as (typeof ALL_FEATURES)[number])),
-      deal: {
-        enabled: values.dealEnabled,
-        minPrice: values.dealEnabled ? numberOrNull(values.dealMinPrice) : null,
-      },
-      swap: {
-        enabled: values.swapEnabled,
-        openToAny: values.swapOpenToAny,
-        brands: listFromText(values.swapBrands),
-        models: listFromText(values.swapModels),
-        bodyTypes: values.swapBodyTypes,
-        yearMin: numberOrNull(values.swapYearMin),
-        yearMax: numberOrNull(values.swapYearMax),
-        maxMileage: numberOrNull(values.swapMaxMileage),
-        targetValueMin: numberOrNull(values.swapTargetMin),
-        targetValueMax: numberOrNull(values.swapTargetMax),
-        cashAddMax: numberOrNull(values.swapCashAddMax),
-        cashAcceptMax: numberOrNull(values.swapCashAcceptMax),
-        city: values.swapCity || null,
-        maxDistanceKm: numberOrNull(values.swapDistance),
-      },
-      mediaIds,
-      status: "active" as "active" | "draft",
-    };
-  }
-
   function submit(status: "active" | "draft") {
     setErrors({});
     setStepError("");
@@ -486,8 +370,7 @@ export function ListingWizard({
           ...existingMedia.map((item) => item.id),
           ...uploaded.map((item) => item.id),
         ];
-        const payload = buildPayload(mediaIds);
-        payload.status = status;
+        const payload = { ...buildCreatorPayload(values, mediaIds), status };
         const result = await saveListingAction({
           listingId: initial?.listingId,
           data: payload,
@@ -495,9 +378,8 @@ export function ListingWizard({
         if (result?.error) {
           setErrors(result);
           setStepError(result.error);
-          if (result.fieldErrors?.mediaIds) setStep(3);
-          if (result.fieldErrors?.description) setStep(4);
-          if (result.fieldErrors?.price) setStep(5);
+          const target = creatorStepForFieldErrors(result.fieldErrors || {});
+          if (target !== null) setStep(target);
         }
       } catch (error) {
         setUploading("");
@@ -511,8 +393,8 @@ export function ListingWizard({
     const pieces = [
       `${values.year || "Rocznik do uzupełnienia"} ${values.brand || "Marka"} ${values.model || "model"}${values.version ? `, wersja ${values.version}` : ""}.`,
       values.mileage ? `Przebieg: ${Number(values.mileage).toLocaleString("pl-PL")} km.` : "",
-      values.fuel ? `Paliwo: ${FUEL_TYPES.find((item) => item.value === values.fuel)?.label || values.fuel}.` : "",
-      values.transmission ? `Skrzynia biegów: ${TRANSMISSIONS.find((item) => item.value === values.transmission)?.label || values.transmission}.` : "",
+      values.fuel ? `Paliwo: ${categoryFuelTypes.find((item) => item.value === values.fuel)?.label || values.fuel}.` : "",
+      values.transmission ? `Skrzynia biegów: ${categoryTransmissions.find((item) => item.value === values.transmission)?.label || values.transmission}.` : "",
       values.powerHp ? `Moc: ${values.powerHp} KM.` : "",
       values.condition ? `Stan pojazdu: ${VEHICLE_CONDITIONS.find((item) => item.value === values.condition)?.label || values.condition}.` : "",
       values.equipment.length ? `Wyposażenie: ${values.equipment.slice(0, 8).join(", ")}.` : "",
@@ -521,10 +403,13 @@ export function ListingWizard({
     update("description", pieces.filter(Boolean).join(" "));
   }
 
-  const previewImage = newFiles[0]?.url || existingMedia[0]?.url || null;
+  const previewImage = existingMedia[0]?.url || newFiles[0]?.url || null;
   const isEditing = Boolean(initial?.listingId);
   const descriptionErrors = Object.entries(errors.fieldErrors || {}).filter(([key]) => key.startsWith("swap"));
   const progress = Math.round(((step + 1) / steps.length) * 100);
+  const readiness = creatorReadiness(values, photoCount);
+  const readinessCount = readiness.filter((item) => item.done).length;
+  const isElectric = values.fuel === "elektryczny";
 
   return (
     <div className="wizard">
@@ -547,18 +432,19 @@ export function ListingWizard({
       </div>
       <div className="wizard-layout">
         <div className="wizard-main">
-          <div className="wizard-step-nav" aria-label="Etapy kreatora">
+          <div className="wizard-stepper" aria-label="Etapy kreatora">
             {steps.map((item, index) => (
               <button
                 key={item.short}
                 type="button"
-                className={`wizard-step-dot${index === step ? " active" : ""}${index < step ? " done" : ""}`}
+                className={`${index === step ? "active" : ""}${index < step ? " done" : ""}`}
                 disabled={index > maxVisited}
                 onClick={() => jumpTo(index)}
                 aria-label={`Krok ${index + 1}: ${item.short}`}
                 aria-current={index === step ? "step" : undefined}
               >
-                {index < step ? <Check size={11} /> : index + 1}
+                <span className="wizard-stepper-index">{index < step ? <Check size={10} /> : index + 1}</span>
+                <span>{item.short}</span>
               </button>
             ))}
           </div>
@@ -566,7 +452,7 @@ export function ListingWizard({
             <div className="wizard-card-head">
               <span className="section-index">Krok {step + 1}</span>
               <h2>{steps[step].title}</h2>
-              <p>{stepDescription(step)}</p>
+              <p>{steps[step].description}</p>
             </div>
 
             {stepError ? <div className="alert alert-error wizard-alert">{stepError}</div> : null}
@@ -578,6 +464,26 @@ export function ListingWizard({
 
             {step === 0 ? (
               <div className="wizard-fields">
+                <div className="wizard-category">
+                  <div className="wizard-category-head">
+                    <div>
+                      <strong>Kategoria pojazdu</strong>
+                      <span>Wybierz kategorię pojazdu. Katalog marek i modeli jest wspólny dla wszystkich kategorii.</span>
+                    </div>
+                  </div>
+                  <div className="wizard-category-options">
+                      {VEHICLE_CATEGORIES.map((item) => (
+                        <button
+                          key={item.value}
+                          type="button"
+                          className={category === item.value ? "active" : ""}
+                          onClick={() => updateCategory(item.value)}
+                        >
+                          {item.label}
+                        </button>
+                      ))}
+                  </div>
+                </div>
                 <div className="form-grid">
                   <div className="field">
                     <label htmlFor="wizard-brand">Marka *</label>
@@ -634,47 +540,61 @@ export function ListingWizard({
 
             {step === 1 ? (
               <div className="wizard-fields">
+                <h3 className="wizard-section-title">{creatorConfig.technicalTitle}</h3>
                 <div className="form-grid">
+                  {creatorConfig.showMileage ? (
                   <div className="field">
                     <label htmlFor="wizard-mileage">Przebieg (km) *</label>
                     <input id="wizard-mileage" type="number" min="0" className="input" value={values.mileage} onChange={(event) => update("mileage", event.target.value)} placeholder="np. 120000" />
                   </div>
+                  ) : null}
+                  {creatorConfig.showFuel ? (
                   <div className="field">
                     <label htmlFor="wizard-fuel">Paliwo *</label>
                     <select id="wizard-fuel" className="select" value={values.fuel} onChange={(event) => update("fuel", event.target.value)}>
                       <option value="">Wybierz</option>
-                      {FUEL_TYPES.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
+                      {categoryFuelTypes.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
                     </select>
                   </div>
+                  ) : null}
+                  {creatorConfig.showTransmission ? (
                   <div className="field">
                     <label htmlFor="wizard-transmission">Skrzynia biegów *</label>
                     <select id="wizard-transmission" className="select" value={values.transmission} onChange={(event) => update("transmission", event.target.value)}>
                       <option value="">Wybierz</option>
-                      {TRANSMISSIONS.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
+                      {categoryTransmissions.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
                     </select>
                   </div>
+                  ) : null}
                   <div className="field">
-                    <label htmlFor="wizard-body">Nadwozie</label>
+                    <label htmlFor="wizard-body">{creatorConfig.bodyLabel}</label>
                     <select id="wizard-body" className="select" value={values.bodyType} onChange={(event) => update("bodyType", event.target.value)}>
                       <option value="">Wybierz</option>
-                      {BODY_TYPES.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
+                      {categoryBodyTypes.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
                     </select>
                   </div>
+                  {creatorConfig.showEngine ? (
                   <div className="field">
                     <label htmlFor="wizard-engine">Pojemność (cm³)</label>
                     <input id="wizard-engine" type="number" min="0" className="input" value={values.engineCc} onChange={(event) => update("engineCc", event.target.value)} placeholder="np. 1998" />
                   </div>
+                  ) : null}
+                  {creatorConfig.showEngine ? (
                   <div className="field">
                     <label htmlFor="wizard-power">Moc (KM)</label>
                     <input id="wizard-power" type="number" min="0" className="input" value={values.powerHp} onChange={(event) => update("powerHp", event.target.value)} placeholder="np. 190" />
                   </div>
+                  ) : null}
+                  {creatorConfig.showDrive ? (
                   <div className="field">
-                    <label htmlFor="wizard-drive">Napęd</label>
+                    <label htmlFor="wizard-drive">Typ napędu</label>
                     <select id="wizard-drive" className="select" value={values.drive} onChange={(event) => update("drive", event.target.value)}>
                       <option value="">Wybierz</option>
-                      {DRIVE_TYPES.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
+                      {categoryDriveTypes.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
                     </select>
                   </div>
+                  ) : null}
+                  {creatorConfig.showDoors ? (
                   <div className="field">
                     <label htmlFor="wizard-doors">Liczba drzwi</label>
                     <select id="wizard-doors" className="select" value={values.doors} onChange={(event) => update("doors", event.target.value)}>
@@ -682,13 +602,77 @@ export function ListingWizard({
                       {[2, 3, 4, 5, 6].map((value) => <option key={value} value={value}>{value}</option>)}
                     </select>
                   </div>
+                  ) : null}
+                  {creatorConfig.showSeats ? (
                   <div className="field">
-                    <label htmlFor="wizard-seats">Liczba miejsc</label>
-                    <select id="wizard-seats" className="select" value={values.seats} onChange={(event) => update("seats", event.target.value)}>
-                      <option value="">Wybierz</option>
-                      {[2, 4, 5, 6, 7, 8, 9].map((value) => <option key={value} value={value}>{value}</option>)}
-                    </select>
+                    <label htmlFor="wizard-seats">Liczba miejsc siedzących</label>
+                    <input id="wizard-seats" type="number" min="0" max="200" className="input" value={values.seats} onChange={(event) => update("seats", event.target.value)} placeholder="np. 5" />
                   </div>
+                  ) : null}
+                  {creatorConfig.showOperatingHours ? (
+                    <div className="field">
+                      <label htmlFor="wizard-hours">Motogodziny</label>
+                      <input id="wizard-hours" type="number" min="0" className="input" value={values.operatingHours} onChange={(event) => update("operatingHours", event.target.value)} placeholder="np. 4500" />
+                    </div>
+                  ) : null}
+                  {creatorConfig.showStandingPlaces ? (
+                    <div className="field">
+                      <label htmlFor="wizard-standing">Miejsca stojące</label>
+                      <input id="wizard-standing" type="number" min="0" max="300" className="input" value={values.standingPlaces} onChange={(event) => update("standingPlaces", event.target.value)} placeholder="np. 40" />
+                    </div>
+                  ) : null}
+                  {creatorConfig.showGrossWeight ? (
+                    <div className="field">
+                      <label htmlFor="wizard-gross-weight">{creatorConfig.grossWeightLabel}</label>
+                      <input id="wizard-gross-weight" type="number" min="0" className="input" value={values.grossWeightKg} onChange={(event) => update("grossWeightKg", event.target.value)} placeholder="np. 18000" />
+                    </div>
+                  ) : null}
+                  {creatorConfig.showPayload ? (
+                    <div className="field">
+                      <label htmlFor="wizard-payload">{creatorConfig.payloadLabel}</label>
+                      <input id="wizard-payload" type="number" min="0" className="input" value={values.payloadKg} onChange={(event) => update("payloadKg", event.target.value)} placeholder="np. 12000" />
+                    </div>
+                  ) : null}
+                  {creatorConfig.showAxles ? (
+                    <div className="field">
+                      <label htmlFor="wizard-axles">Liczba osi</label>
+                      <input id="wizard-axles" type="number" min="0" max="20" className="input" value={values.axles} onChange={(event) => update("axles", event.target.value)} placeholder="np. 2" />
+                    </div>
+                  ) : null}
+                  {creatorConfig.showEuroStandard ? (
+                    <div className="field">
+                      <label htmlFor="wizard-euro">Norma Euro</label>
+                      <select id="wizard-euro" className="select" value={values.euroStandard} onChange={(event) => update("euroStandard", event.target.value)}>
+                        <option value="">Wybierz</option>
+                        {EURO_STANDARDS.map((value) => <option key={value} value={value}>{value}</option>)}
+                      </select>
+                    </div>
+                  ) : null}
+                  {creatorConfig.showCabinType ? (
+                    <div className="field">
+                      <label htmlFor="wizard-cabin">Kabina</label>
+                      <select id="wizard-cabin" className="select" value={values.cabinType} onChange={(event) => update("cabinType", event.target.value)}>
+                        <option value="">Wybierz</option>
+                        {CABIN_TYPES.map((value) => <option key={value} value={value}>{value}</option>)}
+                      </select>
+                    </div>
+                  ) : null}
+                  {creatorConfig.showDimensions ? (
+                    <>
+                      <div className="field">
+                        <label htmlFor="wizard-length">Długość (mm)</label>
+                        <input id="wizard-length" type="number" min="0" className="input" value={values.lengthMm} onChange={(event) => update("lengthMm", event.target.value)} placeholder="np. 7200" />
+                      </div>
+                      <div className="field">
+                        <label htmlFor="wizard-width">Szerokość (mm)</label>
+                        <input id="wizard-width" type="number" min="0" className="input" value={values.widthMm} onChange={(event) => update("widthMm", event.target.value)} placeholder="np. 2550" />
+                      </div>
+                      <div className="field">
+                        <label htmlFor="wizard-height">Wysokość (mm)</label>
+                        <input id="wizard-height" type="number" min="0" className="input" value={values.heightMm} onChange={(event) => update("heightMm", event.target.value)} placeholder="np. 3000" />
+                      </div>
+                    </>
+                  ) : null}
                   <div className="field">
                     <label htmlFor="wizard-color">Kolor</label>
                     <select id="wizard-color" className="select" value={values.color} onChange={(event) => update("color", event.target.value)}>
@@ -702,6 +686,7 @@ export function ListingWizard({
 
             {step === 2 ? (
               <div className="wizard-fields">
+                <h3 className="wizard-section-title">Stan i historia</h3>
                 <div className="form-grid">
                   <div className="field">
                     <label htmlFor="wizard-country">Kraj pochodzenia *</label>
@@ -713,6 +698,20 @@ export function ListingWizard({
                   <div className="field">
                     <label htmlFor="wizard-registration">Pierwsza rejestracja</label>
                     <input id="wizard-registration" type="month" className="input" value={values.firstRegistration} onChange={(event) => update("firstRegistration", event.target.value)} />
+                  </div>
+                  <div className="field">
+                    <label htmlFor="wizard-vin">VIN</label>
+                    <input
+                      id="wizard-vin"
+                      className="input"
+                      maxLength={17}
+                      autoComplete="off"
+                      spellCheck={false}
+                      value={values.vin}
+                      onChange={(event) => update("vin", event.target.value.toUpperCase())}
+                      placeholder="np. WBA5E51020G123456"
+                    />
+                    <span className="field-hint">Nieobowiązkowy. 17 znaków, widoczny tylko w szczegółach ogłoszenia.</span>
                   </div>
                   <div className="field">
                     <label htmlFor="wizard-condition">Stan pojazdu *</label>
@@ -768,6 +767,7 @@ export function ListingWizard({
 
             {step === 3 ? (
               <div className="wizard-fields">
+                <h3 className="wizard-section-title">Zdjęcia</h3>
                 <div className="photo-uploader">
                   <input
                     ref={fileInputRef}
@@ -780,10 +780,20 @@ export function ListingWizard({
                       event.target.value = "";
                     }}
                   />
-                  <button type="button" className="photo-dropzone" onClick={() => fileInputRef.current?.click()}>
+                  <button
+                    type="button"
+                    className={`photo-dropzone${dragging ? " is-dragging" : ""}`}
+                    onClick={() => fileInputRef.current?.click()}
+                    onDragOver={(event) => {
+                      event.preventDefault();
+                      setDragging(true);
+                    }}
+                    onDragLeave={() => setDragging(false)}
+                    onDrop={handleDrop}
+                  >
                     <span className="photo-dropzone-icon"><UploadCloud size={24} /></span>
-                    <strong>Dodaj zdjęcia z telefonu lub komputera</strong>
-                    <span>JPG, PNG, WebP lub AVIF · maks. 12 MB / plik · do 16 zdjęć</span>
+                    <strong>{dragging ? "Upuść zdjęcia tutaj" : "Dodaj zdjęcia z telefonu lub komputera"}</strong>
+                    <span>Przeciągnij i upuść lub wybierz pliki · JPG, PNG, WebP, AVIF · maks. 12 MB · do 16 zdjęć</span>
                     <span className="btn btn-outline btn-sm">Wybierz pliki</span>
                   </button>
                 </div>
@@ -797,22 +807,40 @@ export function ListingWizard({
                       <div className="photo-item" key={`existing-${item.id}`}>
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img src={item.url} alt="" />
-                        <span className="photo-position">{index + 1}</span>
+                        {index === 0 ? (
+                          <span className="photo-main-badge"><Star size={10} /> Główne</span>
+                        ) : (
+                          <span className="photo-position">{index + 1}</span>
+                        )}
                         <button type="button" className="photo-remove" onClick={() => removeExistingMedia(item.id)} aria-label="Usuń zdjęcie">
                           <Trash2 size={13} />
                         </button>
+                        <div className="photo-move">
+                          <button type="button" onClick={() => moveExistingMedia(index, -1)} aria-label="Przesuń wcześniej" disabled={index === 0}><ChevronLeft size={12} /></button>
+                          {index > 0 ? (
+                            <button type="button" onClick={() => setMainExisting(index)} aria-label="Ustaw jako główne" title="Ustaw jako główne"><Star size={12} /></button>
+                          ) : null}
+                          <button type="button" onClick={() => moveExistingMedia(index, 1)} aria-label="Przesuń później" disabled={index === existingMedia.length - 1}><ChevronRight size={12} /></button>
+                        </div>
                       </div>
                     ))}
                     {newFiles.map((item, index) => (
                       <div className="photo-item" key={item.id}>
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img src={item.url} alt="" />
-                        <span className="photo-position">{existingMedia.length + index + 1}</span>
+                        {existingMedia.length === 0 && index === 0 ? (
+                          <span className="photo-main-badge"><Star size={10} /> Główne</span>
+                        ) : (
+                          <span className="photo-position">{existingMedia.length + index + 1}</span>
+                        )}
                         <button type="button" className="photo-remove" onClick={() => removeNewFile(item.id)} aria-label="Usuń zdjęcie">
                           <Trash2 size={13} />
                         </button>
                         <div className="photo-move">
                           <button type="button" onClick={() => moveNewFile(index, -1)} aria-label="Przesuń wcześniej" disabled={index === 0}><ChevronLeft size={12} /></button>
+                          {existingMedia.length === 0 && index > 0 ? (
+                            <button type="button" onClick={() => setMainNew(index)} aria-label="Ustaw jako główne" title="Ustaw jako główne"><Star size={12} /></button>
+                          ) : null}
                           <button type="button" onClick={() => moveNewFile(index, 1)} aria-label="Przesuń później" disabled={index === newFiles.length - 1}><ChevronRight size={12} /></button>
                         </div>
                       </div>
@@ -832,11 +860,7 @@ export function ListingWizard({
                     Nie dodawaj tablic rejestracyjnych ani danych, których nie chcesz upubliczniać.
                   </p>
                 </div>
-              </div>
-            ) : null}
-
-            {step === 4 ? (
-              <div className="wizard-fields">
+                <h3 className="wizard-section-title">Opis</h3>
                 <div className="field">
                   <div className="field-label-row">
                     <label htmlFor="wizard-description">Opis ogłoszenia</label>
@@ -850,7 +874,7 @@ export function ListingWizard({
                     rows={7}
                     value={values.description}
                     onChange={(event) => update("description", event.target.value)}
-                    placeholder="Opisz samochód, jego historię, stan i powód sprzedaży. Do publikacji potrzebne jest co najmniej 30 znaków."
+                    placeholder="Opisz pojazd, jego historię, stan i powód sprzedaży. Do publikacji potrzebne jest co najmniej 30 znaków."
                     maxLength={12000}
                   />
                   <span className="field-hint">
@@ -858,28 +882,45 @@ export function ListingWizard({
                     informacje wpisane przez Ciebie — nie wymyśla historii ani wyposażenia.
                   </span>
                 </div>
+              </div>
+            ) : null}
+
+            {step === 2 ? (
+              <div className="wizard-fields">
                 <div className="wizard-equipment">
-                  <h3>Wyposażenie</h3>
-                  <p>Zaznacz elementy, które rzeczywiście posiada pojazd.</p>
-                  {VEHICLE_FEATURES.map((group) => (
-                    <div key={group.group} className="equipment-editor-group">
-                      <strong>{group.group}</strong>
-                      <div className="equipment-editor-items">
-                        {group.items.map((item) => (
-                          <label key={item} className="checkbox-label">
-                            <input type="checkbox" checked={values.equipment.includes(item)} onChange={() => toggleEquipment(item)} />
-                            <span>{item}</span>
-                          </label>
-                        ))}
-                      </div>
+                  <div className="wizard-equipment-head">
+                    <div>
+                      <h3>Wyposażenie</h3>
+                      <p>Rozwiń grupy i zaznacz tylko to, co naprawdę ma pojazd.</p>
                     </div>
-                  ))}
+                    <span className="wizard-equipment-count">Wybrano: {values.equipment.length}</span>
+                  </div>
+                  {categoryFeatures.map((group) => {
+                    const selectedCount = group.items.filter((item) => values.equipment.includes(item)).length;
+                    return (
+                      <details key={group.group} className="equipment-editor-group">
+                        <summary>
+                          <span>{group.group}</span>
+                          <small>{selectedCount ? `Wybrano: ${selectedCount}` : "Rozwiń"}</small>
+                        </summary>
+                        <div className="equipment-editor-items">
+                          {group.items.map((item) => (
+                            <label key={item} className="checkbox-label">
+                              <input type="checkbox" checked={values.equipment.includes(item)} onChange={() => toggleEquipment(item)} />
+                              <span>{item}</span>
+                            </label>
+                          ))}
+                        </div>
+                      </details>
+                    );
+                  })}
                 </div>
               </div>
             ) : null}
 
-            {step === 5 ? (
+            {step === 4 ? (
               <div className="wizard-fields">
+                <h3 className="wizard-section-title">Cena i lokalizacja</h3>
                 <div className="form-grid">
                   <div className="field">
                     <label htmlFor="wizard-price">Cena ofertowa *</label>
@@ -889,13 +930,14 @@ export function ListingWizard({
                     </div>
                     {values.price ? <span className="field-hint">{formatPrice(Number(values.price))}</span> : null}
                   </div>
-                  <div className="field">
-                    <label htmlFor="wizard-city">Miejscowość *</label>
-                    <select id="wizard-city" className="select" value={values.city} onChange={(event) => update("city", event.target.value)}>
-                      <option value="">Wybierz</option>
-                      {Object.keys(POLISH_CITIES).map((city) => <option key={city} value={city}>{city}</option>)}
-                    </select>
-                  </div>
+                  <SearchableSelect
+                    id="wizard-city"
+                    label="Miejscowość *"
+                    value={values.city}
+                    onChange={(value) => update("city", value)}
+                    options={Object.keys(POLISH_CITIES).map((city) => ({ value: city, label: city }))}
+                    placeholder="Zacznij pisać nazwę miasta"
+                  />
                   <div className="field">
                     <label htmlFor="wizard-region">Region / województwo</label>
                     <input id="wizard-region" className="input" value={values.region} onChange={(event) => update("region", event.target.value)} placeholder="np. mazowieckie" />
@@ -915,14 +957,23 @@ export function ListingWizard({
                     <span>Nie pobieramy prowizji ani nie wymagamy pakietu.</span>
                   </div>
                 </div>
+                <div className="wizard-contact-note">
+                  <Info size={16} />
+                  <div>
+                    <strong>Kontakt ze sprzedającym</strong>
+                    <span>Imię i numer telefonu pochodzą z Twojego profilu. Kupujący zobaczy je przy ogłoszeniu.</span>
+                    <Link href="/panel/ustawienia?tab=profil">Zmień dane kontaktu</Link>
+                  </div>
+                </div>
               </div>
             ) : null}
 
-            {step === 6 ? (
+            {step === 5 ? (
               <div className="wizard-fields">
+                <h3 className="wizard-section-title">Brykado Deal</h3>
                 <label className="wizard-toggle-card">
                   <input type="checkbox" checked={values.dealEnabled} onChange={(event) => update("dealEnabled", event.target.checked)} />
-                  <span className="wizard-toggle-icon"><HandCoins size={22} /></span>
+                  <span className="wizard-toggle-icon"><DealIcon size={22} /></span>
                   <span>
                     <strong>Akceptuję propozycje cenowe przez Brykado Deal</strong>
                     <small>Kupujący będzie mógł wysłać propozycję ceny. Ty decydujesz, czy ją zaakceptować, odrzucić lub odpowiedzieć kontrofertą.</small>
@@ -952,11 +1003,12 @@ export function ListingWizard({
               </div>
             ) : null}
 
-            {step === 7 ? (
+            {step === 5 ? (
               <div className="wizard-fields">
+                <h3 className="wizard-section-title">Brykado Swap</h3>
                 <label className="wizard-toggle-card">
                   <input type="checkbox" checked={values.swapEnabled} onChange={(event) => update("swapEnabled", event.target.checked)} />
-                  <span className="wizard-toggle-icon"><ArrowLeftRightIcon /></span>
+                  <span className="wizard-toggle-icon"><SwapIcon size={22} /></span>
                   <span>
                     <strong>Jestem otwarty na zamianę</strong>
                     <small>Określ, jakiego samochodu szukasz. Brykado może zaproponować dopasowania z innymi użytkownikami.</small>
@@ -983,7 +1035,7 @@ export function ListingWizard({
                     <div className="field">
                       <span className="field-label">Preferowane nadwozia</span>
                       <div className="chip-checkboxes">
-                        {BODY_TYPES.map((body) => (
+                        {categoryBodyTypes.map((body) => (
                           <label key={body.value} className="chip-checkbox">
                             <input
                               type="checkbox"
@@ -1052,8 +1104,9 @@ export function ListingWizard({
               </div>
             ) : null}
 
-            {step === 8 ? (
+            {step === 5 ? (
               <div className="wizard-fields">
+                <h3 className="wizard-section-title">Brykado Proof</h3>
                 <div className="proof-intro">
                   <span className="proof-intro-icon"><FileCheck2 size={25} /></span>
                   <div>
@@ -1090,7 +1143,7 @@ export function ListingWizard({
               </div>
             ) : null}
 
-            {step === 9 ? (
+            {step === 6 ? (
               <div className="wizard-preview">
                 <div className="wizard-preview-card">
                   <div className="wizard-preview-media">
@@ -1101,8 +1154,8 @@ export function ListingWizard({
                       <div className="wizard-preview-placeholder"><Camera size={25} /></div>
                     )}
                     <div className="car-card-badges">
-                      {values.dealEnabled ? <span className="badge badge-deal"><HandCoins size={10} /> Deal</span> : null}
-                      {values.swapEnabled ? <span className="badge badge-swap"><ArrowLeftRightIcon /> Swap</span> : null}
+                      {values.dealEnabled ? <span className="badge badge-deal"><DealIcon size={10} /> Deal</span> : null}
+                      {values.swapEnabled ? <span className="badge badge-swap"><SwapIcon size={10} /> Swap</span> : null}
                     </div>
                   </div>
                   <div className="wizard-preview-copy">
@@ -1111,7 +1164,7 @@ export function ListingWizard({
                     <p>{values.version || values.generation || "Bez podanej wersji"}</p>
                     <div className="cluster">
                       {values.mileage ? <span className="tiny muted">{Number(values.mileage).toLocaleString("pl-PL")} km</span> : null}
-                      {values.fuel ? <span className="tiny muted">· {FUEL_TYPES.find((item) => item.value === values.fuel)?.label}</span> : null}
+                      {values.fuel ? <span className="tiny muted">· {categoryFuelTypes.find((item) => item.value === values.fuel)?.label}</span> : null}
                       {values.city ? <span className="tiny muted">· {values.city}</span> : null}
                     </div>
                     <strong className="wizard-preview-price">{formatPrice(Number(values.price))}</strong>
@@ -1132,8 +1185,8 @@ export function ListingWizard({
                   <div className="wizard-free-note">
                     <CircleDollarSign size={18} />
                     <div>
-                      <strong>Opłata za publikację: 0 zł</strong>
-                      <span>Bez prowizji, pakietów i obowiązkowego abonamentu.</span>
+                      <strong>Publikacja za 0 zł — bez prowizji</strong>
+                      <span>Bez pakietów i obowiązkowego abonamentu.</span>
                     </div>
                   </div>
                   {errors.error ? <div className="alert alert-error">{errors.error}</div> : null}
@@ -1146,32 +1199,6 @@ export function ListingWizard({
               </div>
             ) : null}
 
-            <div className="wizard-actions">
-              <button type="button" className="btn btn-ghost" onClick={goBack} disabled={step === 0 || pending}>
-                <ArrowLeft size={16} /> Wstecz
-              </button>
-              <div className="wizard-actions-right">
-                <span className="wizard-local-status">
-                  {localSavedAt ? <>Kopia lokalna zapisana {localSavedAt}</> : null}
-                </span>
-                {step < steps.length - 1 ? (
-                  <button type="button" className="btn btn-primary" onClick={goNext}>
-                    Dalej <ArrowRight size={16} />
-                  </button>
-                ) : (
-                  <>
-                    <button type="button" className="btn btn-outline" onClick={() => submit("draft")} disabled={pending}>
-                      {pending ? <Loader2 size={15} className="spin" /> : <Save size={15} />}
-                      Zapisz wersję roboczą
-                    </button>
-                    <button type="button" className="btn btn-primary" onClick={() => submit("active")} disabled={pending}>
-                      {pending ? <Loader2 size={15} className="spin" /> : <Check size={15} />}
-                      {uploading || (pending ? "Zapisywanie…" : isEditing ? "Zapisz i publikuj" : "Opublikuj za 0 zł")}
-                    </button>
-                  </>
-                )}
-              </div>
-            </div>
             {pending ? (
               <div className="wizard-pending-overlay" aria-live="polite">
                 <Loader2 size={22} className="spin" />
@@ -1191,36 +1218,33 @@ export function ListingWizard({
             <p>Im więcej rzetelnych informacji i zdjęć, tym łatwiej kupującemu podjąć decyzję.</p>
           </div>
           <div className="wizard-summary">
-            <span className="wizard-summary-label">Twoje ogłoszenie</span>
-            <strong>{values.brand || values.model ? `${values.brand} ${values.model}` : "Nowy samochód"}</strong>
+            {previewImage ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={previewImage} alt="" className="wizard-summary-media" />
+            ) : (
+              <div className="wizard-summary-media wizard-summary-media-empty"><Camera size={20} /></div>
+            )}
+            <span className="wizard-summary-label">Podgląd na żywo</span>
+            <strong>{values.brand || values.model ? `${values.brand} ${values.model}` : "Nowy pojazd"}</strong>
             <span>{values.year || "Rocznik"} {values.version ? `· ${values.version}` : ""}</span>
             <div className="wizard-summary-price">{values.price ? formatPrice(Number(values.price)) : "Cena do uzupełnienia"}</div>
             <div className="wizard-summary-tags">
-              {values.dealEnabled ? <span><HandCoins size={11} /> Deal</span> : null}
-              {values.swapEnabled ? <span><ArrowLeftRightIcon /> Swap</span> : null}
+              {isElectric ? <span><Sparkles size={10} /> Elektryczny</span> : <span>{CATEGORY_LABEL[category] || "Pojazd"}</span>}
+              {values.dealEnabled ? <span><DealIcon size={11} /> Deal</span> : null}
+              {values.swapEnabled ? <span><SwapIcon size={11} /> Swap</span> : null}
               {photoCount ? <span><Camera size={11} /> {photoCount}</span> : null}
             </div>
           </div>
-          <button
-            type="button"
-            className="btn btn-outline btn-block btn-sm wizard-aside-save"
-            onClick={() => submit("draft")}
-            disabled={pending}
-          >
-            {pending ? <Loader2 size={14} className="spin" /> : <Save size={14} />} Zapisz wersję roboczą
-          </button>
-          <div className="wizard-step-list">
-            {steps.map((item, index) => (
-              <button
-                type="button"
-                key={item.short}
-                onClick={() => jumpTo(index)}
-                disabled={index > maxVisited}
-                className={index === step ? "active" : index < step ? "done" : ""}
-              >
-                <span>{index < step ? <Check size={10} /> : index + 1}</span>
-                {item.short}
-              </button>
+          <div className="wizard-aside-checklist">
+            <div className="wizard-aside-checklist-head">
+              <strong>Gotowość</strong>
+              <span>{readinessCount}/{readiness.length}</span>
+            </div>
+            {readiness.map((item) => (
+              <span key={item.label} className={item.done ? "done" : ""}>
+                {item.done ? <Check size={11} /> : <span className="wizard-check-dot" />}
+                {item.label}
+              </span>
             ))}
           </div>
           <div className="wizard-help-aside">
@@ -1232,30 +1256,37 @@ export function ListingWizard({
           </Link>
         </aside>
       </div>
+
+      <div className="wizard-floating-actions">
+        <div className="wizard-floating-inner">
+          <div className="wizard-floating-status" aria-live="polite">
+            <span>Krok {step + 1} z {steps.length}</span>
+            <strong>{steps[step].short}</strong>
+            {localSavedAt ? <small>Kopia lokalna zapisana {localSavedAt}</small> : null}
+          </div>
+          <div className="wizard-floating-buttons">
+            <button type="button" className="btn btn-ghost" onClick={goBack} disabled={step === 0 || pending}>
+              <ArrowLeft size={16} /> Wstecz
+            </button>
+            <button type="button" className="btn btn-outline" onClick={() => submit("draft")} disabled={pending}>
+              {pending ? <Loader2 size={15} className="spin" /> : <Save size={15} />}
+              <span className="wizard-save-label">Zapisz wersję roboczą</span>
+              <span className="wizard-save-short">Zapisz</span>
+            </button>
+            {step < steps.length - 1 ? (
+              <button type="button" className="btn btn-primary" onClick={goNext}>
+                Dalej <ArrowRight size={16} />
+              </button>
+            ) : (
+              <button type="button" className="btn btn-primary" onClick={() => submit("active")} disabled={pending}>
+                {pending ? <Loader2 size={15} className="spin" /> : <Check size={15} />}
+                <span className="wizard-publish-label">{uploading || (pending ? "Zapisywanie…" : isEditing ? "Zapisz i publikuj" : "Opublikuj za 0 zł")}</span>
+                <span className="wizard-publish-short">{uploading || pending ? "Zapisywanie…" : "Publikuj"}</span>
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
     </div>
-  );
-}
-
-function stepDescription(step: number): string {
-  const descriptions = [
-    "Wpisz podstawowe dane pojazdu. Możesz wpisać markę i model z podpowiedzi lub wpisać własne.",
-    "Dane techniczne pomagają kupującym filtrować oferty. Podaj wartości zgodne z dokumentami.",
-    "Pokaż deklarowany stan i historię. Uczciwe informacje budują zaufanie.",
-    "Dodaj wyraźne zdjęcia. Pierwsze z nich będzie zdjęciem głównym w katalogu.",
-    "Opisz samochód własnymi słowami i wskaż rzeczywiste wyposażenie.",
-    "Ustal cenę i lokalizację. Cena ofertowa jest widoczna publicznie.",
-    "Negocjacje są dobrowolne. Możesz ustalić niewidoczny próg propozycji.",
-    "Jeśli szukasz innego auta, włącz zamianę i określ preferencje.",
-    "Dokumentacja Proof jest opcjonalna. Uzupełnisz ją po zapisaniu ogłoszenia.",
-    "Sprawdź podgląd. Publikacja jest darmowa i nie wymaga płatności.",
-  ];
-  return descriptions[step] || "";
-}
-
-function ArrowLeftRightIcon() {
-  return (
-    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path d="M4 8h15l-4-4M20 16H5l4 4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
   );
 }

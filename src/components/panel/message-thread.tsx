@@ -18,6 +18,32 @@ interface DisplayMessage {
   dateLabel: string | null;
 }
 
+function parseStructuredMessage(body: string, kind: string, mine: boolean) {
+  const [firstLine, ...restLines] = body.split("\n");
+  const rest = restLines.join("\n").trim();
+  if (kind === "deal") {
+    const match = firstLine.match(
+      /^(Propozycja cenowa Brykado Deal|Kontroferta Brykado Deal|Porozumienie cenowe):\s*(.+)$/,
+    );
+    if (match) return { label: match[1], value: match[2], rest };
+  }
+  if (kind === "swap") {
+    for (const prefix of ["Propozycja zamiany Brykado Swap: ", "Nowe warunki zamiany: "]) {
+      if (firstLine.startsWith(prefix)) {
+        let value = firstLine.slice(prefix.length);
+        if (!mine) {
+          value = value
+            .replace("z moją dopłatą", "z dopłatą drugiej strony")
+            .replace("z dopłatą inicjatora", "z dopłatą drugiej strony")
+            .replace("z dopłatą odbiorcy", "z dopłatą drugiej strony");
+        }
+        return { label: "Brykado Swap", value, rest };
+      }
+    }
+  }
+  return null;
+}
+
 export function MessageThread({
   conversationId,
   messages,
@@ -62,6 +88,7 @@ export function MessageThread({
           messages.map((message) => {
             const mine = message.sender_id === currentUserId;
             const system = message.kind === "deal" || message.kind === "swap";
+            const structured = parseStructuredMessage(message.body, message.kind, mine);
             return (
               <div key={message.id}>
                 {message.dateLabel ? <div className="message-date-sep">{message.dateLabel}</div> : null}
@@ -70,8 +97,16 @@ export function MessageThread({
                   <div className="message-bubble-wrap">
                     {!mine ? <span className="message-sender-name">{message.sender_name}</span> : null}
                     <div className="message-bubble">
-                      {system ? <span className="message-system-label">{message.kind === "deal" ? "Brykado Deal" : "Brykado Swap"}</span> : null}
-                      <p>{message.body}</p>
+                      {system && !structured ? <span className="message-system-label">{message.kind === "deal" ? "Brykado Deal" : "Brykado Swap"}</span> : null}
+                      {structured ? (
+                        <div className="message-structured-card">
+                          <small>{structured.label}</small>
+                          <strong>{structured.value}</strong>
+                          {structured.rest ? <p>{structured.rest}</p> : null}
+                        </div>
+                      ) : (
+                        <p>{message.body}</p>
+                      )}
                     </div>
                     <span className="message-time">{message.timeLabel}</span>
                   </div>

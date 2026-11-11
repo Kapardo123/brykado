@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
-  ArrowLeftRight,
   ArrowRight,
   Check,
   SearchX,
@@ -12,6 +11,7 @@ import { ListingCard } from "@/components/listing-card";
 import { SwapSearch } from "@/components/swap/swap-search";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
+import { SwapIcon } from "@/components/ui/service-icon";
 import { getCurrentUser } from "@/lib/auth";
 import {
   getCatalogFacets,
@@ -63,7 +63,7 @@ export default async function SwapPage({
       <section className="swap-hero">
         <div className="container swap-hero-inner">
           <div className="swap-hero-copy">
-            <Badge tone="swap"><ArrowLeftRight size={12} /> Brykado Swap</Badge>
+            <Badge tone="swap"><SwapIcon size={12} /> Brykado Swap</Badge>
             <h1>Zamień samochód na inny</h1>
             <p>
               Nie musisz najpierw sprzedawać. Znajdź auto, którego właściciel jest
@@ -81,7 +81,7 @@ export default async function SwapPage({
               <img src="/images/pexels-car-4.jpg" alt="" />
               <span>Twoje auto</span>
             </div>
-            <div className="swap-hero-swap"><ArrowLeftRight size={22} /></div>
+            <div className="swap-hero-swap"><SwapIcon size={22} /></div>
             <div className="swap-hero-car swap-hero-car-b">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/images/pexels-car-2.jpg" alt="" />
@@ -136,7 +136,7 @@ export default async function SwapPage({
                         <span>Twoje auto</span>
                         <strong>{myListingName}</strong>
                       </div>
-                      <ArrowLeftRight size={16} />
+                      <SwapIcon size={16} />
                       <div>
                         <span>Propozycja</span>
                         <strong>{match.listing.brand} {match.listing.model}</strong>
@@ -167,7 +167,7 @@ export default async function SwapPage({
         <div className="container">
           <div className="swap-login-nudge">
             <div>
-              <strong><ArrowLeftRight size={16} /> Chcesz sprawdzić dopasowania do swoich preferencji?</strong>
+              <strong><SwapIcon size={16} /> Chcesz sprawdzić dopasowania do swoich preferencji?</strong>
               <p>Zaloguj się, ustaw preferencje zamiany i zobacz, kto może być zainteresowany Twoim autem.</p>
             </div>
             <Link href="/logowanie?dalszy=%2Fpanel%2Fswap%2Fdopasowania" className="btn btn-dark btn-sm">Zaloguj się</Link>
@@ -211,7 +211,7 @@ export default async function SwapPage({
           )}
 
           <div className="swap-info-box">
-            <div><ArrowLeftRight size={19} /><strong>Jak to działa?</strong><span>Ustaw preferencje, porównaj propozycje i prowadź rozmowę o dopłacie w panelu.</span></div>
+            <div><SwapIcon size={19} /><strong>Jak to działa?</strong><span>Ustaw preferencje, porównaj propozycje i prowadź rozmowę o dopłacie w panelu.</span></div>
             <Link href="/swap" className="link-arrow">Poznaj Brykado Swap <ArrowRight size={14} /></Link>
           </div>
         </div>

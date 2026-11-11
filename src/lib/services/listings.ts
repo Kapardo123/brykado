@@ -26,6 +26,7 @@ function fingerprint(input: ListingInput): string {
   return createHash("sha256")
     .update(
       [
+        input.category,
         input.brand.toLocaleLowerCase("pl"),
         input.model.toLocaleLowerCase("pl"),
         input.year,
@@ -94,6 +95,34 @@ function saveFeatures(db: DatabaseSync, listingId: number, features: string[]): 
       feature,
     ]);
   }
+}
+
+function saveCommercialFields(
+  db: DatabaseSync,
+  listingId: number,
+  input: ListingInput,
+): void {
+  run(
+    db,
+    `UPDATE vehicle_listings SET
+      standing_places = ?, gross_weight_kg = ?, payload_kg = ?, axles = ?,
+      euro_standard = ?, cabin_type = ?, operating_hours = ?,
+      length_mm = ?, width_mm = ?, height_mm = ?
+     WHERE id = ?`,
+    [
+      input.standingPlaces ?? null,
+      input.grossWeightKg ?? null,
+      input.payloadKg ?? null,
+      input.axles ?? null,
+      input.euroStandard ?? null,
+      input.cabinType ?? null,
+      input.operatingHours ?? null,
+      input.lengthMm ?? null,
+      input.widthMm ?? null,
+      input.heightMm ?? null,
+      listingId,
+    ],
+  );
 }
 
 function saveSwapPreferences(db: DatabaseSync, listingId: number, input: ListingInput): void {
@@ -251,13 +280,13 @@ export function createListing(
     const inserted = run(
       db,
       `INSERT INTO vehicle_listings
-        (public_id, slug, seller_id, business_id, brand_id, model_id, brand, model, generation, version,
+        (public_id, slug, seller_id, business_id, brand_id, model_id, vehicle_category, brand, model, generation, version,
          year, mileage, fuel, transmission, engine_cc, power_hp, body_type, drive, doors, seats, color,
-         country_origin, first_registration, condition, accident_free_declared, service_history,
+         country_origin, first_registration, vin, condition, accident_free_declared, service_history,
          registered_in_pl, seller_type, vat_invoice, financing_available, location_city, location_region,
          latitude, longitude, price, deal_enabled, deal_min_price, swap_available, description,
          equipment_json, status, fingerprint, published_at, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         publicId,
         slug,
@@ -265,6 +294,7 @@ export function createListing(
         businessId,
         ids.brandId,
         ids.modelId,
+        input.category,
         input.brand,
         input.model,
         input.generation,
@@ -282,6 +312,7 @@ export function createListing(
         input.color ?? null,
         input.countryOrigin ?? null,
         input.firstRegistration ?? null,
+        input.vin ?? null,
         input.condition ?? null,
         input.accidentFreeDeclared == null ? null : input.accidentFreeDeclared ? 1 : 0,
         input.serviceHistory ?? null,
@@ -307,6 +338,7 @@ export function createListing(
       ],
     );
     const listingId = inserted.lastInsertRowid;
+    saveCommercialFields(db, listingId, input);
     saveFeatures(db, listingId, input.equipment);
     saveSwapPreferences(db, listingId, input);
     media.data.forEach((row, index) => {
@@ -420,9 +452,9 @@ export function updateListing(
     run(
       db,
       `UPDATE vehicle_listings SET
-        business_id = ?, brand_id = ?, model_id = ?, brand = ?, model = ?, generation = ?, version = ?,
+        business_id = ?, brand_id = ?, model_id = ?, vehicle_category = ?, brand = ?, model = ?, generation = ?, version = ?,
         year = ?, mileage = ?, fuel = ?, transmission = ?, engine_cc = ?, power_hp = ?, body_type = ?,
-        drive = ?, doors = ?, seats = ?, color = ?, country_origin = ?, first_registration = ?,
+        drive = ?, doors = ?, seats = ?, color = ?, country_origin = ?, first_registration = ?, vin = ?,
         condition = ?, accident_free_declared = ?, service_history = ?, registered_in_pl = ?,
         seller_type = ?, vat_invoice = ?, financing_available = ?, location_city = ?,
         location_region = ?, latitude = ?, longitude = ?, price = ?, deal_enabled = ?,
@@ -433,6 +465,7 @@ export function updateListing(
         businessId,
         ids.brandId,
         ids.modelId,
+        input.category,
         input.brand,
         input.model,
         input.generation,
@@ -450,6 +483,7 @@ export function updateListing(
         input.color ?? null,
         input.countryOrigin ?? null,
         input.firstRegistration ?? null,
+        input.vin ?? null,
         input.condition ?? null,
         input.accidentFreeDeclared == null ? null : input.accidentFreeDeclared ? 1 : 0,
         input.serviceHistory ?? null,
@@ -474,6 +508,7 @@ export function updateListing(
         listingId,
       ],
     );
+    saveCommercialFields(db, listingId, input);
     saveFeatures(db, listingId, input.equipment);
     saveSwapPreferences(db, listingId, input);
     media.data.forEach((row, index) => {
@@ -609,15 +644,15 @@ export function cloneListing(
     const inserted = run(
       db,
       `INSERT INTO vehicle_listings
-        (public_id, slug, seller_id, business_id, brand_id, model_id, brand, model, generation, version,
+        (public_id, slug, seller_id, business_id, brand_id, model_id, vehicle_category, brand, model, generation, version,
          year, mileage, fuel, transmission, engine_cc, power_hp, body_type, drive, doors, seats, color,
-         country_origin, first_registration, condition, accident_free_declared, service_history,
+         country_origin, first_registration, vin, condition, accident_free_declared, service_history,
          registered_in_pl, seller_type, vat_invoice, financing_available, location_city, location_region,
          latitude, longitude, price, deal_enabled, deal_min_price, swap_available, description,
          equipment_json, status, fingerprint, published_at, created_at, updated_at)
-       SELECT ?, ?, ?, ?, brand_id, model_id, brand, model, generation, version,
+       SELECT ?, ?, ?, ?, brand_id, model_id, vehicle_category, brand, model, generation, version,
          year, mileage, fuel, transmission, engine_cc, power_hp, body_type, drive, doors, seats, color,
-         country_origin, first_registration, condition, accident_free_declared, service_history,
+         country_origin, first_registration, vin, condition, accident_free_declared, service_history,
          registered_in_pl, seller_type, vat_invoice, financing_available, location_city, location_region,
          latitude, longitude, price, deal_enabled, deal_min_price, swap_available, description,
          equipment_json, 'draft', fingerprint, NULL, ?, ?
@@ -633,6 +668,47 @@ export function cloneListing(
       ],
     );
     const newId = inserted.lastInsertRowid;
+    const commercial = get<{
+      standing_places: number | null;
+      gross_weight_kg: number | null;
+      payload_kg: number | null;
+      axles: number | null;
+      euro_standard: string | null;
+      cabin_type: string | null;
+      operating_hours: number | null;
+      length_mm: number | null;
+      width_mm: number | null;
+      height_mm: number | null;
+    }>(
+      db,
+      `SELECT standing_places, gross_weight_kg, payload_kg, axles, euro_standard,
+        cabin_type, operating_hours, length_mm, width_mm, height_mm
+       FROM vehicle_listings WHERE id = ?`,
+      [listingId],
+    );
+    if (commercial) {
+      run(
+        db,
+        `UPDATE vehicle_listings SET
+          standing_places = ?, gross_weight_kg = ?, payload_kg = ?, axles = ?,
+          euro_standard = ?, cabin_type = ?, operating_hours = ?,
+          length_mm = ?, width_mm = ?, height_mm = ?
+         WHERE id = ?`,
+        [
+          commercial.standing_places,
+          commercial.gross_weight_kg,
+          commercial.payload_kg,
+          commercial.axles,
+          commercial.euro_standard,
+          commercial.cabin_type,
+          commercial.operating_hours,
+          commercial.length_mm,
+          commercial.width_mm,
+          commercial.height_mm,
+          newId,
+        ],
+      );
+    }
     run(
       db,
       `INSERT INTO vehicle_features (listing_id, feature)

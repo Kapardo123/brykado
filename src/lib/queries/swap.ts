@@ -20,7 +20,11 @@ const SWAP_SELECT = `
     rl.year AS receiver_year,
     rl.price AS receiver_price,
     rl.slug AS receiver_slug,
-    (SELECT url FROM vehicle_media m WHERE m.listing_id = rl.id AND m.purpose = 'listing' ORDER BY m.position ASC, m.id ASC LIMIT 1) AS receiver_image
+    (SELECT url FROM vehicle_media m WHERE m.listing_id = rl.id AND m.purpose = 'listing' ORDER BY m.position ASC, m.id ASC LIMIT 1) AS receiver_image,
+    COALESCE(
+      (SELECT c.sender_id FROM swap_counteroffers c WHERE c.proposal_id = p.id ORDER BY c.created_at DESC, c.id DESC LIMIT 1),
+      p.initiator_id
+    ) AS last_actor_id
   FROM swap_proposals p
   JOIN users initiator ON initiator.id = p.initiator_id
   JOIN users receiver ON receiver.id = p.receiver_id
@@ -146,6 +150,21 @@ export function countIncomingSwaps(userId: number): number {
       `SELECT COUNT(*) AS count FROM swap_proposals
        WHERE receiver_id = ? AND status IN ('sent', 'viewed', 'countered')`,
       [userId],
+    )?.count ?? 0
+  );
+}
+
+export function countSwapsAwaitingUser(userId: number): number {
+  return (
+    get<{ count: number }>(
+      getDb(),
+      `SELECT COUNT(*) AS count FROM swap_proposals p
+       WHERE p.receiver_id = ? AND p.status IN ('sent', 'viewed', 'countered')
+         AND COALESCE(
+           (SELECT c.sender_id FROM swap_counteroffers c WHERE c.proposal_id = p.id ORDER BY c.created_at DESC, c.id DESC LIMIT 1),
+           p.initiator_id
+         ) <> ?`,
+      [userId, userId],
     )?.count ?? 0
   );
 }

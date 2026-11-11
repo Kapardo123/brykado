@@ -125,7 +125,7 @@ export default async function BusinessStatsPage() {
           icon={<BarChart3 size={24} />}
           title="Statystyki pojawią się po pierwszym ogłoszeniu"
           description="Dane z ogłoszeń są liczone na podstawie rzeczywistych wyświetleń, rozmów i zapisów do ulubionych."
-          action={{ href: "/panel/ogloszenia/dodaj", label: "Dodaj samochód" }}
+          action={{ href: "/wystaw", label: "Dodaj samochód" }}
         />
       )}
 

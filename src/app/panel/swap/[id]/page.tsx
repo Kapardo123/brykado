@@ -24,6 +24,10 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
+function swapTone(status: string) {
+  return status === "viewed" ? "swap" : SWAP_TONE[status] || "neutral";
+}
+
 export default async function SwapDetailPage({
   params,
   searchParams,
@@ -59,7 +63,7 @@ export default async function SwapDetailPage({
       <div className="panel-page-head">
         <div>
           <div className="cluster">
-            <Badge tone={SWAP_TONE[proposal.status] || "neutral"}>{SWAP_STATUS_LABELS[proposal.status] || proposal.status}</Badge>
+            <Badge tone={swapTone(proposal.status)}>{SWAP_STATUS_LABELS[proposal.status] || proposal.status}</Badge>
             <span className="tiny muted">Propozycja #{proposal.id}</span>
             <span className="tiny muted">{formatRelative(proposal.updated_at)}</span>
           </div>
@@ -136,7 +140,7 @@ export default async function SwapDetailPage({
           <section className="panel-card">
             <div className="panel-card-head">
               <div><h2>Proponowane warunki</h2><p>Zestawienie obu samochodów i dopłaty</p></div>
-              <Badge tone={SWAP_TONE[proposal.status] || "neutral"}>{SWAP_STATUS_LABELS[proposal.status] || proposal.status}</Badge>
+              <Badge tone={swapTone(proposal.status)}>{SWAP_STATUS_LABELS[proposal.status] || proposal.status}</Badge>
             </div>
             <div className="swap-detail-cars">
               <Link href={`/samochody/${initiatorListing.slug}`} className="swap-detail-car">
@@ -145,7 +149,7 @@ export default async function SwapDetailPage({
                   <img src={initiatorListing.primary_image} alt="" />
                 ) : null}
                 <div className="swap-detail-car-body">
-                  <span className="tiny muted">Inicjator · {proposal.initiator_name}</span>
+                  <span className="tiny muted">{iAmInitiator ? "Twój samochód" : `Inicjator · ${proposal.initiator_name}`}</span>
                   <strong>{initiatorListing.brand} {initiatorListing.model}</strong>
                   <span>{initiatorListing.year}{bodyA ? ` · ${bodyA}` : ""} · {initiatorListing.mileage.toLocaleString("pl-PL")} km</span>
                   <strong className="swap-compare-price">{formatPrice(initiatorListing.price)}</strong>
@@ -161,7 +165,7 @@ export default async function SwapDetailPage({
                   <img src={receiverListing.primary_image} alt="" />
                 ) : null}
                 <div className="swap-detail-car-body">
-                  <span className="tiny muted">Odbiorca · {proposal.receiver_name}</span>
+                  <span className="tiny muted">{iAmInitiator ? `Odbiorca · ${proposal.receiver_name}` : "Twój samochód"}</span>
                   <strong>{receiverListing.brand} {receiverListing.model}</strong>
                   <span>{receiverListing.year}{bodyB ? ` · ${bodyB}` : ""} · {receiverListing.mileage.toLocaleString("pl-PL")} km</span>
                   <strong className="swap-compare-price">{formatPrice(receiverListing.price)}</strong>

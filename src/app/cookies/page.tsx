@@ -25,10 +25,9 @@ export default function CookiesPage() {
       <section>
         <h2>2. Pamięć lokalna</h2>
         <p>
-          W pamięci lokalnej przeglądarki zapisujemy wybrany motyw (jasny/ciemny) oraz
-          tymczasową kopię danych kreatora ogłoszenia, aby ograniczyć ryzyko utraty
-          wprowadzonych informacji. Kopię można usunąć przyciskiem w kreatorze lub
-          czyszcząc dane witryny w przeglądarce.
+          W pamięci lokalnej przeglądarki zapisujemy tymczasową kopię danych kreatora
+          ogłoszenia, aby ograniczyć ryzyko utraty wprowadzonych informacji. Kopię można
+          usunąć przyciskiem w kreatorze lub czyszcząc dane witryny w przeglądarce.
         </p>
       </section>
       <section>

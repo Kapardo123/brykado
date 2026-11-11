@@ -2,6 +2,9 @@
   "name": "brykado",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": "24.x"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -10,6 +13,9 @@
     "typecheck": "tsc --noEmit",
     "test": "tsx --test tests/**/*.test.ts",
     "db:seed": "tsx scripts/seed.ts",
+    "catalog:sync": "tsx scripts/sync-vehicle-catalog.ts",
+    "catalog:normalize": "tsx scripts/normalize-vehicle-catalog.ts",
+    "catalog:audit": "tsx scripts/audit-vehicle-catalog.ts",
     "admin:create": "tsx scripts/create-admin.ts",
     "check": "npm run typecheck && npm run lint && npm test"
   },

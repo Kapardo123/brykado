@@ -7,14 +7,19 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Kupuj, sprzedawaj, negocjuj i zamieniaj samochody bez opłat za ogłoszenia.",
     start_url: "/",
     display: "standalone",
-    background_color: "#F6F8F9",
-    theme_color: "#14242C",
+    background_color: "#050A07",
+    theme_color: "#050A07",
     lang: "pl-PL",
     icons: [
       {
-        src: "/icon.svg",
-        sizes: "any",
-        type: "image/svg+xml",
+        src: "/brand/brykado-icon-192.png",
+        sizes: "192x192",
+        type: "image/png",
+      },
+      {
+        src: "/brand/brykado-icon-512.png",
+        sizes: "512x512",
+        type: "image/png",
       },
     ],
   };

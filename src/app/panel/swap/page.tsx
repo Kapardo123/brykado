@@ -5,7 +5,6 @@ import {
   ArrowRight,
   Inbox,
   Plus,
-  Send,
   Sparkles,
   Wallet,
 } from "lucide-react";
@@ -22,6 +21,10 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
+function swapTone(status: string) {
+  return status === "viewed" ? "swap" : SWAP_TONE[status] || "neutral";
+}
+
 export default async function SwapCenterPage({
   searchParams,
 }: {
@@ -29,23 +32,27 @@ export default async function SwapCenterPage({
 }) {
   const user = await requireUser("/panel/swap");
   const params = await searchParams;
-  const tab = params.zakladka === "incoming" ? "incoming" : params.zakladka === "outgoing" ? "outgoing" : "all";
+  const tab = params.zakladka === "outgoing" ? "outgoing" : params.zakladka === "closed" ? "closed" : "incoming";
   const proposals = getSwapProposalsForUser(user.id);
-  const incoming = proposals.filter((proposal) => proposal.receiver_id === user.id);
-  const outgoing = proposals.filter((proposal) => proposal.initiator_id === user.id);
   const active = proposals.filter((proposal) => ["sent", "viewed", "countered", "accepted"].includes(proposal.status));
-  const shown = tab === "incoming" ? incoming : tab === "outgoing" ? outgoing : proposals;
+  const incoming = active.filter((proposal) => proposal.receiver_id === user.id);
+  const outgoing = active.filter((proposal) => proposal.initiator_id === user.id);
+  const closed = proposals.filter((proposal) => !["sent", "viewed", "countered", "accepted"].includes(proposal.status));
+  const shown = tab === "outgoing" ? outgoing : tab === "closed" ? closed : incoming;
   const myListings = getMySwapListings(user.id);
   const matches = getSwapMatchesForUser(user.id).reduce((count, group) => count + group.matches.length, 0);
-  const pendingResponse = incoming.filter((proposal) => ["sent", "viewed", "countered"].includes(proposal.status));
+  const pendingResponse = incoming.filter(
+    (proposal) =>
+      ["sent", "viewed", "countered"].includes(proposal.status) &&
+      proposal.last_actor_id !== user.id,
+  );
 
   return (
     <>
       <div className="panel-page-head">
         <div>
-          <span className="section-index">Brykado Swap</span>
           <h1>Centrum zamian</h1>
-          <p>Znajdź dopasowania, proponuj warunki i negocjuj dopłaty. Zamiana nie przenosi własności automatycznie.</p>
+          <p>Porównuj warunki, negocjuj dopłaty i wracaj do rozmów. Zamiana nie przenosi własności automatycznie.</p>
         </div>
         <div className="panel-page-actions">
           <Link href="/panel/swap/dopasowania" className="btn btn-primary">
@@ -57,31 +64,28 @@ export default async function SwapCenterPage({
         </div>
       </div>
 
-      <div className="deal-summary-grid">
-        <div className="deal-summary-card">
-          <span className="deal-summary-icon"><ArrowLeftRight size={17} /></span>
-          <strong>{active.length}</strong>
-          <span>aktywnych rozmów</span>
+      {proposals.length ? (
+        <div className="deal-summary-grid">
+          <div className="deal-summary-card">
+            <span className="deal-summary-icon"><ArrowLeftRight size={17} /></span>
+            <strong>{active.length}</strong>
+            <span>aktywnych rozmów</span>
+          </div>
+          <div className="deal-summary-card">
+            <span className="deal-summary-icon"><Inbox size={17} /></span>
+            <strong>{pendingResponse.length}</strong>
+            <span>propozycji do odpowiedzi</span>
+          </div>
+          <div className="deal-summary-card">
+            <span className="deal-summary-icon"><Sparkles size={17} /></span>
+            <strong>{matches}</strong>
+            <span>potencjalnych dopasowań</span>
+          </div>
         </div>
-        <div className="deal-summary-card">
-          <span className="deal-summary-icon"><Inbox size={17} /></span>
-          <strong>{pendingResponse.length}</strong>
-          <span>propozycji do odpowiedzi</span>
-        </div>
-        <div className="deal-summary-card">
-          <span className="deal-summary-icon"><Sparkles size={17} /></span>
-          <strong>{matches}</strong>
-          <span>potencjalnych dopasowań</span>
-        </div>
-        <div className="deal-summary-card">
-          <span className="deal-summary-icon"><Send size={17} /></span>
-          <strong>{myListings.length}</strong>
-          <span>aut dostępnych na zamianę</span>
-        </div>
-      </div>
+      ) : null}
 
       {!myListings.length ? (
-        <div className="panel-cta-banner" style={{ marginTop: 0, marginBottom: 16 }}>
+        <div className="panel-cta-banner" style={{ marginTop: 0, marginBottom: 14 }}>
           <div>
             <h3>Włącz zamianę w swoim ogłoszeniu</h3>
             <p>Bez tego nie możemy porównać Twojego auta z preferencjami innych użytkowników.</p>
@@ -90,63 +94,117 @@ export default async function SwapCenterPage({
         </div>
       ) : null}
 
-      <div className="panel-tabs">
-        <Link href="/panel/swap" className={`panel-tab${tab === "all" ? " active" : ""}`}>Wszystkie <span className="pill">{proposals.length}</span></Link>
-        <Link href="/panel/swap?zakladka=incoming" className={`panel-tab${tab === "incoming" ? " active" : ""}`}>Otrzymane <span className="pill">{incoming.length}</span></Link>
-        <Link href="/panel/swap?zakladka=outgoing" className={`panel-tab${tab === "outgoing" ? " active" : ""}`}>Wysłane <span className="pill">{outgoing.length}</span></Link>
+      <div className="panel-toolbar">
+        <div className="panel-tabs">
+          <Link href="/panel/swap?zakladka=incoming" className={`panel-tab${tab === "incoming" ? " active" : ""}`}>
+            Otrzymane <span className="pill">{incoming.length}</span>
+          </Link>
+          <Link href="/panel/swap?zakladka=outgoing" className={`panel-tab${tab === "outgoing" ? " active" : ""}`}>
+            Wysłane <span className="pill">{outgoing.length}</span>
+          </Link>
+          <Link href="/panel/swap?zakladka=closed" className={`panel-tab${tab === "closed" ? " active" : ""}`}>
+            Zakończone <span className="pill">{closed.length}</span>
+          </Link>
+        </div>
       </div>
 
       {shown.length ? (
         <div className="swap-proposal-list">
           {shown.map((proposal) => {
             const iAmReceiver = proposal.receiver_id === user.id;
+            const iAmInitiator = proposal.initiator_id === user.id;
+            const myBrand = iAmInitiator ? proposal.initiator_brand : proposal.receiver_brand;
+            const myModel = iAmInitiator ? proposal.initiator_model : proposal.receiver_model;
+            const myPrice = iAmInitiator ? proposal.initiator_price : proposal.receiver_price;
+            const myYear = iAmInitiator ? proposal.initiator_year : proposal.receiver_year;
+            const otherBrand = iAmInitiator ? proposal.receiver_brand : proposal.initiator_brand;
+            const otherModel = iAmInitiator ? proposal.receiver_model : proposal.initiator_model;
+            const otherPrice = iAmInitiator ? proposal.receiver_price : proposal.initiator_price;
+            const otherYear = iAmInitiator ? proposal.receiver_year : proposal.initiator_year;
+            const otherName = iAmInitiator ? proposal.receiver_name : proposal.initiator_name;
+            const needsReply =
+              iAmReceiver &&
+              ["sent", "viewed", "countered"].includes(proposal.status) &&
+              proposal.last_actor_id !== user.id;
+            const statusLabel =
+              needsReply && ["sent", "viewed"].includes(proposal.status)
+                ? "Nowa propozycja"
+                : proposal.status === "countered"
+                  ? proposal.last_actor_id === user.id
+                    ? "Twoja kontroferta"
+                    : "Nowe warunki"
+                  : SWAP_STATUS_LABELS[proposal.status] || proposal.status;
             const cashText =
               proposal.cash_direction === "none"
                 ? "Bez dopłaty"
                 : proposal.cash_direction === "initiator_pays"
-                  ? `${proposal.initiator_name} dopłaca ${formatPrice(proposal.cash_amount)}`
-                  : `${proposal.receiver_name} dopłaca ${formatPrice(proposal.cash_amount)}`;
+                  ? iAmInitiator
+                    ? `Ty dopłacasz ${formatPrice(proposal.cash_amount)}`
+                    : `${proposal.initiator_name} dopłaca ${formatPrice(proposal.cash_amount)}`
+                  : iAmInitiator
+                    ? `${proposal.receiver_name} dopłaca ${formatPrice(proposal.cash_amount)}`
+                    : `Ty dopłacasz ${formatPrice(proposal.cash_amount)}`;
+
             return (
-              <Link key={proposal.id} href={`/panel/swap/${proposal.id}`} className="swap-proposal-card">
+              <article className="swap-proposal-card" key={proposal.id}>
                 <div className="swap-proposal-cars">
                   <div className="swap-proposal-car">
-                    {proposal.initiator_image ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={proposal.initiator_image} alt="" />
-                    ) : null}
-                    <span>{proposal.initiator_brand} {proposal.initiator_model}</span>
-                    <strong>{formatPrice(proposal.initiator_price)}</strong>
-                    <small>{proposal.initiator_year} · {proposal.initiator_name}</small>
-                  </div>
-                  <span className="swap-proposal-arrow"><ArrowLeftRight size={16} /></span>
-                  <div className="swap-proposal-car">
-                    {proposal.receiver_image ? (
+                    {iAmInitiator ? (
+                      proposal.initiator_image ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={proposal.initiator_image} alt="" />
+                      ) : null
+                    ) : proposal.receiver_image ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={proposal.receiver_image} alt="" />
                     ) : null}
-                    <span>{proposal.receiver_brand} {proposal.receiver_model}</span>
-                    <strong>{formatPrice(proposal.receiver_price)}</strong>
-                    <small>{proposal.receiver_year} · {proposal.receiver_name}</small>
+                    <div className="swap-proposal-car-copy">
+                      <span className="swap-car-role mine">Twój samochód</span>
+                      <strong>{myBrand} {myModel}</strong>
+                      <span className="swap-car-price">{formatPrice(myPrice)}</span>
+                      <small>{myYear}</small>
+                    </div>
+                  </div>
+                  <span className="swap-proposal-arrow"><ArrowLeftRight size={16} /></span>
+                  <div className="swap-proposal-car">
+                    {iAmInitiator ? (
+                      proposal.receiver_image ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={proposal.receiver_image} alt="" />
+                      ) : null
+                    ) : proposal.initiator_image ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={proposal.initiator_image} alt="" />
+                    ) : null}
+                    <div className="swap-proposal-car-copy">
+                      <span className="swap-car-role">Samochód drugiej strony</span>
+                      <strong>{otherBrand} {otherModel}</strong>
+                      <span className="swap-car-price">{formatPrice(otherPrice)}</span>
+                      <small>{otherYear} · {otherName}</small>
+                    </div>
                   </div>
                 </div>
                 <div className="swap-proposal-side">
                   <div className="cluster">
-                    <Badge tone={SWAP_TONE[proposal.status] || "neutral"}>{SWAP_STATUS_LABELS[proposal.status] || proposal.status}</Badge>
+                    <Badge tone={swapTone(proposal.status)}>{statusLabel}</Badge>
                     <span className="tiny muted">{iAmReceiver ? "Otrzymana" : "Wysłana"}</span>
                   </div>
                   <div className="swap-proposal-cash"><Wallet size={14} /> {cashText}</div>
                   <span className="tiny muted">Ostatnia zmiana {formatRelative(proposal.updated_at)}</span>
-                  <ArrowRight size={16} />
+                  <Link href={`/panel/swap/${proposal.id}`} className={`btn ${needsReply ? "btn-primary" : "btn-outline"} btn-sm`}>
+                    {needsReply ? "Odpowiedz" : "Otwórz propozycję"} <ArrowRight size={13} />
+                  </Link>
                 </div>
-              </Link>
+              </article>
             );
           })}
         </div>
       ) : (
         <EmptyState
+          compact
           icon={<ArrowLeftRight size={24} />}
-          title="Brak propozycji zamiany"
-          description="Włącz zamianę w ogłoszeniu i sprawdź potencjalne dopasowania. Możesz też zaproponować zamianę bezpośrednio z ogłoszenia innego auta."
+          title={tab === "closed" ? "Brak zakończonych zamian" : tab === "outgoing" ? "Nie wysłałeś jeszcze propozycji" : "Brak otrzymanych propozycji"}
+          description={tab === "closed" ? "Zakończone propozycje pozostaną tutaj dostępne w historii." : "Włącz zamianę w ogłoszeniu i sprawdź dopasowania. Możesz też zaproponować zamianę z ogłoszenia innego auta."}
           action={{ href: "/panel/swap/dopasowania", label: "Znajdź dopasowania" }}
           secondaryAction={{ href: "/zamiana", label: "Przeglądaj auta na zamianę" }}
         />

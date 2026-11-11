@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Bell, Heart, LayoutDashboard, LogOut, Menu, MessageCircle, Plus, Search, ShieldCheck, X } from "lucide-react";
+import { Bell, LogOut, Menu, MessageCircle, Plus, Search, ShieldCheck, X } from "lucide-react";
+import { Logo } from "@/components/logo";
 import { logoutAction } from "@/lib/actions/auth";
 
 interface Props {
@@ -44,9 +45,7 @@ export function MobileMenu({ user }: Props) {
           />
           <div className="mobile-drawer">
             <div className="mobile-drawer-head">
-              <span className="logo-word">
-                brykado<span className="logo-dot">.</span>
-              </span>
+              <Logo />
               <button type="button" className="icon-button" aria-label="Zamknij menu" onClick={() => setOpen(false)}>
                 <X size={21} />
               </button>
@@ -71,22 +70,13 @@ export function MobileMenu({ user }: Props) {
             )}
             <nav className="mobile-drawer-nav" aria-label="Nawigacja mobilna" onClick={() => setOpen(false)}>
               <Link href="/samochody">
-                <Search size={19} /> Kup samochód
+                <Search size={19} /> Ogłoszenia
               </Link>
-              <Link href="/zamiana">
-                <Heart size={19} /> Zamień samochód
-              </Link>
-              <Link href="/jak-to-dziala">
-                <ShieldCheck size={19} /> Jak działa Brykado
-              </Link>
-              <Link href="/panel/ogloszenia/dodaj">
-                <Plus size={19} /> Wystaw za darmo
+              <Link href="/wystaw">
+                <Plus size={19} /> Dodaj ogłoszenie
               </Link>
               {user ? (
                 <>
-                  <Link href="/panel">
-                    <LayoutDashboard size={19} /> Mój panel
-                  </Link>
                   <Link href="/panel/wiadomosci">
                     <MessageCircle size={19} /> Wiadomości
                     {user.unreadMessages > 0 ? <span className="pill pill-mint">{user.unreadMessages}</span> : null}

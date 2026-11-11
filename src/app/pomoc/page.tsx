@@ -4,11 +4,10 @@ import {
   ArrowRight,
   BookOpen,
   CarFront,
-  HandCoins,
   Mail,
   MessageCircle,
-  ShieldCheck,
 } from "lucide-react";
+import { DealIcon, ProofIcon } from "@/components/ui/service-icon";
 
 export const metadata: Metadata = {
   title: "Centrum pomocy",
@@ -17,7 +16,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/pomoc" },
 };
 
-const sections: Array<{ title: string; icon: typeof CarFront; questions: Array<[string, string]> }> = [
+const sections: Array<{ title: string; icon: React.ComponentType<{ size?: number }>; questions: Array<[string, string]> }> = [
   {
     title: "Konto i ogłoszenia",
     icon: CarFront,
@@ -30,7 +29,7 @@ const sections: Array<{ title: string; icon: typeof CarFront; questions: Array<[
   },
   {
     title: "Brykado Deal",
-    icon: HandCoins,
+    icon: DealIcon,
     questions: [
       ["Jak rozpocząć negocjację?", "Otwórz ogłoszenie oznaczone jako Brykado Deal i kliknij „Zaproponuj cenę”. Musisz być zalogowany. Podaj kwotę, opcjonalną wiadomość i termin ważności."],
       ["Co oznaczają statusy negocjacji?", "Status pokazuje, czy propozycja czeka na odpowiedź, została zastąpiona kontrofertą, zaakceptowana, odrzucona, anulowana lub wygasła. Każda strona widzi tę samą historię."],
@@ -40,7 +39,7 @@ const sections: Array<{ title: string; icon: typeof CarFront; questions: Array<[
   },
   {
     title: "Proof i Swap",
-    icon: ShieldCheck,
+    icon: ProofIcon,
     questions: [
       ["Czy Proof to badanie techniczne?", "Nie. Proof to dokumentacja dodana przez sprzedającego: zdjęcia, filmy, stan licznika i zgłoszone wady. Nie jest certyfikacją ani niezależną inspekcją. Procent oznacza kompletność materiałów, nie sprawność."],
       ["Dlaczego nie widzę dokumentów w Proof?", "Dokumenty mogą być prywatne lub zawierać dane osobowe. Sprzedający decyduje o widoczności. Możesz zapytać o dokumenty w prywatnej rozmowie."],
@@ -75,8 +74,8 @@ export default function HelpPage() {
             </div>
           </div>
           <div className="help-links">
-            <Link href="/deal" className="help-link-card"><HandCoins size={17} /><span>Pomoc Deal</span><ArrowRight size={14} /></Link>
-            <Link href="/proof" className="help-link-card"><ShieldCheck size={17} /><span>Pomoc Proof</span><ArrowRight size={14} /></Link>
+            <Link href="/deal" className="help-link-card"><DealIcon size={17} /><span>Pomoc Deal</span><ArrowRight size={14} /></Link>
+            <Link href="/proof" className="help-link-card"><ProofIcon size={17} /><span>Pomoc Proof</span><ArrowRight size={14} /></Link>
             <Link href="/jak-to-dziala" className="help-link-card"><CarFront size={17} /><span>Jak działa Brykado</span><ArrowRight size={14} /></Link>
           </div>
         </div>

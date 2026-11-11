@@ -45,6 +45,7 @@ BRYKADO_DB_PATH=
 - W produkcji automatyczny seed jest domyślnie wyłączony.
 - `RESEND_API_KEY` oraz `MAIL_FROM` są wymagane do wysyłania linku resetowania hasła w produkcji. Bez dostawcy e-mail hasło można zresetować tylko w development (aplikacja pokazuje bezpieczny link deweloperski).
 - `BRYKADO_DEMO_PASSWORD` i `BRYKADO_ADMIN_PASSWORD` pozwalają ustawić hasła kont demo przed pierwszym seedem.
+- `NEXT_PUBLIC_GOOGLE_MAPS_EMBED_API_KEY` włącza darmową mapę Google Maps Embed API. Klucz powinien mieć ograniczenie do Maps Embed API i domen Brykado. Bez klucza pokazujemy klikalny podgląd lokalizacji.
 
 ## Skrypty
 
@@ -57,10 +58,34 @@ npm run typecheck    # TypeScript
 npm test             # testy logiki backendu
 npm run check        # typecheck + lint + testy
 npm run db:seed      # seed tylko dla pustej bazy
+npm run catalog:sync # import/aktualizacja katalogu marek i modeli
 npm run admin:create -- admin@twojadomena.pl "DlugieHaslo123!" "Imię Nazwisko"
 ```
 
 Testy jednostkowe i integracyjne obejmują m.in. transakcje Deal, zamiany, uprawnienia, publikowanie ogłoszeń, prywatność wiadomości, kompletność Proof i parser wyszukiwania opisowego.
+
+## Katalog pojazdów
+
+Kategorie: osobowe, dostawcze, motocykle, ciężarowe, autobusy, przyczepy, rolnicze i budowlane.
+
+- Wspólny katalog marek i modeli jest przechowywany w tabelach `vehicle_catalog_brands` / `vehicle_catalog_models`.
+- Samochody osobowe, dostawcze, motocykle, ciężarowe i autobusy pochodzą z otwartego **VehiclesDB** (CC BY 4.0, `https://vehiclesdb.com`). Wymagana atrybucja jest widoczna w stopce i w kreatorze.
+- Przyczepy, maszyny rolnicze i budowlane są uzupełniane ręcznie na podstawie publicznych katalogów producentów w `src/lib/vehicle-catalog.ts`.
+- Po imporcie wersja i źródło są zapisywane w `vehicle_catalog_meta`.
+- Po imporcie działa normalizacja: scala warianty pisowni marek, usuwa duplikaty modeli, poprawia oczywiste literówki i pomija wpisy ogólne typu „Truck”/„Bus”.
+- Każda marka ma na końcu listy model **„Inny”** jako bezpieczną opcję dla pojazdu spoza katalogu.
+
+Stan po normalizacji: **1 186 marek i 16 477 modeli** w ośmiu kategoriach.
+
+Aktualizacja i audyt:
+
+```powershell
+npm run catalog:sync       # pobranie i normalizacja katalogu
+npm run catalog:normalize  # normalizacja istniejącej bazy
+npm run catalog:audit      # raport duplikatów, placeholderów i pustych marek
+```
+
+Skrypt `catalog:sync` pobiera aktualny plik `dist/vehicles.json` z repozytorium VehiclesDB, podmienia katalog marek/modeli w transakcji i nie usuwa ogłoszeń ani kont. Można go uruchamiać po wdrożeniu nowej wersji lub cyklicznie (np. raz w miesiącu). Jeśli źródło zmieni format, skrypt zakończy się błędem przed podmianą danych.
 
 ## Architektura
 

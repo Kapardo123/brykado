@@ -52,6 +52,8 @@ export default async function BusinessPage({
   const listings = getUserListings(user.id);
   const performance = getSellerPerformance(listings.map((listing) => listing.id));
   const activeListings = listings.filter((listing) => listing.status === "active").length;
+  const activeLabel = activeListings === 1 ? "aktywne auto" : activeListings < 5 ? "aktywne auta" : "aktywnych aut";
+  const contactsLabel = stats.conversations === 1 ? "kontakt" : stats.conversations < 5 ? "kontakty" : "kontaktów";
   const verification = business.verification_status;
   const verificationLabel =
     verification === "verified"
@@ -81,7 +83,7 @@ export default async function BusinessPage({
         </div>
         <div className="panel-page-actions">
           <Link href="/panel/firma/statystyki" className="btn btn-outline"><BarChart3 size={14} /> Statystyki</Link>
-          <Link href="/panel/ogloszenia/dodaj" className="btn btn-primary"><CarFront size={14} /> Dodaj auto</Link>
+          <Link href="/wystaw" className="btn btn-primary"><CarFront size={14} /> Dodaj auto</Link>
         </div>
       </div>
 
@@ -105,9 +107,9 @@ export default async function BusinessPage({
           </div>
         </div>
         <div className="business-summary-stats">
-          <div><strong>{activeListings}</strong><span>aktywnych aut</span></div>
+          <div><strong>{activeListings}</strong><span>{activeLabel}</span></div>
           <div><strong>{stats.total_views.toLocaleString("pl-PL")}</strong><span>wyświetleń</span></div>
-          <div><strong>{stats.conversations}</strong><span>kontaktów</span></div>
+          <div><strong>{stats.conversations}</strong><span>{contactsLabel}</span></div>
         </div>
       </div>
 
@@ -182,7 +184,11 @@ export default async function BusinessPage({
                     <span className="panel-list-main">
                       <strong>{listing.brand} {listing.model}</strong>
                       <span>{formatPrice(listing.price)} · {row.views} wyświetleń</span>
-                      <small>{row.conversations} kontaktów · {row.favorites} ulubionych</small>
+                      <small>
+                        {row.conversations} {row.conversations === 1 ? "kontakt" : row.conversations < 5 ? "kontakty" : "kontaktów"}
+                        {" · "}
+                        {row.favorites} {row.favorites === 1 ? "ulubione" : "ulubionych"}
+                      </small>
                     </span>
                   </Link>
                 );

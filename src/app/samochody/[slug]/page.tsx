@@ -2,26 +2,25 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
-  ArrowLeftRight,
+  ArrowUpRight,
+  BadgeCheck,
   CalendarDays,
   CarFront,
   Check,
+  ChevronDown,
   ChevronRight,
   CircleAlert,
   Cog,
   Eye,
-  Fuel,
-  Gauge,
-  HandCoins,
   Info,
   MapPin,
-  Settings2,
   ShieldCheck,
   Store,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ListingGallery } from "@/components/listing/listing-gallery";
+import { ListingMap } from "@/components/listing/listing-map";
 import { ListingActions } from "@/components/listing/listing-actions";
 import { ShareButton } from "@/components/listing/share-button";
 import { FavoriteButton } from "@/components/favorite-button";
@@ -37,6 +36,8 @@ import {
 import { getProofOverview } from "@/lib/queries/proof";
 import {
   BODY_LABEL,
+  CATEGORY_LABEL,
+  CATEGORY_FEATURES,
   CONDITION_LABEL,
   DRIVE_LABEL,
   FUEL_LABEL,
@@ -44,11 +45,14 @@ import {
   SITE,
   TRANSMISSION_LABEL,
   VEHICLE_FEATURES,
+  type VehicleCategory,
 } from "@/lib/constants";
-import { formatDate, formatMileage, formatPrice, formatRelative } from "@/lib/format";
+import { formatDate, formatMileage, formatPrice } from "@/lib/format";
 import type { Listing } from "@/lib/types";
 
 type PageParams = { slug: string };
+type SpecItem = { label: string; value: string };
+type HistoryItem = { label: string; value: string; source: "declared" | "unknown" };
 
 function displayName(listing: Listing): string {
   return [listing.brand, listing.model, listing.version].filter(Boolean).join(" ");
@@ -57,6 +61,21 @@ function displayName(listing: Listing): string {
 function yesNo(value: number | null, yes = "Tak", no = "Nie"): string {
   if (value == null) return "Nie podano";
   return value === 1 ? yes : no;
+}
+
+function EquipmentGroup({ group }: { group: { label: string; items: string[] } }) {
+  return (
+    <div className="listing-equipment-group">
+      <h3>{group.label}</h3>
+      <ul>
+        {group.items.map((item) => (
+          <li key={item}>
+            <Check size={14} /> {item}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
 }
 
 export async function generateMetadata({
@@ -117,46 +136,145 @@ export default async function ListingPage({ params }: { params: Promise<PagePara
     .slice(0, 2)
     .map((part) => part[0]?.toUpperCase())
     .join("");
-  const equipmentGroups = VEHICLE_FEATURES.map((group) => ({
+  const sellerCity = business?.city || seller.city || listing.location_city;
+  const sellerPhone = business?.phone || seller.phone || null;
+  const equipmentGroups = (
+    CATEGORY_FEATURES[listing.vehicle_category as VehicleCategory] || VEHICLE_FEATURES
+  ).map((group) => ({
     label: group.group,
     items: (group.items as readonly string[]).filter((item) => features.includes(item)),
   })).filter((group) => group.items.length);
   const knownEquipment = new Set<string>(equipmentGroups.flatMap((group) => group.items));
   const otherEquipment = features.filter((feature) => !knownEquipment.has(feature));
+  const allEquipmentGroups = otherEquipment.length
+    ? [...equipmentGroups, { label: "Pozostałe", items: otherEquipment }]
+    : equipmentGroups;
+  const visibleEquipmentGroups = allEquipmentGroups.slice(0, 4);
+  const moreEquipmentGroups = allEquipmentGroups.slice(4);
   const allImages = media.filter((item) => item.kind === "image");
   const title = displayName(listing);
   const shortTitle = `${listing.brand} ${listing.model}`;
-  const subtitle = [listing.generation, listing.version].filter(Boolean).join(" · ");
+  const category = listing.vehicle_category as VehicleCategory;
+  const categoryName = CATEGORY_LABEL[category] || "Osobowe";
+  const subtitle = [categoryName, listing.generation, listing.version].filter(Boolean).join(" · ");
   const isActive = listing.status === "active";
   const businessVerified = business?.verification_status === "verified";
 
-  const specs = [
-    { label: "Marka", value: listing.brand },
-    { label: "Model", value: listing.model },
-    { label: "Generacja", value: listing.generation || "—" },
-    { label: "Wersja", value: listing.version || "—" },
-    { label: "Rok produkcji", value: listing.year },
-    { label: "Przebieg", value: formatMileage(listing.mileage) },
-    { label: "Rodzaj paliwa", value: FUEL_LABEL[listing.fuel] || listing.fuel },
-    { label: "Skrzynia biegów", value: TRANSMISSION_LABEL[listing.transmission] || listing.transmission },
-    { label: "Pojemność silnika", value: listing.engine_cc ? `${listing.engine_cc.toLocaleString("pl-PL")} cm³` : "—" },
-    { label: "Moc", value: listing.power_hp ? `${listing.power_hp} KM` : "—" },
-    { label: "Nadwozie", value: listing.body_type ? BODY_LABEL[listing.body_type] || listing.body_type : "—" },
-    { label: "Napęd", value: listing.drive ? DRIVE_LABEL[listing.drive] || listing.drive : "—" },
-    { label: "Liczba drzwi", value: listing.doors ?? "—" },
-    { label: "Liczba miejsc", value: listing.seats ?? "—" },
-    { label: "Kolor", value: listing.color || "—" },
-    { label: "Kraj pochodzenia", value: listing.country_origin || "—" },
-    { label: "Pierwsza rejestracja", value: listing.first_registration || "—" },
-    { label: "Stan pojazdu", value: listing.condition ? CONDITION_LABEL[listing.condition] || listing.condition : "—" },
-    { label: "Historia serwisowa", value: listing.service_history ? SERVICE_LABEL[listing.service_history] || listing.service_history : "—" },
-    { label: "Zarejestrowany w Polsce", value: yesNo(listing.registered_in_pl) },
-    { label: "Faktura VAT", value: listing.vat_invoice || "Brak informacji" },
-  ];
+  const keySpecs: SpecItem[] = [];
+  const primarySpecs: SpecItem[] = [];
+  const extraSpecs: SpecItem[] = [];
 
+  function pushSpec(target: SpecItem[], label: string, value: string | number | null | undefined) {
+    if (value == null || value === "") return;
+    target.push({ label, value: String(value) });
+  }
+
+  const isWorkingMachine = category === "agricultural" || category === "construction";
+
+  pushSpec(keySpecs, "Rok", listing.year);
+  if (isWorkingMachine) {
+    pushSpec(keySpecs, "Motogodziny", listing.operating_hours ? `${listing.operating_hours.toLocaleString("pl-PL")} mth` : null);
+  } else if (category !== "trailer") {
+    pushSpec(keySpecs, "Przebieg", formatMileage(listing.mileage));
+  }
+  if (category !== "trailer") {
+    pushSpec(keySpecs, "Paliwo", FUEL_LABEL[listing.fuel] || listing.fuel);
+    if (listing.power_hp) pushSpec(keySpecs, "Moc", `${listing.power_hp} KM`);
+    pushSpec(keySpecs, "Skrzynia", TRANSMISSION_LABEL[listing.transmission] || listing.transmission);
+    if (listing.drive) pushSpec(keySpecs, "Napęd", DRIVE_LABEL[listing.drive] || listing.drive);
+  }
+
+  pushSpec(primarySpecs, "Kategoria", categoryName);
+  pushSpec(primarySpecs, "Rok produkcji", listing.year);
+  if (isWorkingMachine) {
+    pushSpec(primarySpecs, "Motogodziny", listing.operating_hours ? `${listing.operating_hours.toLocaleString("pl-PL")} mth` : null);
+  } else if (category !== "trailer") {
+    pushSpec(primarySpecs, "Przebieg", formatMileage(listing.mileage));
+  }
+  if (category !== "trailer") {
+    pushSpec(primarySpecs, "Rodzaj paliwa", FUEL_LABEL[listing.fuel] || listing.fuel);
+    if (listing.power_hp) pushSpec(primarySpecs, "Moc", `${listing.power_hp} KM`);
+    pushSpec(primarySpecs, "Skrzynia biegów", TRANSMISSION_LABEL[listing.transmission] || listing.transmission);
+    if (listing.drive) pushSpec(primarySpecs, "Napęd", DRIVE_LABEL[listing.drive] || listing.drive);
+  }
+  if (listing.body_type) pushSpec(primarySpecs, "Nadwozie", BODY_LABEL[listing.body_type] || listing.body_type);
+  if (listing.engine_cc) pushSpec(primarySpecs, "Pojemność silnika", `${listing.engine_cc.toLocaleString("pl-PL")} cm³`);
+
+  pushSpec(primarySpecs, "DMC", listing.gross_weight_kg ? `${listing.gross_weight_kg.toLocaleString("pl-PL")} kg` : null);
+  pushSpec(primarySpecs, "Ładowność", listing.payload_kg ? `${listing.payload_kg.toLocaleString("pl-PL")} kg` : null);
+  pushSpec(primarySpecs, "Liczba osi", listing.axles);
+  pushSpec(primarySpecs, "Norma Euro", listing.euro_standard);
+  pushSpec(primarySpecs, "Kabina", listing.cabin_type);
+  pushSpec(primarySpecs, "Miejsca stojące", listing.standing_places);
+
+  pushSpec(extraSpecs, "Generacja", listing.generation);
+  pushSpec(extraSpecs, "Wersja", listing.version);
+  pushSpec(extraSpecs, "Liczba drzwi", listing.doors);
+  pushSpec(extraSpecs, "Liczba miejsc", listing.seats);
+  pushSpec(extraSpecs, "Długość", listing.length_mm ? `${listing.length_mm.toLocaleString("pl-PL")} mm` : null);
+  pushSpec(extraSpecs, "Szerokość", listing.width_mm ? `${listing.width_mm.toLocaleString("pl-PL")} mm` : null);
+  pushSpec(extraSpecs, "Wysokość", listing.height_mm ? `${listing.height_mm.toLocaleString("pl-PL")} mm` : null);
+  pushSpec(extraSpecs, "Kolor", listing.color);
+  pushSpec(extraSpecs, "Kraj pochodzenia", listing.country_origin);
+  pushSpec(extraSpecs, "Pierwsza rejestracja", listing.first_registration);
+  if (listing.condition) {
+    pushSpec(extraSpecs, "Stan pojazdu", CONDITION_LABEL[listing.condition] || listing.condition);
+  }
+  if (listing.service_history) {
+    pushSpec(extraSpecs, "Historia serwisowa", SERVICE_LABEL[listing.service_history] || listing.service_history);
+  }
+  if (listing.registered_in_pl != null) pushSpec(extraSpecs, "Zarejestrowany w Polsce", yesNo(listing.registered_in_pl));
+  pushSpec(extraSpecs, "Faktura VAT", listing.vat_invoice);
+
+  const historyItems: HistoryItem[] = [];
+  historyItems.push({
+    label: "Bezwypadkowość",
+    value:
+      listing.accident_free_declared == null
+        ? "Nie podano"
+        : listing.accident_free_declared === 1
+          ? "Bezwypadkowy — deklaracja sprzedającego"
+          : "Pojazd po zdarzeniu / brak deklaracji",
+    source: listing.accident_free_declared == null ? "unknown" : "declared",
+  });
+  historyItems.push({
+    label: "Historia serwisowa",
+    value: listing.service_history ? SERVICE_LABEL[listing.service_history] || listing.service_history : "Nie podano",
+    source: listing.service_history ? "declared" : "unknown",
+  });
+  historyItems.push({
+    label: "Zarejestrowany w Polsce",
+    value: listing.registered_in_pl == null ? "Nie podano" : yesNo(listing.registered_in_pl),
+    source: listing.registered_in_pl == null ? "unknown" : "declared",
+  });
+  historyItems.push({
+    label: "Kraj pochodzenia",
+    value: listing.country_origin || "Nie podano",
+    source: listing.country_origin ? "declared" : "unknown",
+  });
+  historyItems.push({
+    label: "Pierwsza rejestracja",
+    value: listing.first_registration || "Nie podano",
+    source: listing.first_registration ? "declared" : "unknown",
+  });
+  if (listing.vin) {
+    historyItems.push({
+      label: "VIN",
+      value: listing.vin,
+      source: "declared",
+    });
+  }
+  historyItems.push({
+    label: "Faktura VAT",
+    value: listing.vat_invoice || "Brak informacji",
+    source: listing.vat_invoice ? "declared" : "unknown",
+  });
+
+  const jsonLdType =
+    category === "motorcycle" ? "Motorcycle" : category === "car" ? "Car" : "Vehicle";
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "Car",
+    "@type": jsonLdType,
     name: title,
     description: listing.description,
     url: `${SITE.url}/samochody/${listing.slug}`,
@@ -204,22 +322,22 @@ export default async function ListingPage({ params }: { params: Promise<PagePara
   };
 
   return (
-    <div className="page-shell-sm listing-page">
+    <div className="page-shell-sm listing-page listing-detail-v2">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }} />
       <div className="container">
         <nav className="breadcrumbs" aria-label="Okruszki">
           <Link href="/">Strona główna</Link>
           <span className="sep">/</span>
-          <Link href="/samochody">Samochody</Link>
+          <Link href="/samochody">Pojazdy</Link>
           <span className="sep">/</span>
-          <Link href={`/samochody?marka=${encodeURIComponent(listing.brand)}`}>{listing.brand}</Link>
+          <Link href={`/samochody?kategoria=${encodeURIComponent(listing.vehicle_category)}&marka=${encodeURIComponent(listing.brand)}`}>{listing.brand}</Link>
           <span className="sep">/</span>
           <span>{listing.model}</span>
         </nav>
 
         {!isActive ? (
-          <div className={`alert ${listing.status === "sold" ? "alert-info" : "alert-warning"}`} style={{ marginBottom: 16 }}>
+          <div className={`alert ${listing.status === "sold" ? "alert-info" : "alert-warning"}`}>
             <Info size={17} />
             <span>
               {listing.status === "sold"
@@ -229,183 +347,87 @@ export default async function ListingPage({ params }: { params: Promise<PagePara
           </div>
         ) : null}
 
-        <header className="listing-head">
-          <div>
-            <div className="cluster">
+        <header className="listing-hero">
+          <div className="listing-hero-copy">
+            <div className="listing-badges">
               {listing.is_featured === 1 ? <Badge tone="mint">Wyróżnione</Badge> : null}
-              {listing.is_demo === 1 ? <Badge tone="warning">Oferta demonstracyjna</Badge> : null}
-              {listing.deal_enabled === 1 ? <Badge tone="deal"><HandCoins size={11} /> Brykado Deal</Badge> : null}
-              {listing.proof_media_count && listing.proof_media_count > 0 ? (
-                <Badge tone="proof"><ShieldCheck size={11} /> Brykado Proof</Badge>
+              {listing.deal_enabled === 1 ? (
+                <Badge tone="deal">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/brand/icons/deal.svg" alt="" width={13} height={13} className="badge-brand-icon" /> Brykado Deal
+                </Badge>
               ) : null}
-              {listing.swap_available === 1 ? <Badge tone="swap"><ArrowLeftRight size={11} /> Możliwa zamiana</Badge> : null}
+              {listing.proof_media_count && listing.proof_media_count > 0 ? (
+                <Badge tone="proof">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/brand/icons/proof.svg" alt="" width={13} height={13} className="badge-brand-icon" /> Brykado Proof
+                </Badge>
+              ) : null}
+              {listing.swap_available === 1 ? (
+                <Badge tone="swap">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/brand/icons/swap.svg" alt="" width={13} height={13} className="badge-brand-icon" /> Brykado Swap
+                </Badge>
+              ) : null}
             </div>
             <h1>{shortTitle}</h1>
-            {subtitle ? <p className="listing-head-subtitle">{subtitle}</p> : null}
-            <div className="listing-head-meta">
-              <span><CalendarDays size={13} /> {listing.year}</span>
-              <span><Gauge size={13} /> {formatMileage(listing.mileage)}</span>
-              <span><Fuel size={13} /> {FUEL_LABEL[listing.fuel] || listing.fuel}</span>
-              <span><Settings2 size={13} /> {TRANSMISSION_LABEL[listing.transmission] || listing.transmission}</span>
-              <span><MapPin size={13} /> {listing.location_city}</span>
-              <span>Dodano {formatRelative(listing.published_at)}</span>
-              {isOwner ? <span><Eye size={13} /> {listing.views.toLocaleString("pl-PL")} wyświetleń</span> : null}
+            <div className="listing-hero-subline">
+              {subtitle ? <span>{subtitle}</span> : null}
+              <span className="listing-hero-location"><MapPin size={14} /> {sellerCity}</span>
+            </div>
+            <div className="listing-key-specs">
+              {keySpecs.map((spec) => (
+                <div className="listing-key-spec" key={spec.label}>
+                  <span>{spec.label}</span>
+                  <strong>{spec.value}</strong>
+                </div>
+              ))}
             </div>
           </div>
-          <div className="listing-head-actions">
-            <FavoriteButton listingId={listing.id} initial={isFavorite} variant="inline" />
+          <div className="listing-hero-tools">
+            <FavoriteButton listingId={listing.id} initial={isFavorite} variant="inline" label="Zapisz" />
             <ShareButton
               title={`${title} — ${formatPrice(listing.price)} | BRYKADO`}
               url={`${SITE.url}/samochody/${listing.slug}`}
             />
-            <div className="listing-price-block">
-              <span className="listing-price">{formatPrice(listing.price)}</span>
-              <span className="listing-price-note">{isActive ? "Cena ofertowa" : "Cena z ogłoszenia"}</span>
-            </div>
           </div>
         </header>
 
-        <div className="listing-gallery-layout">
-          <ListingGallery media={media} title={title} />
-          <ListingActions
-            listingId={listing.id}
+        <div className="listing-layout">
+          <ListingGallery
+            media={media}
             title={title}
-            price={listing.price}
-            dealEnabled={Boolean(listing.deal_enabled) && isActive}
-            swapAvailable={Boolean(listing.swap_available) && isActive}
-            sellerName={sellerName}
-            sellerPhone={viewer ? seller.phone || null : null}
-            sellerIsBusiness={Boolean(business)}
-            businessVerified={businessVerified}
-            isActive={isActive}
             isOwner={isOwner}
-            isLoggedIn={Boolean(viewer)}
+            editHref={`/panel/ogloszenia/${listing.id}/edytuj`}
           />
-        </div>
 
-        <div className="listing-content-layout">
-          <main className="listing-content">
-            <section className="detail-section" id="opis">
-              <div className="detail-section-head">
-                <h2>Opis sprzedającego</h2>
-                {listing.financing_available === 1 ? (
-                  <Badge tone="info">Możliwość finansowania</Badge>
-                ) : null}
-              </div>
-              <p className="detail-description">{listing.description}</p>
-            </section>
+          <nav className="listing-anchor-nav" aria-label="Sekcje ogłoszenia">
+            <a href="#opis">Opis</a>
+            <a href="#dane-techniczne">Dane techniczne</a>
+            <a href="#wyposazenie">Wyposażenie</a>
+            <a href="#lokalizacja">Lokalizacja</a>
+            <a href="#historia">Historia</a>
+            <a href="#proof">Brykado Proof</a>
+          </nav>
 
-            <section className="detail-section" id="dane-techniczne">
-              <div className="detail-section-head">
-                <h2>Dane techniczne</h2>
-                <span className="tiny muted">Dane podane przez sprzedającego</span>
-              </div>
-              <div className="spec-grid">
-                {specs.map((spec) => (
-                  <div className="spec-item" key={spec.label}>
-                    <span>{spec.label}</span>
-                    <strong>{spec.value}</strong>
-                  </div>
-                ))}
-              </div>
-            </section>
+          <aside className="listing-sticky">
+            <ListingActions
+              listingId={listing.id}
+              title={title}
+              price={listing.price}
+              dealEnabled={Boolean(listing.deal_enabled) && isActive}
+              swapAvailable={Boolean(listing.swap_available) && isActive}
+              sellerName={sellerName}
+              sellerPhone={viewer ? sellerPhone : null}
+              sellerPhoneAvailable={Boolean(sellerPhone)}
+              isActive={isActive}
+              isOwner={isOwner}
+              isLoggedIn={Boolean(viewer)}
+            />
 
-            <section className="detail-section" id="wyposazenie">
-              <div className="detail-section-head">
-                <h2>Wyposażenie</h2>
-                <span className="tiny muted">{features.length} pozycji</span>
-              </div>
-              {features.length ? (
-                <div className="equipment-groups">
-                  {equipmentGroups.map((group) => (
-                    <div className="equipment-group" key={group.label}>
-                      <h3>{group.label}</h3>
-                      <div className="equipment-list">
-                        {group.items.map((item) => (
-                          <span key={item}><Check size={11} /> {item}</span>
-                        ))}
-                      </div>
-                    </div>
-                  ))}
-                  {otherEquipment.length ? (
-                    <div className="equipment-group">
-                      <h3>Pozostałe</h3>
-                      <div className="equipment-list">
-                        {otherEquipment.map((item) => (
-                          <span key={item}><Check size={11} /> {item}</span>
-                        ))}
-                      </div>
-                    </div>
-                  ) : null}
-                </div>
-              ) : (
-                <p className="muted small">Sprzedający nie uzupełnił listy wyposażenia.</p>
-              )}
-            </section>
-
-            <section className="detail-section" id="historia">
-              <div className="detail-section-head">
-                <h2>Historia i stan pojazdu</h2>
-                <span className="tiny muted">Deklaracje sprzedającego</span>
-              </div>
-              <div className="history-grid">
-                <div className="history-card">
-                  <span>Bezwypadkowość — deklaracja</span>
-                  <strong>{listing.accident_free_declared == null ? "Nie podano" : listing.accident_free_declared === 1 ? "Bezwypadkowy według deklaracji" : "Pojazd po zdarzeniu / nie deklaruje bezwypadkowości"}</strong>
-                </div>
-                <div className="history-card">
-                  <span>Historia serwisowa</span>
-                  <strong>{listing.service_history ? SERVICE_LABEL[listing.service_history] || listing.service_history : "Nie podano"}</strong>
-                </div>
-                <div className="history-card">
-                  <span>Zarejestrowany w Polsce</span>
-                  <strong>{yesNo(listing.registered_in_pl)}</strong>
-                </div>
-                <div className="history-card">
-                  <span>Kraj pochodzenia</span>
-                  <strong>{listing.country_origin || "Nie podano"}</strong>
-                </div>
-                <div className="history-card">
-                  <span>Pierwsza rejestracja</span>
-                  <strong>{listing.first_registration || "Nie podano"}</strong>
-                </div>
-                <div className="history-card">
-                  <span>Faktura VAT</span>
-                  <strong>{listing.vat_invoice || "Brak informacji"}</strong>
-                </div>
-              </div>
-              <div className="alert alert-warning" style={{ marginTop: 14 }}>
-                <CircleAlert size={16} />
-                <span>
-                  Informacje o stanie i historii są deklaracjami sprzedającego. Przed
-                  zakupem zweryfikuj pojazd osobiście lub z pomocą niezależnego mechanika.
-                </span>
-              </div>
-            </section>
-
-            <ProofPublic proof={proof} isOwner={isOwner} listingId={listing.id} />
-
-            <section className="detail-section" id="bezpieczenstwo">
-              <div className="detail-section-head">
-                <h2>Bezpieczna transakcja</h2>
-              </div>
-              <div className="safety-card" style={{ maxWidth: "100%" }}>
-                <h3><ShieldCheck size={16} /> Zachowaj ostrożność</h3>
-                <p>
-                  Oglądaj samochód w bezpiecznym miejscu, sprawdź dowód rejestracyjny,
-                  numer VIN i tożsamość sprzedającego. Nie przelewaj zaliczki przed
-                  oględzinami. BRYKADO udostępnia narzędzia kontaktu, ale nie zawiera
-                  transakcji w imieniu stron.
-                </p>
-                <Link href="/bezpieczenstwo">Poznaj zasady bezpieczeństwa</Link>
-              </div>
-            </section>
-          </main>
-
-          <aside className="listing-side-stack">
-            <div className="seller-card">
-              <div className="seller-card-head">
-                <span className="seller-logo">
+            <section className="listing-seller-card">
+              <div className="listing-seller-head">
+                <span className="listing-seller-avatar">
                   {business?.logo_url ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={business.logo_url} alt="" />
@@ -413,77 +435,200 @@ export default async function ListingPage({ params }: { params: Promise<PagePara
                     sellerInitials || "B"
                   )}
                 </span>
-                <div>
+                <div className="listing-seller-identity">
                   <strong>{sellerName}</strong>
                   <span>
-                    {business
-                      ? businessVerified
-                        ? "Profil firmy zweryfikowany"
-                        : "Profil firmy"
-                      : "Osoba prywatna"}
+                    {business ? "Sprzedawca profesjonalny" : "Osoba prywatna"}
                   </span>
                 </div>
+                {businessVerified ? (
+                  <span className="listing-verified" title="Profil firmy zweryfikowany">
+                    <BadgeCheck size={17} /> Zweryfikowany
+                  </span>
+                ) : null}
               </div>
-              <p>{business?.description || seller.bio || "Sprzedawca nie dodał jeszcze opisu profilu."}</p>
-              <div className="seller-meta-list">
-                <span><Store size={14} /> {sellerListingCount} aktywnych ogłoszeń</span>
-                <span><MapPin size={14} /> {business?.city || seller.city || listing.location_city}</span>
-                <span><CalendarDays size={14} /> Na Brykado od {formatDate(seller.created_at)}</span>
-                {business?.opening_hours ? <span><Cog size={14} /> {business.opening_hours}</span> : null}
+              <div className="listing-seller-facts">
+                <span><MapPin size={15} /> {sellerCity}</span>
+                <span><Store size={15} /> {sellerListingCount} aktywnych ogłoszeń</span>
+                <span><CalendarDays size={15} /> Na Brykado od {formatDate(seller.created_at)}</span>
+                {business?.opening_hours ? <span><Cog size={15} /> {business.opening_hours}</span> : null}
               </div>
+              {business?.description || seller.bio ? (
+                <p className="listing-seller-bio">{business?.description || seller.bio}</p>
+              ) : null}
+              {listing.financing_available === 1 ? (
+                <div className="listing-seller-financing">
+                  <Info size={15} />
+                  <span>Sprzedawca deklaruje możliwość finansowania. BRYKADO nie udziela kredytów ani leasingu.</span>
+                </div>
+              ) : null}
               {business?.website ? (
-                <a href={business.website} target="_blank" rel="noopener noreferrer nofollow" className="btn btn-outline btn-sm btn-block" style={{ marginTop: 13 }}>
-                  Odwiedź stronę firmy
+                <a
+                  href={business.website}
+                  target="_blank"
+                  rel="noopener noreferrer nofollow"
+                  className="listing-seller-link"
+                >
+                  Strona firmy <ArrowUpRight size={14} />
                 </a>
               ) : null}
-            </div>
-
-            {listing.financing_available === 1 ? (
-              <div className="safety-card" style={{ borderColor: "var(--border)", background: "var(--surface)" }}>
-                <h3 style={{ color: "var(--info)" }}><Info size={15} /> Finansowanie</h3>
-                <p style={{ color: "var(--muted)" }}>
-                  Sprzedawca deklaruje możliwość finansowania. Skontaktuj się, aby poznać
-                  dostępne warunki. BRYKADO nie udziela kredytów ani leasingu.
-                </p>
-              </div>
-            ) : null}
-
-            <div className="seller-card">
-              <h3 style={{ fontSize: 15 }}>Lokalizacja</h3>
-              <p style={{ marginTop: 6 }}>
-                {listing.location_city}
-                {listing.location_region ? `, ${listing.location_region}` : ""}
-              </p>
-              <a
-                className="link-arrow"
-                style={{ marginTop: 10 }}
-                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${listing.location_city}, Polska`)}`}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Pokaż na mapie <ChevronRight size={14} />
-              </a>
-            </div>
-
-            <div className="seller-card">
-              <h3 style={{ fontSize: 15 }}>Identyfikator ogłoszenia</h3>
-              <p style={{ marginTop: 6, fontFamily: "monospace", fontSize: 11 }}>{listing.public_id}</p>
-              <p className="tiny muted" style={{ marginTop: 7 }}>
-                Ostatnia aktualizacja: {formatDate(listing.updated_at)}
-              </p>
-            </div>
+            </section>
           </aside>
+
+          <div className="listing-content">
+            <section className="listing-section" id="opis">
+              <div className="listing-section-head">
+                <div>
+                  <h2>Opis sprzedającego</h2>
+                  <p>Informacje przygotowane przez osobę wystawiającą ogłoszenie.</p>
+                </div>
+              </div>
+              <p className="listing-description">{listing.description}</p>
+            </section>
+
+            <section className="listing-section" id="dane-techniczne">
+              <div className="listing-section-head">
+                <div>
+                  <h2>Dane techniczne</h2>
+                  <p>Parametry podane przez sprzedającego.</p>
+                </div>
+              </div>
+              <div className="listing-spec-grid">
+                {primarySpecs.map((spec) => (
+                  <div className="listing-spec-row" key={spec.label}>
+                    <span>{spec.label}</span>
+                    <strong>{spec.value}</strong>
+                  </div>
+                ))}
+              </div>
+              {extraSpecs.length ? (
+                <details className="listing-more">
+                  <summary>
+                    Pokaż pełną specyfikację <ChevronDown size={16} />
+                  </summary>
+                  <div className="listing-spec-grid listing-spec-grid-more">
+                    {extraSpecs.map((spec) => (
+                      <div className="listing-spec-row" key={spec.label}>
+                        <span>{spec.label}</span>
+                        <strong>{spec.value}</strong>
+                      </div>
+                    ))}
+                  </div>
+                </details>
+              ) : null}
+            </section>
+
+            <section className="listing-section" id="wyposazenie">
+              <div className="listing-section-head">
+                <div>
+                  <h2>Wyposażenie</h2>
+                  <p>{features.length ? `${features.length} pozycji zgłoszonych przez sprzedającego.` : "Lista nie została uzupełniona."}</p>
+                </div>
+              </div>
+              {features.length ? (
+                <>
+                  <div className="listing-equipment-grid">
+                    {visibleEquipmentGroups.map((group) => (
+                      <EquipmentGroup key={group.label} group={group} />
+                    ))}
+                  </div>
+                  {moreEquipmentGroups.length ? (
+                    <details className="listing-more">
+                      <summary>
+                        Pokaż całe wyposażenie <ChevronDown size={16} />
+                      </summary>
+                      <div className="listing-equipment-grid listing-equipment-grid-more">
+                        {moreEquipmentGroups.map((group) => (
+                          <EquipmentGroup key={group.label} group={group} />
+                        ))}
+                      </div>
+                    </details>
+                  ) : null}
+                </>
+              ) : (
+                <p className="listing-empty">Sprzedający nie uzupełnił listy wyposażenia.</p>
+              )}
+            </section>
+
+            <section className="listing-section" id="lokalizacja">
+              <div className="listing-section-head">
+                <div>
+                  <h2>Lokalizacja</h2>
+                  <p>Orientacyjne miejsce ogłoszenia. Dokładny adres ustal ze sprzedającym.</p>
+                </div>
+              </div>
+              <ListingMap
+                city={listing.location_city}
+                region={listing.location_region}
+                latitude={listing.latitude}
+                longitude={listing.longitude}
+                title={`${title} — lokalizacja`}
+              />
+            </section>
+
+            <section className="listing-section" id="historia">
+              <div className="listing-section-head">
+                <div>
+                  <h2>Historia i stan pojazdu</h2>
+                  <p>Informacje deklarowane przez sprzedającego — nie stanowią niezależnej weryfikacji.</p>
+                </div>
+              </div>
+              <div className="listing-history-grid">
+                {historyItems.map((item) => (
+                  <div className="listing-history-card" key={item.label}>
+                    <div className="listing-history-top">
+                      <span>{item.label}</span>
+                      <span className={`listing-source listing-source-${item.source}`}>
+                        {item.source === "declared" ? "Deklaracja" : "Brak danych"}
+                      </span>
+                    </div>
+                    <strong>{item.value}</strong>
+                  </div>
+                ))}
+              </div>
+              <p className="listing-inline-note">
+                <CircleAlert size={16} />
+                Przed zakupem zweryfikuj pojazd osobiście lub z pomocą niezależnego mechanika.
+              </p>
+            </section>
+
+            <ProofPublic proof={proof} isOwner={isOwner} listingId={listing.id} />
+
+            <section className="listing-section listing-safety" id="bezpieczenstwo">
+              <span className="listing-safety-icon"><ShieldCheck size={22} /></span>
+              <div>
+                <h2>Bezpieczna transakcja</h2>
+                <p>
+                  Oglądaj auto w bezpiecznym miejscu, sprawdź dowód rejestracyjny, VIN
+                  i tożsamość sprzedającego. Nie przelewaj zaliczki przed oględzinami.
+                </p>
+                <Link href="/bezpieczenstwo" className="link-arrow">
+                  Zasady bezpieczeństwa <ChevronRight size={14} />
+                </Link>
+              </div>
+            </section>
+
+            <div className="listing-metadata">
+              <span>ID: {listing.public_id}</span>
+              <span>Opublikowano: {formatDate(listing.published_at)}</span>
+              <span>Aktualizacja: {formatDate(listing.updated_at)}</span>
+              {isOwner ? <span><Eye size={14} /> {listing.views.toLocaleString("pl-PL")} wyświetleń</span> : null}
+            </div>
+          </div>
         </div>
 
-        <section className="detail-section" style={{ marginTop: 20 }}>
-          <div className="detail-section-head">
-            <h2>Podobne samochody</h2>
+        <section className="listing-similar">
+          <div className="listing-similar-head">
+            <div>
+              <h2>Podobne samochody</h2>
+              <p>Inne oferty, które mogą Cię zainteresować.</p>
+            </div>
             <Link href="/samochody" className="link-arrow">
               Zobacz więcej <ChevronRight size={14} />
             </Link>
           </div>
           {similar.length ? (
-            <div className="car-grid car-grid-3">
+            <div className="listing-similar-grid">
               {similar.map((item) => (
                 <ListingCard key={item.id} listing={item} />
               ))}

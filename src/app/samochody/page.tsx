@@ -4,7 +4,8 @@ import { ArrowLeft, ArrowRight, ChevronRight, SearchX, Sparkles } from "lucide-r
 import { CatalogFilters } from "@/components/catalog/catalog-filters";
 import { SaveSearchButton } from "@/components/catalog/save-search-button";
 import { SortSelect } from "@/components/catalog/sort-select";
-import { ListingCard } from "@/components/listing-card";
+import { ListingRowCard } from "@/components/listing-row-card";
+import { VehicleCategoryCarousel } from "@/components/vehicle-category-carousel";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Badge } from "@/components/ui/badge";
 import { getCurrentUser } from "@/lib/auth";
@@ -15,12 +16,14 @@ import {
 } from "@/lib/queries/listings";
 import {
   BODY_LABEL,
+  CATEGORY_LABEL,
   CONDITION_LABEL,
   DRIVE_LABEL,
   FUEL_LABEL,
   SELLER_TYPES,
   SERVICE_LABEL,
   TRANSMISSION_LABEL,
+  VEHICLE_CATEGORIES,
 } from "@/lib/constants";
 import { formatMileage } from "@/lib/format";
 import { SITE } from "@/lib/constants";
@@ -30,6 +33,12 @@ type RawParams = Record<string, string | string[] | undefined>;
 
 function activeChips(filters: ListingFilters): Array<{ key: string; label: string }> {
   const chips: Array<{ key: string; label: string }> = [];
+  if (filters.kategoria) {
+    chips.push({
+      key: "kategoria",
+      label: CATEGORY_LABEL[filters.kategoria as keyof typeof CATEGORY_LABEL] || filters.kategoria,
+    });
+  }
   if (filters.q) chips.push({ key: "q", label: `„${filters.q}”` });
   if (filters.marka) chips.push({ key: "marka", label: filters.marka });
   if (filters.model) chips.push({ key: "model", label: filters.model });
@@ -109,6 +118,17 @@ function hrefWithout(params: RawParams, key: string): string {
   return `/samochody${search.size ? `?${search.toString()}` : ""}`;
 }
 
+function categoryHref(params: RawParams, category: string): string {
+  const search = new URLSearchParams();
+  for (const [name, value] of Object.entries(params)) {
+    if (name === "kategoria" || name === "page") continue;
+    if (Array.isArray(value)) value.forEach((item) => item && search.append(name, item));
+    else if (value) search.append(name, value);
+  }
+  if (category) search.set("kategoria", category);
+  return `/samochody${search.size ? `?${search.toString()}` : ""}`;
+}
+
 function pageHref(params: RawParams, page: number): string {
   const search = new URLSearchParams();
   for (const [name, value] of Object.entries(params)) {
@@ -128,19 +148,22 @@ export async function generateMetadata({
   const raw = await searchParams;
   const filters = parseListingFilters(raw);
   const filtered = hasFilters(filters);
+  const categoryName = filters.kategoria
+    ? CATEGORY_LABEL[filters.kategoria as keyof typeof CATEGORY_LABEL] || "Pojazdy"
+    : "Pojazdy";
   const brandTitle = filters.marka
-    ? `Samochody ${filters.marka}${filters.model ? ` ${filters.model}` : ""}`
-    : "Samochody używane i nowe";
+    ? `${categoryName} ${filters.marka}${filters.model ? ` ${filters.model}` : ""}`
+    : `${categoryName} używane i nowe`;
   const title = `${brandTitle} — ogłoszenia`;
   return {
     title,
     description:
-      "Przeglądaj samochody na BRYKADO. Filtruj po marce, cenie, roczniku, przebiegu i wyposażeniu. Sprawdź oferty z Brykado Deal, Proof i Swap.",
+      "Przeglądaj samochody, motocykle, pojazdy dostawcze, ciężarowe, przyczepy i maszyny na BRYKADO. Filtruj po marce, cenie, roczniku, przebiegu i wyposażeniu. Sprawdź oferty z Brykado Deal, Proof i Swap.",
     alternates: { canonical: "/samochody" },
     robots: filtered ? { index: false, follow: true } : { index: true, follow: true },
     openGraph: {
       title,
-      description: "Samochody na sprzedaż i zamianę. Wystawienie auta jest darmowe.",
+      description: "Pojazdy na sprzedaż i zamianę. Wystawienie jest darmowe.",
       url: "/samochody",
       type: "website",
     },
@@ -153,6 +176,17 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
   const viewer = await getCurrentUser();
   const result = searchListings(filters, viewer?.id ?? null);
   const facets = getCatalogFacets();
+  const categoryCounts = new Map(
+    facets.categoryCounts.map((item) => [item.category, item.count]),
+  );
+  const filterCategory = filters.kategoria || "car";
+  const filterBrands = facets.catalogBrands.filter(
+    (item) => item.category === filterCategory,
+  );
+  const filterBrandIds = new Set(filterBrands.map((item) => item.id));
+  const filterModels = facets.catalogModels.filter((item) =>
+    filterBrandIds.has(item.brand_id),
+  );
   const chips = activeChips(filters);
   const sortedQuery: Record<string, string | string[]> = {};
   for (const [key, value] of Object.entries(raw)) {
@@ -164,7 +198,9 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "ItemList",
-    name: filters.marka ? `Samochody ${filters.marka}` : "Samochody na BRYKADO",
+    name: filters.marka
+      ? `${CATEGORY_LABEL[filters.kategoria as keyof typeof CATEGORY_LABEL] || "Pojazdy"} ${filters.marka}`
+      : "Pojazdy na BRYKADO",
     numberOfItems: result.total,
     itemListElement: result.items.slice(0, 20).map((listing, index) => ({
       "@type": "ListItem",
@@ -181,15 +217,17 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
         <nav className="breadcrumbs" aria-label="Okruszki">
           <Link href="/">Strona główna</Link>
           <span className="sep">/</span>
-          <span>Samochody</span>
+          <span>Pojazdy</span>
         </nav>
         <div className="catalog-heading">
           <div>
-            <span className="section-index">Katalog samochodów</span>
+            <span className="section-index">Katalog pojazdów</span>
             <h1>
               {filters.marka
                 ? `${filters.marka}${filters.model ? ` ${filters.model}` : ""} na sprzedaż`
-                : "Znajdź samochód dla siebie"}
+                : filters.kategoria
+                  ? `${CATEGORY_LABEL[filters.kategoria as keyof typeof CATEGORY_LABEL] || "Pojazdy"} na sprzedaż`
+                  : "Znajdź pojazd dla siebie"}
             </h1>
             <p>
               {result.total === 0
@@ -199,9 +237,6 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
           </div>
           <div className="catalog-heading-actions">
             <SaveSearchButton filters={saveFilters} loggedIn={Boolean(viewer)} />
-            <Link href="/panel/ogloszenia/dodaj" className="btn btn-primary btn-sm">
-              Dodaj samochód za 0 zł
-            </Link>
           </div>
         </div>
         <form action="/szukaj" method="get" className="smart-search-bar">
@@ -215,7 +250,7 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
               autoComplete="off"
             />
           </div>
-          <button type="submit" className="btn btn-dark btn-sm">Dopasuj filtry</button>
+          <button type="submit" className="btn btn-primary btn-sm">Dopasuj filtry</button>
         </form>
 
         {raw.smart === "1" ? (
@@ -229,15 +264,28 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
           </div>
         ) : null}
 
-        <div className="catalog-promises">
-          <span>0 zł za ogłoszenie</span>
-          <span>Bez prowizji</span>
-          <span>Negocjuj przez Brykado Deal</span>
-          <span>Sprawdź dokumentację Proof</span>
+        <div className="catalog-categories">
+          <VehicleCategoryCarousel
+            value={filters.kategoria || ""}
+            items={[
+              { value: "", label: "Wszystkie", href: categoryHref(raw, "") },
+              ...VEHICLE_CATEGORIES.map((item) => ({
+                value: item.value,
+                label: item.label,
+                href: categoryHref(raw, item.value),
+                count: categoryCounts.get(item.value),
+              })),
+            ]}
+          />
         </div>
 
         <div className="catalog-layout">
-          <CatalogFilters filters={filters} {...facets} />
+          <CatalogFilters
+            filters={filters}
+            brands={filterBrands}
+            models={filterModels}
+            cities={facets.cities}
+          />
           <div className="catalog-results">
             <div className="catalog-toolbar">
               <div className="catalog-count">
@@ -247,7 +295,14 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
                 {filters.proof ? <Badge tone="proof">Proof</Badge> : null}
                 {filters.swap ? <Badge tone="swap">Swap</Badge> : null}
               </div>
-              <SortSelect currentSort={filters.sort || "trafnosc"} query={sortedQuery} />
+              <div className="catalog-toolbar-right">
+                {chips.length ? (
+                  <Link href="/samochody" className="catalog-clear">
+                    Wyczyść filtry
+                  </Link>
+                ) : null}
+                <SortSelect currentSort={filters.sort || "trafnosc"} query={sortedQuery} />
+              </div>
             </div>
             {chips.length ? (
               <div className="active-filters" aria-label="Aktywne filtry">
@@ -257,23 +312,22 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
                     <span aria-hidden="true">×</span>
                   </Link>
                 ))}
-                <Link href="/samochody" className="filter-chip-clear">Wyczyść wszystko</Link>
               </div>
             ) : null}
 
             {result.items.length ? (
-              <div className="car-grid catalog-car-grid">
+              <div className="catalog-car-list">
                 {result.items.map((listing, index) => (
-                  <ListingCard key={listing.id} listing={listing} priority={index < 4} />
+                  <ListingRowCard key={listing.id} listing={listing} priority={index < 4} />
                 ))}
               </div>
             ) : (
               <EmptyState
                 icon={<SearchX size={25} />}
-                title="Brak samochodów spełniających kryteria"
+                title="Brak pojazdów spełniających kryteria"
                 description="Zmień zakres ceny, usuń część filtrów lub zapisz wyszukiwanie, aby wrócić do niego później. Możesz też sprawdzić cały katalog."
                 action={{ href: "/samochody", label: "Wyczyść filtry" }}
-                secondaryAction={{ href: "/panel/ogloszenia/dodaj", label: "Dodaj swoje auto" }}
+                secondaryAction={{ href: "/wystaw", label: "Dodaj swój pojazd" }}
               />
             )}
 

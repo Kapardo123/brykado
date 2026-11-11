@@ -9,4 +9,7 @@ lub zdjęciami użytkowników.
   `car-rear.jpg`, `car-city.jpg`, `car-black.jpg`, `car-detroit.jpg`, `tesla.jpg`,
   `audi.jpg`, `volvo.jpg`: Unsplash.
 - `pexels-car-1.jpg`, `pexels-car-2.jpg`, `pexels-car-3.jpg`, `pexels-car-4.jpg`: Pexels.
+- `hero-marketplace.jpg`: obraz demonstracyjny wygenerowany na potrzeby BRYKADO.
+- `brykado-deal-card.png`, `brykado-proof-card.png`, `brykado-swap-card.png` oraz ich wersje `.webp`: grafiki demonstracyjne wygenerowane na potrzeby BRYKADO.
+- `public/brand/*`: oficjalne materiały identyfikacji wizualnej BRYKADO.
 - `og-brykado.jpg`: grafika pochodna przygotowana na potrzeby BRYKADO.

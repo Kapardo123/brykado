@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
-  ArrowLeftRight,
   ArrowRight,
   BarChart3,
   Building2,
@@ -9,14 +8,13 @@ import {
   Check,
   ClipboardList,
   Copy,
-  HandCoins,
   MessageCircle,
   Plus,
-  ShieldCheck,
   Store,
   Wallet,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { DealIcon, ProofIcon, SwapIcon } from "@/components/ui/service-icon";
 
 export const metadata: Metadata = {
   title: "Brykado dla komisów i dealerów",
@@ -76,9 +74,9 @@ export default function DealerPage() {
             <div><span><Copy size={19} /></span><h3>Kopiowanie ogłoszeń</h3><p>Utwórz nową ofertę na bazie istniejącej, z tymi samymi zdjęciami i danymi.</p></div>
             <div><span><ClipboardList size={19} /></span><h3>Statusy ofert</h3><p>Aktywne, ukryte, sprzedane i szkice. Porządek w katalogu bez tracenia historii.</p></div>
             <div><span><MessageCircle size={19} /></span><h3>Zapytania i wiadomości</h3><p>Rozmowy powiązane z konkretnym autem, z kontrolą dostępu i zgłoszeniami.</p></div>
-            <div><span><HandCoins size={19} /></span><h3>Brykado Deal</h3><p>Propozycje, kontroferty i statusy w jednym centrum negocjacji.</p></div>
-            <div><span><ArrowLeftRight size={19} /></span><h3>Brykado Swap</h3><p>Przyjmuj propozycje zamiany i zarządzaj dopłatami bez chaosu.</p></div>
-            <div><span><ShieldCheck size={19} /></span><h3>Proof</h3><p>Uporządkowana dokumentacja stanu z jasnym oznaczeniem źródła i daty.</p></div>
+            <div><span><DealIcon size={19} /></span><h3>Brykado Deal</h3><p>Propozycje, kontroferty i statusy w jednym centrum negocjacji.</p></div>
+            <div><span><SwapIcon size={19} /></span><h3>Brykado Swap</h3><p>Przyjmuj propozycje zamiany i zarządzaj dopłatami bez chaosu.</p></div>
+            <div><span><ProofIcon size={19} /></span><h3>Proof</h3><p>Uporządkowana dokumentacja stanu z jasnym oznaczeniem źródła i daty.</p></div>
             <div><span><BarChart3 size={19} /></span><h3>Statystyki</h3><p>Wyświetlenia, kontakty i ulubione dla każdego ogłoszenia. Rzeczywiste dane.</p></div>
           </div>
         </div>

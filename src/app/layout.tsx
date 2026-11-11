@@ -1,27 +1,41 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Manrope } from "next/font/google";
+import { Instrument_Sans, Manrope } from "next/font/google";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { BottomNav } from "@/components/bottom-nav";
 import { SITE } from "@/lib/constants";
 import "./globals.css";
+import "./styles/home.css";
+import "./styles/catalog.css";
+import "./styles/account.css";
+import "./styles/features.css";
+import "./styles/panels-extended.css";
+import "./styles/readability.css";
+import "./styles/editorial.css";
+import "./styles/listing-detail.css";
+import "./styles/catalog-v2.css";
+import "./styles/brand-assets.css";
+import "./styles/panel-app.css";
+import "./styles/creator-v4.css";
 
-const inter = Inter({
-  variable: "--font-inter",
+const instrument = Instrument_Sans({
+  variable: "--font-instrument",
   subsets: ["latin", "latin-ext"],
   display: "swap",
+  weight: "variable",
 });
 
-const manrope = Manrope({
+const display = Manrope({
   variable: "--font-manrope",
   subsets: ["latin", "latin-ext"],
   display: "swap",
+  weight: "variable",
 });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
   title: {
-    default: "BRYKADO — kupuj, sprzedawaj, negocjuj i zamieniaj samochody",
+    default: "BRYKADO — kupuj, sprzedawaj, negocjuj i zamieniaj pojazdy",
     template: "%s | BRYKADO",
   },
   description: SITE.description,
@@ -37,7 +51,7 @@ export const metadata: Metadata = {
     type: "website",
     locale: "pl_PL",
     siteName: "BRYKADO",
-    title: "BRYKADO — nowy sposób na kupowanie i sprzedawanie samochodów",
+    title: "BRYKADO — nowy sposób na kupowanie i sprzedawanie pojazdów",
     description: SITE.description,
     url: "/",
     images: [
@@ -64,33 +78,17 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#F6F8F9" },
-    { media: "(prefers-color-scheme: dark)", color: "#101A20" },
-  ],
+  themeColor: "#050A07",
 };
-
-const themeScript = `
-try {
-  var theme = localStorage.getItem('brykado-theme');
-  document.documentElement.dataset.theme = theme === 'dark' ? 'dark' : 'light';
-} catch (_) {
-  document.documentElement.dataset.theme = 'light';
-}
-`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="pl"
-      className={`${inter.variable} ${manrope.variable}`}
-      suppressHydrationWarning
-      data-theme="light"
+      className={`${instrument.variable} ${display.variable}`}
+      data-theme="dark"
       data-scroll-behavior="smooth"
     >
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-      </head>
       <body>
         <a href="#main-content" className="skip-link">
           Przejdź do treści

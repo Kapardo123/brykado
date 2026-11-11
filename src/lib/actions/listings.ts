@@ -32,7 +32,7 @@ export async function saveListingAction(payload: {
   listingId?: number;
   data: unknown;
 }): Promise<ActionState> {
-  const user = await requireUser("/panel/ogloszenia/dodaj");
+  const user = await requireUser("/wystaw");
   const parsed = listingInputSchema.safeParse(payload.data);
   if (!parsed.success) {
     return {
@@ -346,14 +346,76 @@ export async function bulkListingAction(formData: FormData): Promise<void> {
   revalidatePath("/panel/ogloszenia");
   revalidatePath("/samochody");
   revalidatePath("/");
-  redirect(`/panel/ogloszenia?masowo=${ids.length - errors}${errors ? `&blad=${encodeURIComponent(`${errors} operacji nie uda�o si� wykona�`)}` : ""}`);
+  redirect(`/panel/ogloszenia?masowo=${ids.length - errors}${errors ? `&blad=${encodeURIComponent(`${errors} operacji nie udało się wykonać`)}` : ""}`);
 }
 
 export async function saveDraftOnlyAction(listingId: number): Promise<ActionState> {
   const user = await requireUser("/panel/ogloszenia");
-  if (!Number.isInteger(listingId)) return { error: "Nieprawid�owe og�oszenie." };
+  if (!Number.isInteger(listingId)) return { error: "Nieprawidłowe ogłoszenie." };
   const result = changeListingStatus(getDb(), user.id, listingId, "draft");
   if (!result.ok) return { error: result.error };
   revalidatePath("/panel/ogloszenia");
-  return { success: "Og�oszenie zapisano jako wersj� robocz�." };
+  return { success: "Ogłoszenie zapisano jako wersję roboczą." };
+}
+
+export interface CreatorSaveResult extends ActionState {
+  listingId?: number;
+  slug?: string;
+  status?: string;
+}
+
+export async function saveCreatorAction(payload: {
+  listingId?: number;
+  data: unknown;
+}): Promise<CreatorSaveResult> {
+  const user = await requireUser("/wystaw");
+  const parsed = listingInputSchema.safeParse(payload.data);
+  if (!parsed.success) {
+    return {
+      error: "Uzupełnij wymagane dane.",
+      fieldErrors: zodFieldErrors(parsed.error),
+    };
+  }
+
+  const db = getDb();
+  let listingId = payload.listingId;
+  let result: Awaited<ReturnType<typeof createListing>>;
+  if (!listingId) {
+    const rate = consumeRateLimit("listing-create", String(user.id), 30, 24 * 60 * 60);
+    if (!rate.allowed) {
+      return { error: "Dzienny limit tworzenia ogłoszeń został osiągnięty. Spróbuj jutro." };
+    }
+    result = createListing(db, user.id, parsed.data);
+  } else {
+    const existing = get<{ seller_id: number }>(
+      db,
+      "SELECT seller_id FROM vehicle_listings WHERE id = ?",
+      [listingId],
+    );
+    if (!existing || existing.seller_id !== user.id) {
+      return { error: "Nie masz uprawnień do edycji tego ogłoszenia." };
+    }
+    result = updateListing(db, user.id, listingId, parsed.data);
+  }
+
+  if (!result.ok) return { error: result.error };
+
+  for (const key of result.data.filesToDelete) {
+    await deleteStoredUploadIfUnreferenced(key);
+  }
+
+  listingId = result.data.listingId;
+  revalidatePath("/");
+  revalidatePath("/samochody");
+  revalidatePath("/panel");
+  revalidatePath("/panel/ogloszenia");
+  revalidatePath(`/panel/ogloszenia/${listingId}/edytuj`);
+  revalidatePath("/panel/proof");
+
+  return {
+    success: parsed.data.status === "draft" ? "Wersja robocza zapisana na koncie." : "Ogłoszenie opublikowane.",
+    listingId,
+    slug: result.data.slug,
+    status: result.data.status,
+  };
 }

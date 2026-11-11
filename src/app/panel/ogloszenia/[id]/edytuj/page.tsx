@@ -49,6 +49,7 @@ export default async function EditListingPage({
   const status = LISTING_STATUS_META[listing.status] || LISTING_STATUS_META.draft;
 
   const values: WizardValues = {
+    category: listing.vehicle_category || "car",
     brand: listing.brand,
     model: listing.model,
     generation: listing.generation || "",
@@ -63,9 +64,20 @@ export default async function EditListingPage({
     drive: listing.drive || "",
     doors: listing.doors == null ? "" : String(listing.doors),
     seats: listing.seats == null ? "" : String(listing.seats),
+    standingPlaces: listing.standing_places == null ? "" : String(listing.standing_places),
+    grossWeightKg: listing.gross_weight_kg == null ? "" : String(listing.gross_weight_kg),
+    payloadKg: listing.payload_kg == null ? "" : String(listing.payload_kg),
+    axles: listing.axles == null ? "" : String(listing.axles),
+    euroStandard: listing.euro_standard || "",
+    cabinType: listing.cabin_type || "",
+    operatingHours: listing.operating_hours == null ? "" : String(listing.operating_hours),
+    lengthMm: listing.length_mm == null ? "" : String(listing.length_mm),
+    widthMm: listing.width_mm == null ? "" : String(listing.width_mm),
+    heightMm: listing.height_mm == null ? "" : String(listing.height_mm),
     color: listing.color || "",
     countryOrigin: listing.country_origin || "",
     firstRegistration: listing.first_registration || "",
+    vin: listing.vin || "",
     condition: listing.condition || "",
     accidentFreeDeclared:
       listing.accident_free_declared == null ? "" : listing.accident_free_declared === 1 ? "1" : "0",
@@ -131,8 +143,8 @@ export default async function EditListingPage({
         </div>
       ) : null}
       <ListingWizard
-        brands={facets.brands}
-        models={facets.models}
+        brands={facets.catalogBrands.map(({ id, category, name }) => ({ id, category, name }))}
+        models={facets.catalogModels.map(({ id, brand_id, name }) => ({ id, brand_id, name }))}
         initial={initial}
         hasBusiness={Boolean(business)}
       />

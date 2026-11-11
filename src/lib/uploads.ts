@@ -9,7 +9,11 @@ import {
   MAX_VIDEO_BYTES,
 } from "@/lib/constants";
 
-export const UPLOAD_ROOT = path.join(process.cwd(), "data", "uploads");
+export const UPLOAD_ROOT =
+  process.env.BRYKADO_UPLOAD_ROOT ||
+  (process.env.VERCEL
+    ? path.join("/tmp", "brykado-uploads")
+    : path.join(process.cwd(), "data", "uploads"));
 
 export interface StoredUpload {
   storageKey: string;
@@ -131,6 +135,29 @@ export async function deleteStoredUploadIfUnreferenced(storageKey: string): Prom
     [storageKey],
   );
   if (!reference?.count) await deleteStoredUpload(storageKey);
+}
+
+const ORPHAN_TTL_HOURS = 72;
+let lastPurgeAt = 0;
+
+/** Usuwa zdjęcia ogłoszeń, które nie zostały przypisane do żadnego ogłoszenia (np. porzucony szkic). */
+export async function purgeOrphanedListingUploads(): Promise<void> {
+  if (Date.now() - lastPurgeAt < 60 * 60 * 1000) return;
+  lastPurgeAt = Date.now();
+  const { getDb } = await import("@/lib/db");
+  const { all, run } = await import("@/lib/db/helpers");
+  const cutoff = new Date(Date.now() - ORPHAN_TTL_HOURS * 60 * 60 * 1000).toISOString();
+  const orphans = all<{ id: number; storage_key: string }>(
+    getDb(),
+    `SELECT id, storage_key FROM vehicle_media
+     WHERE purpose = 'listing' AND listing_id IS NULL AND storage_key IS NOT NULL AND created_at < ?
+     LIMIT 200`,
+    [cutoff],
+  );
+  for (const orphan of orphans) {
+    await deleteStoredUpload(orphan.storage_key);
+    run(getDb(), "DELETE FROM vehicle_media WHERE id = ?", [orphan.id]);
+  }
 }
 
 export function uploadPath(storageKey: string): string {

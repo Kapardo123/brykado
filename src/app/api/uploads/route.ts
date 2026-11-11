@@ -5,7 +5,7 @@ import { get, nowIso, run } from "@/lib/db/helpers";
 import { PROOF_CATEGORIES, type ProofCategory } from "@/lib/constants";
 import { consumeRateLimit } from "@/lib/security/rate-limit";
 import { assertSameOrigin, getClientIp } from "@/lib/security/request";
-import { deleteStoredUpload, storeUpload } from "@/lib/uploads";
+import { deleteStoredUpload, purgeOrphanedListingUploads, storeUpload } from "@/lib/uploads";
 import { ensureProofChecklist, refreshProofCompleteness } from "@/lib/queries/proof";
 import type { Business } from "@/lib/types";
 
@@ -31,6 +31,10 @@ export async function POST(request: Request) {
 
   const contentLength = Number(request.headers.get("content-length") || 0);
   if (contentLength > 65 * 1024 * 1024) return jsonError("Plik jest zbyt duży.", 413);
+
+  void purgeOrphanedListingUploads().catch((error) => {
+    console.error("[brykado-upload] Czyszczenie osieroconych plików nie powiodło się.", error);
+  });
 
   let form: FormData;
   try {

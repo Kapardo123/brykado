@@ -81,7 +81,7 @@ export default function PrivacyPage() {
         <h2>8. Pliki cookies i pamięć lokalna</h2>
         <p>
           Używamy niezbędnych plików cookies do utrzymania sesji oraz pamięci lokalnej
-          do zapamiętania motywu i roboczej kopii kreatora ogłoszeń. Szczegóły znajdują się
+          do zapisania roboczej kopii kreatora ogłoszeń. Szczegóły znajdują się
           w dokumencie Cookies. Ewentualne narzędzia analityczne lub marketingowe wymagają
           wdrożenia mechanizmu zgody przed uruchomieniem produkcyjnym.
         </p>

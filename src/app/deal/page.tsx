@@ -4,7 +4,6 @@ import {
   ArrowRight,
   Check,
   Clock3,
-  HandCoins,
   MessageCircle,
   ShieldCheck,
   Sparkles,
@@ -14,6 +13,7 @@ import { getDealListings, getPlatformStats } from "@/lib/queries/listings";
 import { ListingCard } from "@/components/listing-card";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
+import { DealIcon } from "@/components/ui/service-icon";
 
 export const metadata: Metadata = {
   title: "Brykado Deal — negocjacje ceny samochodu",
@@ -32,7 +32,14 @@ export default async function DealFeaturePage() {
       <section className="feature-page-hero deal-feature-hero">
         <div className="container feature-page-hero-inner">
           <div className="feature-page-hero-copy">
-            <Badge tone="deal"><HandCoins size={12} /> BRYKADO DEAL</Badge>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/brand/brykado-deal-logo.webp"
+              alt="Brykado Deal"
+              width={900}
+              height={310}
+              className="feature-brand-logo"
+            />
             <h1>Nie pytaj tylko o cenę. <span>Zaproponuj swoją.</span></h1>
             <p>
               Deal zamienia luźne pytania „czy coś opuścisz?” w uporządkowaną rozmowę.
@@ -64,7 +71,7 @@ export default async function DealFeaturePage() {
             </div>
             <div className="deal-visual-sep" />
             <div className="deal-visual-counter">
-              <span><HandCoins size={14} /> Sprzedający odpowiedział</span>
+              <span><DealIcon size={14} /> Sprzedający odpowiedział</span>
               <strong>82 000 zł</strong>
             </div>
             <div className="deal-visual-footer">
@@ -89,7 +96,7 @@ export default async function DealFeaturePage() {
           <div className="process-grid">
             <div className="process-card">
               <span className="process-number">01</span>
-              <span className="process-icon"><HandCoins size={22} /></span>
+              <span className="process-icon"><DealIcon size={22} /></span>
               <h3>Składasz propozycję</h3>
               <p>Otwierasz ogłoszenie i wpisujesz kwotę. Widzisz różnicę względem ceny ofertowej oraz opcjonalnie dodajesz wiadomość i termin ważności.</p>
             </div>
@@ -167,7 +174,7 @@ export default async function DealFeaturePage() {
             </div>
           ) : (
             <EmptyState
-              icon={<HandCoins size={24} />}
+              icon={<DealIcon size={24} />}
               title="Brak aktywnych ofert Deal"
               description="Gdy sprzedający włączą negocjacje, pojawią się w tej sekcji."
               action={{ href: "/samochody", label: "Przejdź do katalogu" }}
@@ -194,7 +201,7 @@ export default async function DealFeaturePage() {
       <section className="section final-cta-section">
         <div className="container">
           <div className="final-cta">
-            <div className="final-cta-mark"><HandCoins size={45} /></div>
+            <div className="final-cta-mark"><DealIcon size={45} /></div>
             <div><span className="section-index">Rozpocznij rozmowę o cenie</span><h2>Znajdź auto i złóż swoją propozycję.</h2><p>Bez prowizji. Bez ukrytych opłat. Z całą historią ustaleń.</p></div>
             <div className="final-cta-actions"><Link href="/samochody?deal=1" className="btn btn-primary btn-lg">Przejdź do ofert <ArrowRight size={16} /></Link></div>
           </div>

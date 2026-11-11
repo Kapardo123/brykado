@@ -4,7 +4,7 @@ export const SITE = {
   url: process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000",
   tagline: "Kupuj. Sprzedawaj. Negocjuj. Zamieniaj.",
   description:
-    "BRYKADO to polski marketplace motoryzacyjny z darmowymi ogłoszeniami, negocjacjami ceny, dokumentacją stanu auta i systemem zamiany samochodów.",
+    "BRYKADO to polski marketplace motoryzacyjny z darmowymi ogłoszeniami samochodów, motocykli, maszyn i przyczep, negocjacjami ceny, dokumentacją stanu i systemem zamiany pojazdów.",
 };
 
 export const MAX_LISTING_IMAGES = 16;
@@ -13,38 +13,271 @@ export const MAX_VIDEO_BYTES = 60 * 1024 * 1024;
 export const MAX_DOCUMENT_BYTES = 12 * 1024 * 1024;
 export const PAGE_SIZE = 12;
 
+export const VEHICLE_CATEGORIES = [
+  { value: "car", label: "Osobowe", singular: "samochód osobowy" },
+  { value: "van", label: "Dostawcze", singular: "samochód dostawczy" },
+  { value: "motorcycle", label: "Motocykle", singular: "motocykl" },
+  { value: "truck", label: "Ciężarowe", singular: "pojazd ciężarowy" },
+  { value: "bus", label: "Autobusy", singular: "autobus" },
+  { value: "trailer", label: "Przyczepy", singular: "przyczepa" },
+  { value: "agricultural", label: "Rolnicze", singular: "maszyna rolnicza" },
+  { value: "construction", label: "Budowlane", singular: "maszyna budowlana" },
+] as const;
+
+export type VehicleCategory = (typeof VEHICLE_CATEGORIES)[number]["value"];
+
 export const FUEL_TYPES = [
   { value: "benzyna", label: "Benzyna" },
   { value: "diesel", label: "Diesel" },
-  { value: "hybryda", label: "Hybryda" },
-  { value: "plug-in", label: "Hybryda plug-in" },
+  { value: "hybryda", label: "Hybrydowy" },
+  { value: "plug-in", label: "Hybryda Plug-in" },
+  { value: "lpg", label: "LPG" },
   { value: "elektryczny", label: "Elektryczny" },
-  { value: "lpg", label: "Benzyna + LPG" },
+  { value: "hybryda-diesla", label: "Hybryda Diesla" },
+  { value: "cng", label: "CNG" },
+  { value: "wodor", label: "Wodór" },
+  { value: "etanol", label: "Etanol" },
+  { value: "inny", label: "Inny Typ Paliwa" },
 ] as const;
+
+export const NO_FUEL = { value: "nie-dotyczy", label: "Nie dotyczy" } as const;
+
+export const ALL_FUEL_TYPES = [...FUEL_TYPES, NO_FUEL] as const;
 
 export const TRANSMISSIONS = [
   { value: "manualna", label: "Manualna" },
   { value: "automatyczna", label: "Automatyczna" },
   { value: "polautomatyczna", label: "Półautomatyczna" },
+  { value: "bezstopniowa", label: "Bezstopniowa (CVT)" },
+  { value: "hydrostatyczna", label: "Hydrostatyczna" },
 ] as const;
 
+export const NO_TRANSMISSION = { value: "nie-dotyczy", label: "Nie dotyczy" } as const;
+
+export const ALL_TRANSMISSIONS = [...TRANSMISSIONS, NO_TRANSMISSION] as const;
+
 export const BODY_TYPES = [
+  { value: "kabriolet", label: "Cabrio" },
+  { value: "coupe", label: "Coupe" },
+  { value: "crossover", label: "Crossover" },
+  { value: "fastback", label: "Fastback" },
+  { value: "hatchback", label: "Hatchback" },
+  { value: "karawan", label: "Karawan" },
+  { value: "kombi", label: "Kombi" },
+  { value: "liftback", label: "Liftback" },
+  { value: "minivan", label: "Minivan" },
+  { value: "off-road", label: "Off-road" },
+  { value: "pickup", label: "Pick-up" },
   { value: "suv", label: "SUV" },
   { value: "sedan", label: "Sedan" },
-  { value: "kombi", label: "Kombi" },
-  { value: "hatchback", label: "Hatchback" },
-  { value: "coupe", label: "Coupé" },
-  { value: "kabriolet", label: "Kabriolet" },
-  { value: "pickup", label: "Pickup" },
-  { value: "minivan", label: "Minivan" },
-  { value: "van", label: "Van" },
+  { value: "sportowy", label: "Sportowy" },
+  { value: "nieznany", label: "Nieznany" },
+] as const;
+
+export const CATEGORY_BODY_TYPES: Record<VehicleCategory, ReadonlyArray<{ value: string; label: string }>> = {
+  car: BODY_TYPES,
+  van: [
+    { value: "furgon", label: "Furgon" },
+    { value: "furgon-kombi", label: "Furgon kombi" },
+    { value: "brygadowy", label: "Brygadowy" },
+    { value: "podwozie", label: "Podwozie" },
+    { value: "chlodnia", label: "Chłodnia" },
+    { value: "wywrotka", label: "Wywrotka" },
+    { value: "laweta", label: "Laweta" },
+    { value: "kontener", label: "Kontener" },
+    { value: "osobowy", label: "Osobowy" },
+    { value: "inny", label: "Inny" },
+  ],
+  motorcycle: [
+    { value: "motocykl", label: "Motocykl" },
+    { value: "skuter", label: "Skuter" },
+    { value: "motorower", label: "Motorower" },
+    { value: "enduro", label: "Enduro" },
+    { value: "cross", label: "Cross" },
+    { value: "chopper", label: "Chopper" },
+    { value: "sport", label: "Sport" },
+    { value: "turystyczny", label: "Turystyczny" },
+    { value: "quad", label: "Quad" },
+    { value: "inny", label: "Inny" },
+  ],
+  truck: [
+    { value: "ciagnik-siodlowy", label: "Ciągnik siodłowy" },
+    { value: "skrzynia", label: "Skrzynia" },
+    { value: "wywrotka", label: "Wywrotka" },
+    { value: "chlodnia", label: "Chłodnia" },
+    { value: "laweta", label: "Laweta" },
+    { value: "betoniarka", label: "Betoniarka" },
+    { value: "cysterna", label: "Cysterna" },
+    { value: "podwozie", label: "Podwozie" },
+    { value: "pomoc-drogowa", label: "Pomoc drogowa" },
+    { value: "inny", label: "Inny" },
+  ],
+  bus: [
+    { value: "autobus", label: "Autobus" },
+    { value: "minibus", label: "Minibus" },
+    { value: "turystyczny", label: "Turystyczny" },
+    { value: "miejski", label: "Miejski" },
+    { value: "szkolny", label: "Szkolny" },
+    { value: "inny", label: "Inny" },
+  ],
+  trailer: [
+    { value: "przyczepa", label: "Przyczepa" },
+    { value: "laweta", label: "Laweta" },
+    { value: "platforma", label: "Platforma" },
+    { value: "chlodnia", label: "Chłodnia" },
+    { value: "wywrotka", label: "Wywrotka" },
+    { value: "camping", label: "Camping" },
+    { value: "namiotowa", label: "Namiotowa" },
+    { value: "podwozie", label: "Podwozie" },
+    { value: "inny", label: "Inny" },
+  ],
+  agricultural: [
+    { value: "ciagnik", label: "Ciągnik" },
+    { value: "kombajn", label: "Kombajn" },
+    { value: "przyczepa-rolnicza", label: "Przyczepa rolnicza" },
+    { value: "ladowacz", label: "Ładowacz" },
+    { value: "siewnik", label: "Siewnik" },
+    { value: "opryskiwacz", label: "Opryskiwacz" },
+    { value: "prasa", label: "Prasa" },
+    { value: "rozsiewacz", label: "Rozsiewacz" },
+    { value: "inny", label: "Inny" },
+  ],
+  construction: [
+    { value: "koparka", label: "Koparka" },
+    { value: "ladowarka", label: "Ładowarka" },
+    { value: "minikoparka", label: "Minikoparka" },
+    { value: "spycharka", label: "Spycharka" },
+    { value: "walec", label: "Walec" },
+    { value: "dzwig", label: "Dźwig" },
+    { value: "podnosnik", label: "Podnośnik" },
+    { value: "betoniarka", label: "Betoniarka" },
+    { value: "kompresor", label: "Kompresor" },
+    { value: "inny", label: "Inny" },
+  ],
+};
+
+export const BODY_TYPES_ALL = Array.from(
+  new Map(
+    Object.values(CATEGORY_BODY_TYPES)
+      .flat()
+      .map((item) => [item.value, item]),
+  ).values(),
+);
+
+export const EURO_STANDARDS = [
+  "Euro 3",
+  "Euro 4",
+  "Euro 5",
+  "Euro 6",
+  "Euro 6d",
+  "Euro 7",
+] as const;
+
+export const CABIN_TYPES = [
+  "Dzienna",
+  "Sypialna",
+  "Podsypialna",
+  "Podwyższona",
+  "Niskopodłogowa",
 ] as const;
 
 export const DRIVE_TYPES = [
-  { value: "przedni", label: "Na przednie koła" },
-  { value: "tylny", label: "Na tylne koła" },
-  { value: "awd", label: "4x4 / AWD" },
+  { value: "awd", label: "4x4" },
+  { value: "przedni", label: "Napęd na przednią oś" },
+  { value: "tylny", label: "Napęd na tylną oś" },
+  { value: "gasienicowy", label: "Gąsienicowy" },
+  { value: "kolowy", label: "Kołowy" },
+  { value: "nie-dotyczy", label: "Nie dotyczy" },
 ] as const;
+
+export const CATEGORY_FUEL_TYPES: Record<VehicleCategory, ReadonlyArray<{ value: string; label: string }>> = {
+  car: FUEL_TYPES,
+  van: FUEL_TYPES,
+  motorcycle: [
+    { value: "benzyna", label: "Benzyna" },
+    { value: "elektryczny", label: "Elektryczny" },
+    { value: "hybryda", label: "Hybrydowy" },
+    { value: "inny", label: "Inny Typ Paliwa" },
+  ],
+  truck: [
+    { value: "diesel", label: "Diesel" },
+    { value: "benzyna", label: "Benzyna" },
+    { value: "cng", label: "CNG" },
+    { value: "elektryczny", label: "Elektryczny" },
+    { value: "hybryda", label: "Hybrydowy" },
+    { value: "hybryda-diesla", label: "Hybryda Diesla" },
+    { value: "inny", label: "Inny Typ Paliwa" },
+  ],
+  bus: [
+    { value: "diesel", label: "Diesel" },
+    { value: "benzyna", label: "Benzyna" },
+    { value: "cng", label: "CNG" },
+    { value: "elektryczny", label: "Elektryczny" },
+    { value: "hybryda", label: "Hybrydowy" },
+    { value: "hybryda-diesla", label: "Hybryda Diesla" },
+    { value: "inny", label: "Inny Typ Paliwa" },
+  ],
+  trailer: [NO_FUEL],
+  agricultural: [
+    { value: "diesel", label: "Diesel" },
+    { value: "benzyna", label: "Benzyna" },
+    { value: "elektryczny", label: "Elektryczny" },
+    { value: "inny", label: "Inny Typ Paliwa" },
+  ],
+  construction: [
+    { value: "diesel", label: "Diesel" },
+    { value: "benzyna", label: "Benzyna" },
+    { value: "elektryczny", label: "Elektryczny" },
+    { value: "inny", label: "Inny Typ Paliwa" },
+  ],
+};
+
+export const CATEGORY_TRANSMISSIONS: Record<VehicleCategory, ReadonlyArray<{ value: string; label: string }>> = {
+  car: TRANSMISSIONS,
+  van: TRANSMISSIONS,
+  motorcycle: [
+    { value: "manualna", label: "Manualna" },
+    { value: "automatyczna", label: "Automatyczna" },
+    { value: "polautomatyczna", label: "Półautomatyczna" },
+    { value: "bezstopniowa", label: "Bezstopniowa (CVT)" },
+  ],
+  truck: [
+    { value: "manualna", label: "Manualna" },
+    { value: "automatyczna", label: "Automatyczna" },
+    { value: "polautomatyczna", label: "Półautomatyczna" },
+  ],
+  bus: [
+    { value: "manualna", label: "Manualna" },
+    { value: "automatyczna", label: "Automatyczna" },
+    { value: "polautomatyczna", label: "Półautomatyczna" },
+  ],
+  trailer: [NO_TRANSMISSION],
+  agricultural: [
+    { value: "manualna", label: "Manualna" },
+    { value: "automatyczna", label: "Automatyczna" },
+    { value: "hydrostatyczna", label: "Hydrostatyczna" },
+    { value: "bezstopniowa", label: "Bezstopniowa (CVT)" },
+  ],
+  construction: [
+    { value: "manualna", label: "Manualna" },
+    { value: "automatyczna", label: "Automatyczna" },
+    { value: "hydrostatyczna", label: "Hydrostatyczna" },
+  ],
+};
+
+export const CATEGORY_DRIVE_TYPES: Record<VehicleCategory, ReadonlyArray<{ value: string; label: string }>> = {
+  car: DRIVE_TYPES.filter((item) => ["awd", "przedni", "tylny"].includes(item.value)),
+  van: DRIVE_TYPES.filter((item) => ["awd", "przedni", "tylny"].includes(item.value)),
+  motorcycle: [
+    { value: "tylny", label: "Napęd tylny" },
+    { value: "awd", label: "Napęd obu kół" },
+  ],
+  truck: DRIVE_TYPES.filter((item) => ["tylny", "awd", "kolowy"].includes(item.value)),
+  bus: DRIVE_TYPES.filter((item) => ["awd", "przedni", "tylny"].includes(item.value)),
+  trailer: [{ value: "nie-dotyczy", label: "Nie dotyczy" }],
+  agricultural: DRIVE_TYPES.filter((item) => ["awd", "kolowy", "gasienicowy"].includes(item.value)),
+  construction: DRIVE_TYPES.filter((item) => ["awd", "kolowy", "gasienicowy"].includes(item.value)),
+};
 
 export const VEHICLE_CONDITIONS = [
   { value: "nowy", label: "Nowy" },
@@ -100,14 +333,384 @@ export const COUNTRIES = [
 ] as const;
 
 export const VEHICLE_FEATURES = [
-  { group: "Bezpieczeństwo", items: ["ABS", "ESP", "Poduszki powietrzne", "Czujniki parkowania", "Kamera cofania", "Kamera 360°", "Asystent pasa ruchu", "Aktywny tempomat", "Monitoring martwego pola", "Alarm", "Immobilizer"] },
-  { group: "Komfort", items: ["Klimatyzacja", "Klimatyzacja automatyczna", "Podgrzewane fotele", "Wentylowane fotele", "Elektryczne fotele", "Podgrzewana kierownica", "Keyless Go", "Czujnik deszczu", "Automatyczne światła", "Tempomat"] },
-  { group: "Multimedia", items: ["Apple CarPlay", "Android Auto", "Nawigacja", "Bluetooth", "Radio DAB+", "System audio premium", "Ładowanie bezprzewodowe", "USB"] },
-  { group: "Nadwozie i wnętrze", items: ["Reflektory LED", "Reflektory Matrix LED", "Aluminiowe felgi", "Hak holowniczy", "Szyberdach", "Dach panoramiczny", "Przyciemniane szyby", "Elektryczna klapa bagażnika"] },
-  { group: "Mechanika", items: ["Napęd 4x4", "Zawieszenie pneumatyczne", "Sportowe zawieszenie", "Blokada mechanizmu różnicowego", "Instalacja LPG"] },
+  {
+    group: "Bezpieczeństwo",
+    items: [
+      "ABS", "ESP", "ASR/TCS", "EBD", "Poduszki powietrzne", "Kurtyny powietrzne",
+      "Czujniki parkowania przód", "Czujniki parkowania tył", "Kamera cofania",
+      "Kamera 360°", "Asystent pasa ruchu", "Aktywny tempomat",
+      "Monitoring martwego pola", "Ostrzeżenie o ruchu poprzecznym",
+      "Asystent hamowania awaryjnego", "Rozpoznawanie znaków drogowych",
+      "Asystent zjazdu", "Hill holder", "ISOFIX", "Alarm", "Immobilizer",
+      "Zabezpieczenie antykradzieżowe",
+    ],
+  },
+  {
+    group: "Komfort",
+    items: [
+      "Klimatyzacja", "Klimatyzacja automatyczna", "Klimatyzacja 2-strefowa",
+      "Klimatyzacja 4-strefowa", "Podgrzewane fotele przednie",
+      "Podgrzewane fotele tylne", "Wentylowane fotele", "Masaż foteli",
+      "Elektryczne fotele z pamięcią", "Podgrzewana kierownica", "Keyless Go",
+      "Zdalne otwieranie", "Czujnik deszczu", "Automatyczne światła",
+      "Elektrycznie składane lusterka", "Przyciemniane lusterko",
+      "Roleta tylnej szyby", "Podłokietnik", "Uchwyty na kubki", "Bagażnik dachowy",
+    ],
+  },
+  {
+    group: "Multimedia",
+    items: [
+      "Apple CarPlay", "Android Auto", "Nawigacja", "Bluetooth", "Radio DAB+",
+      "System audio premium", "Ładowanie bezprzewodowe", "USB-C",
+      "Gniazdo 230V", "Head-up display", "Cyfrowy kokpit", "Komputer pokładowy",
+      "Sterowanie głosowe", "Wi-Fi hotspot", "Aplikacja zdalna",
+    ],
+  },
+  {
+    group: "Nadwozie i wnętrze",
+    items: [
+      "Reflektory LED", "Reflektory Matrix LED", "Reflektory laserowe",
+      "Światła przeciwmgielne LED", "Aluminiowe felgi", "Szyberdach",
+      "Dach panoramiczny", "Przyciemniane szyby", "Elektryczna klapa bagażnika",
+      "Klapa bagażnika hands-free", "Relingi dachowe", "Spojler",
+      "Pakiet chrom", "Pakiet sportowy", "Hak holowniczy",
+    ],
+  },
+  {
+    group: "Mechanika i napęd",
+    items: [
+      "Napęd 4x4", "Zawieszenie pneumatyczne", "Adaptacyjne zawieszenie",
+      "Sportowe zawieszenie", "Blokada mechanizmu różnicowego", "Instalacja LPG",
+      "System start-stop", "Rekuperacja", "Pompa ciepła", "Ładowarka pokładowa",
+      "Kabel Type 2", "Kabel CCS", "Gniazdo ładowania 11 kW",
+      "Gniazdo ładowania 22 kW", "Gniazdo ładowania 150 kW",
+    ],
+  },
 ] as const;
 
-export const ALL_FEATURES = VEHICLE_FEATURES.flatMap((group) => group.items);
+export const VAN_FEATURES = [
+  {
+    group: "Bezpieczeństwo",
+    items: [
+      "ABS", "ESP", "ASR/TCS", "EBD", "Poduszki powietrzne", "Kamera cofania",
+      "Kamera 360°", "Czujniki parkowania przód", "Czujniki parkowania tył",
+      "Asystent pasa ruchu", "Aktywny tempomat", "Monitoring martwego pola",
+      "Alarm", "Immobilizer", "ISOFIX", "Gaśnica", "Apteczka", "Trójkąt ostrzegawczy",
+    ],
+  },
+  {
+    group: "Komfort",
+    items: [
+      "Klimatyzacja", "Klimatyzacja automatyczna", "Klimatyzacja 2-strefowa",
+      "Webasto", "Podgrzewane fotele", "Podgrzewana kierownica", "Tempomat",
+      "Keyless Go", "Czujnik deszczu", "Automatyczne światła", "Elektryczne szyby",
+      "Elektrycznie składane lusterka", "Fotel pneumatyczny", "Podłokietnik",
+      "Oświetlenie kabiny", "Uchwyty na kubki",
+    ],
+  },
+  {
+    group: "Zabudowa i ładunek",
+    items: [
+      "Zabudowa chłodnicza", "Zabudowa izotermiczna", "Zabudowa kontenerowa",
+      "Furgon", "Wywrotka", "Laweta", "Regały", "Mocowanie ładunku",
+      "Pasy transportowe", "Maty antypoślizgowe", "Drzwi boczne",
+      "Drzwi przesuwne", "Tylne drzwi dwuskrzydłowe", "Podłoga aluminiowa",
+      "Podłoga drewniana", "Oświetlenie ładowni", "Hak holowniczy",
+      "Winda załadunkowa", "Rampa", "Burty", "Plandeka", "Rolety",
+    ],
+  },
+  {
+    group: "Multimedia",
+    items: [
+      "Apple CarPlay", "Android Auto", "Nawigacja", "Bluetooth", "Radio DAB+",
+      "USB", "Wi-Fi hotspot", "System audio",
+    ],
+  },
+  {
+    group: "Flota i telematyka",
+    items: [
+      "GPS", "Telematyka", "Monitoring pojazdu", "Limiter prędkości",
+      "Tachograf", "Rejestrator jazdy", "Zdalna diagnostyka",
+    ],
+  },
+] as const;
+
+export const MOTORCYCLE_FEATURES = [
+  {
+    group: "Bezpieczeństwo",
+    items: [
+      "ABS", "CBS", "Kontrola trakcji", "Wheelie control", "Launch control",
+      "Quickshifter", "Tempomat", "Tryby jazdy", "Hamulce radialne", "Alarm",
+      "Immobilizer", "Czujnik ciśnienia w oponach",
+    ],
+  },
+  {
+    group: "Komfort",
+    items: [
+      "Podgrzewane manetki", "Podgrzewane siedzenie", "Szyba turystyczna",
+      "Owiewka", "Centralna stopka", "Regulowana kanapa", "Niskie siedzenie",
+      "Zawieszenie regulowane", "Amortyzator kierownicy", "Osłona dłoni",
+      "Crash pady", "Gmole",
+    ],
+  },
+  {
+    group: "Bagaż",
+    items: [
+      "Kufry boczne", "Top case", "Stelaż", "Torba na zbiornik", "Sakwy",
+      "Bagażnik tylny", "Uchwyt na telefon", "Uchwyt nawigacji",
+    ],
+  },
+  {
+    group: "Elektronika i multimedia",
+    items: [
+      "Wyświetlacz TFT", "Nawigacja", "Bluetooth", "Apple CarPlay",
+      "Android Auto", "USB", "Gniazdo 12V", "TPMS", "Zdalna diagnostyka",
+    ],
+  },
+  {
+    group: "Teren i zawieszenie",
+    items: [
+      "Opony kostka", "Felgi szprychowe", "Osłona silnika",
+      "Zawieszenie długiego skoku", "Blokada koła", "Osłona chłodnicy",
+    ],
+  },
+] as const;
+
+export const TRUCK_FEATURES = [
+  {
+    group: "Kabina",
+    items: [
+      "Klimatyzacja", "Klimatyzacja automatyczna", "Klimatyzacja postojowa",
+      "Ogrzewanie postojowe", "Webasto", "Lodówka", "Łóżko", "Dwa łóżka",
+      "Podgrzewane fotele", "Wentylowane fotele", "Podgrzewana kierownica",
+      "Fotel pneumatyczny", "Zawieszenie kabiny", "Podłokietnik",
+      "Rolety kabiny", "Szuflady", "Dach podnoszony",
+    ],
+  },
+  {
+    group: "Bezpieczeństwo",
+    items: [
+      "ABS", "ESP", "ASR", "EBS", "Retarder", "Intarder", "Asystent pasa ruchu",
+      "Aktywny tempomat", "Kamera cofania", "Kamera 360°", "Czujniki parkowania",
+      "Monitoring martwego pola", "Ostrzeżenie o kolizji", "Asystent hamowania",
+      "Rozpoznawanie znaków", "Immobilizer", "Alarm", "Gaśnica", "Kliny",
+      "Trójkąt ostrzegawczy",
+    ],
+  },
+  {
+    group: "Zabudowa i nadwozie",
+    items: [
+      "Wywrotka", "Chłodnia", "Kontener", "Laweta", "Cysterna", "Firanka",
+      "Plandeka", "Burty", "Podłoga aluminiowa", "Podłoga drewniana", "Rolety",
+      "Winda załadunkowa", "Hak holowniczy", "Agregat chłodniczy",
+      "Drzwi boczne", "Zabudowa warsztatowa", "HDS", "Żuraw", "Wciągarka",
+    ],
+  },
+  {
+    group: "Napęd i podwozie",
+    items: [
+      "Napęd 4x2", "Napęd 6x2", "Napęd 6x4", "Napęd 8x4",
+      "Zawieszenie pneumatyczne", "Podnoszona oś", "Blokada mostu", "PTO",
+      "WOM", "Zaczep", "Sprzęg", "Stabilizator",
+    ],
+  },
+  {
+    group: "Telematyka i multimedia",
+    items: [
+      "Nawigacja", "Bluetooth", "Radio DAB+", "USB", "Telematyka", "GPS",
+      "Tachograf cyfrowy", "Rejestrator jazdy", "Monitoring paliwa",
+      "Wi-Fi hotspot", "Monitorowanie ciśnienia",
+    ],
+  },
+] as const;
+
+export const BUS_FEATURES = [
+  {
+    group: "Komfort pasażerów",
+    items: [
+      "Klimatyzacja", "Klimatyzacja automatyczna", "Klimatyzacja 2-strefowa",
+      "Klimatyzacja 3-strefowa", "Ogrzewanie", "Webasto", "Fotele rozkładane",
+      "Podgrzewane fotele", "Fotele skórzane", "Stoliki", "Uchwyty", "Rolety",
+      "WC", "Lodówka", "Barek", "Kuchenka",
+    ],
+  },
+  {
+    group: "Bezpieczeństwo",
+    items: [
+      "ABS", "ESP", "ASR", "EBS", "Retarder", "Kamera cofania", "Kamera 360°",
+      "Czujniki parkowania", "Alarm", "Monitoring", "Gaśnica",
+      "Młotki bezpieczeństwa", "Apteczka", "Pasy bezpieczeństwa", "Czujnik dymu",
+    ],
+  },
+  {
+    group: "Dostępność",
+    items: [
+      "Niska podłoga", "Rampa dla wózków", "Winda", "Miejsce na wózek",
+      "Pasy dla wózka", "Przycisk przywołania", "Automatyczne drzwi",
+      "Oświetlenie progów", "Regulowana kolumna kierownicy",
+    ],
+  },
+  {
+    group: "Multimedia",
+    items: [
+      "Wi-Fi", "USB", "Monitory", "System nagłośnienia", "Mikrofon",
+      "Radio DAB+", "Nawigacja", "Bluetooth", "Gniazdo 230V",
+    ],
+  },
+  {
+    group: "Telematyka",
+    items: [
+      "GPS", "Telematyka", "Tachograf cyfrowy", "Rejestrator jazdy",
+      "Monitoring pojazdu", "Zdalna diagnostyka",
+    ],
+  },
+] as const;
+
+export const TRAILER_FEATURES = [
+  {
+    group: "Zabudowa",
+    items: [
+      "Wywrotka", "Chłodnia", "Izoterma", "Platforma", "Firanka", "Plandeka",
+      "Burty", "Rolety", "Kontener", "Cysterna", "Laweta", "Niskopodwoziowa",
+      "Camping", "Namiotowa", "Podłoga aluminiowa", "Podłoga drewniana",
+      "Oświetlenie wnętrza",
+    ],
+  },
+  {
+    group: "Bezpieczeństwo",
+    items: [
+      "Hamulec najazdowy", "Hamulec elektryczny", "Hamulec postojowy", "ABS",
+      "EBS", "Światła LED", "Światła obrysowe", "Kliny", "Gaśnica",
+      "Trójkąt ostrzegawczy", "Zabezpieczenie antykradzieżowe",
+      "Czujnik cofania", "Kamera cofania",
+    ],
+  },
+  {
+    group: "Załadunek",
+    items: [
+      "Najazdy", "Wciągarka", "Winda", "Rampa", "Podpory", "Koło zapasowe",
+      "Skrzynka narzędziowa", "Mocowania ładunku", "Pasy transportowe",
+      "Maty antypoślizgowe", "HDS", "Żuraw",
+    ],
+  },
+  {
+    group: "Technika",
+    items: [
+      "1 oś", "2 osie", "3 osie", "Oś podnoszona", "Zawieszenie pneumatyczne",
+      "Resory", "Stabilizator", "Zaczep", "Dyszel", "Sprzęg", "Wózek",
+    ],
+  },
+] as const;
+
+export const AGRICULTURAL_FEATURES = [
+  {
+    group: "Kabina",
+    items: [
+      "Klimatyzacja", "Klimatyzacja automatyczna", "Ogrzewanie",
+      "Fotel pneumatyczny", "Podgrzewane siedzenie", "Radio",
+      "Elektryczne lusterka", "Wycieraczki", "Oświetlenie kabiny",
+      "Kamera cofania", "Monitor", "Joystick", "Podłokietnik", "Lodówka",
+      "Uchwyt na kubki",
+    ],
+  },
+  {
+    group: "Precyzja i elektronika",
+    items: [
+      "GPS", "Autoprowadzenie", "ISOBUS", "Terminal", "Sterowanie sekcjami",
+      "Mapowanie pola", "Telematyka", "Czujniki plonów",
+      "Monitor wydajności", "Zdalna diagnostyka",
+    ],
+  },
+  {
+    group: "Hydraulika i WOM",
+    items: [
+      "WOM przedni", "WOM tylny", "WOM 540", "WOM 1000", "TUZ przedni",
+      "TUZ tylny", "Hydraulika zewnętrzna", "2 sekcje", "4 sekcje", "6 sekcji",
+      "Powrót darmowy", "Load Sensing", "CCLS", "Wydajna pompa",
+      "Zaczep transportowy",
+    ],
+  },
+  {
+    group: "Oświetlenie",
+    items: [
+      "Reflektory robocze", "Reflektory LED", "Beacon", "Oświetlenie pola",
+      "Światła tylne",
+    ],
+  },
+  {
+    group: "Ogumienie i zawieszenie",
+    items: [
+      "Szerokie ogumienie", "Bliźniaki", "Felgi stalowe", "Felgi aluminiowe",
+      "Zawieszenie osi", "Amortyzacja", "Balast", "Obciążniki", "Gąsienice",
+    ],
+  },
+] as const;
+
+export const CONSTRUCTION_FEATURES = [
+  {
+    group: "Kabina",
+    items: [
+      "Klimatyzacja", "Klimatyzacja automatyczna", "Ogrzewanie",
+      "Fotel pneumatyczny", "Joystick", "Kamera cofania", "Kamera 360°",
+      "Monitor", "Radio", "Oświetlenie kabiny", "Wycieraczka", "Roleta",
+    ],
+  },
+  {
+    group: "Hydraulika i osprzęt",
+    items: [
+      "Szybkozłącze", "Młot hydrauliczny", "Wiertnica", "Łyżka", "Chwytak",
+      "Nożyce", "Kruszarka", "Sitownik", "Hydraulika dodatkowa", "2 sekcje",
+      "4 sekcje", "Load Sensing", "Pływające łyżki", "Auto-poziomowanie",
+      "Obrót", "Wysuw",
+    ],
+  },
+  {
+    group: "Bezpieczeństwo",
+    items: [
+      "Alarm", "Monitoring", "Gaśnica", "Światła ostrzegawcze", "Klakson",
+      "Immobilizer", "Czujniki parkowania", "ROPS/FOPS", "Pasy bezpieczeństwa",
+    ],
+  },
+  {
+    group: "Napęd i podwozie",
+    items: [
+      "Gąsienice", "Koła", "Napęd 4x4", "Blokada mechanizmu różnicowego",
+      "Zawieszenie", "Stabilizatory", "Podpory", "Obciążniki",
+    ],
+  },
+  {
+    group: "Telematyka",
+    items: [
+      "GPS", "Telematyka", "Monitoring pojazdu", "Rejestrator jazdy",
+      "Zdalna diagnostyka",
+    ],
+  },
+  {
+    group: "Osprzęt dodatkowy",
+    items: [
+      "Zamiatarka", "Pług", "Widły", "Dźwig", "Kosiarka", "Mieszalnik",
+    ],
+  },
+] as const;
+
+export const CATEGORY_FEATURES: Record<VehicleCategory, ReadonlyArray<{ group: string; items: readonly string[] }>> = {
+  car: VEHICLE_FEATURES,
+  van: VAN_FEATURES,
+  motorcycle: MOTORCYCLE_FEATURES,
+  truck: TRUCK_FEATURES,
+  bus: BUS_FEATURES,
+  trailer: TRAILER_FEATURES,
+  agricultural: AGRICULTURAL_FEATURES,
+  construction: CONSTRUCTION_FEATURES,
+};
+
+export const ALL_FEATURES = Array.from(
+  new Set(
+    Object.values(CATEGORY_FEATURES)
+      .flat()
+      .flatMap((group) => [...group.items]),
+  ),
+);
 
 export const POLISH_CITIES: Record<string, { lat: number; lng: number }> = {
   Warszawa: { lat: 52.2297, lng: 21.0122 },
@@ -224,15 +827,23 @@ export const REPORT_REASONS = [
   { value: "inne", label: "Inne" },
 ] as const;
 
-export const FUEL_LABEL = Object.fromEntries(FUEL_TYPES.map((x) => [x.value, x.label]));
-export const TRANSMISSION_LABEL = Object.fromEntries(TRANSMISSIONS.map((x) => [x.value, x.label]));
-export const BODY_LABEL = Object.fromEntries(BODY_TYPES.map((x) => [x.value, x.label]));
+export const FUEL_LABEL = Object.fromEntries(ALL_FUEL_TYPES.map((x) => [x.value, x.label]));
+export const TRANSMISSION_LABEL = Object.fromEntries(ALL_TRANSMISSIONS.map((x) => [x.value, x.label]));
+export const BODY_LABEL = Object.fromEntries(BODY_TYPES_ALL.map((x) => [x.value, x.label]));
 export const DRIVE_LABEL = Object.fromEntries(DRIVE_TYPES.map((x) => [x.value, x.label]));
 export const CONDITION_LABEL = Object.fromEntries(VEHICLE_CONDITIONS.map((x) => [x.value, x.label]));
 export const SERVICE_LABEL = Object.fromEntries(SERVICE_HISTORY.map((x) => [x.value, x.label]));
 export const DAMAGE_TYPE_LABEL = Object.fromEntries(DAMAGE_TYPES.map((x) => [x.value, x.label]));
 export const DAMAGE_SEVERITY_LABEL = Object.fromEntries(DAMAGE_SEVERITIES.map((x) => [x.value, x.label]));
 export const BODY_VIEW_LABEL = Object.fromEntries(BODY_VIEWS.map((x) => [x.value, x.label]));
+
+export const CATEGORY_LABEL = Object.fromEntries(
+  VEHICLE_CATEGORIES.map((item) => [item.value, item.label]),
+) as Record<VehicleCategory, string>;
+
+export function categoryLabel(category: string | null | undefined): string {
+  return CATEGORY_LABEL[(category || "car") as VehicleCategory] || "Osobowe";
+}
 
 export const BRAND_CATALOG: Record<string, string[]> = {
   "Alfa Romeo": ["Giulia", "Stelvio", "4C"],

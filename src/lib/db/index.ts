@@ -3,6 +3,7 @@ import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { SCHEMA_SQL } from "./schema";
 import { seedDemoData } from "./seed";
+import { seedSupplementCatalog } from "@/lib/vehicle-catalog";
 
 type GlobalDb = {
   db?: DatabaseSync;
@@ -13,6 +14,34 @@ const globalForDb = globalThis as typeof globalThis & { __brykadoDb?: GlobalDb }
 
 export function resolveDbPath(): string {
   return process.env.BRYKADO_DB_PATH || path.join(process.cwd(), "data", "brykado.db");
+}
+
+function ensureSchemaMigrations(db: DatabaseSync): void {
+  const listingColumns = db
+    .prepare("PRAGMA table_info(vehicle_listings)")
+    .all() as Array<{ name: string }>;
+  if (!listingColumns.some((column) => column.name === "vehicle_category")) {
+    db.exec("ALTER TABLE vehicle_listings ADD COLUMN vehicle_category TEXT NOT NULL DEFAULT 'car'");
+  }
+  const columns: Array<[string, string]> = [
+    ["standing_places", "INTEGER"],
+    ["gross_weight_kg", "INTEGER"],
+    ["payload_kg", "INTEGER"],
+    ["axles", "INTEGER"],
+    ["euro_standard", "TEXT"],
+    ["cabin_type", "TEXT"],
+    ["operating_hours", "INTEGER"],
+    ["length_mm", "INTEGER"],
+    ["width_mm", "INTEGER"],
+    ["height_mm", "INTEGER"],
+    ["vin", "TEXT"],
+  ];
+  for (const [name, type] of columns) {
+    if (!listingColumns.some((column) => column.name === name)) {
+      db.exec(`ALTER TABLE vehicle_listings ADD COLUMN ${name} ${type}`);
+    }
+  }
+  db.exec("PRAGMA user_version = 3;");
 }
 
 export function openDatabase(options?: { filename?: string; seed?: boolean }): DatabaseSync {
@@ -30,7 +59,8 @@ export function openDatabase(options?: { filename?: string; seed?: boolean }): D
   }
 
   db.exec(SCHEMA_SQL);
-  db.exec("PRAGMA user_version = 1;");
+  ensureSchemaMigrations(db);
+  seedSupplementCatalog(db);
 
   if (options?.seed === true) {
     const count = db.prepare("SELECT COUNT(*) AS count FROM users").get() as { count: number };

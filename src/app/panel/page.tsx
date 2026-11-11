@@ -1,36 +1,40 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import {
-  ArrowLeftRight,
   ArrowRight,
-  Bell,
-  Bookmark,
   CarFront,
-  Check,
-  Eye,
-  HandCoins,
-  Heart,
+  CheckCircle2,
   MessageCircle,
   Plus,
-  Search,
-  ShieldCheck,
-  Sparkles,
 } from "lucide-react";
 import { requireUser } from "@/lib/auth";
 import { getUserListings } from "@/lib/queries/listings";
 import { getConversationsForUser } from "@/lib/queries/messages";
 import { getDealsForUser } from "@/lib/queries/deal";
 import { getSwapProposalsForUser } from "@/lib/queries/swap";
-import { getNotifications, getUserStats, getSavedSearches } from "@/lib/queries/user";
+import { getUserStats } from "@/lib/queries/user";
+import { getProofOverview } from "@/lib/queries/proof";
 import { Badge } from "@/components/ui/badge";
-import { LISTING_STATUS_META, DEAL_TONE, SWAP_TONE } from "@/lib/status";
-import { DEAL_STATUS_LABELS, SWAP_STATUS_LABELS } from "@/lib/constants";
+import { DealIcon, ProofIcon, SwapIcon } from "@/components/ui/service-icon";
+import { LISTING_STATUS_META } from "@/lib/status";
 import { formatPrice, formatRelative, truncate } from "@/lib/format";
 
 export const metadata: Metadata = {
   title: "Mój panel",
   robots: { index: false, follow: false },
 };
+
+interface AttentionItem {
+  key: string;
+  title: string;
+  context: string;
+  detail: string;
+  href: string;
+  action: string;
+  icon: ReactNode;
+  tone?: "deal" | "proof" | "swap" | "message";
+}
 
 export default async function DashboardPage({
   searchParams,
@@ -42,328 +46,273 @@ export default async function DashboardPage({
   const stats = getUserStats(user.id);
   const listings = getUserListings(user.id);
   const conversations = getConversationsForUser(user.id);
-  const deals = getDealsForUser(user.id, "all").filter((deal) =>
+  const deals = getDealsForUser(user.id, "all");
+  const swaps = getSwapProposalsForUser(user.id);
+  const firstName = user.display_name.split(" ")[0];
+
+  const activeListings = listings.filter((listing) => listing.status === "active");
+  const activeDeals = deals.filter((deal) =>
     ["sent", "viewed", "countered"].includes(deal.status),
   );
-  const swaps = getSwapProposalsForUser(user.id).filter((proposal) =>
-    ["sent", "viewed", "countered"].includes(proposal.status),
+  const dealsAwaiting = activeDeals.filter((deal) => deal.last_actor_id !== user.id);
+  const incomingSwaps = swaps.filter(
+    (proposal) =>
+      proposal.receiver_id === user.id &&
+      ["sent", "viewed", "countered"].includes(proposal.status) &&
+      proposal.last_actor_id !== user.id,
   );
-  const notifications = getNotifications(user.id, 4);
-  const savedSearches = getSavedSearches(user.id);
-  const firstName = user.display_name.split(" ")[0];
-  const activeListings = listings.filter((listing) => listing.status === "active");
+  const unreadConversations = conversations.filter((conversation) => conversation.unread_count);
+  const incompleteListings = listings.filter(
+    (listing) =>
+      listing.status === "draft" ||
+      (listing.status === "active" &&
+        (!listing.primary_image || !listing.description || listing.description.trim().length < 30)),
+  );
+  const proofRows = listings
+    .filter((listing) => listing.status !== "removed")
+    .map((listing) => ({
+      listing,
+      proof: getProofOverview(listing.id, { includePrivate: true }),
+    }))
+    .filter(
+      (row) =>
+        row.proof &&
+        row.proof.completeness > 0 &&
+        row.proof.completeness < 100 &&
+        row.proof.media.length + row.proof.documents.length > 0,
+    );
   const recentListings = listings.slice(0, 4);
-  const recentConversations = conversations.slice(0, 4);
+  const plural = (count: number, one: string, few: string, many: string) =>
+    count === 1 ? one : count >= 2 && count <= 4 ? few : many;
+  const listingsWord = plural(listings.length, "ogłoszenie", "ogłoszenia", "ogłoszeń");
+  const conversationsWord = plural(conversations.length, "rozmowa", "rozmowy", "rozmów");
+  const activeDealsWord = plural(activeDeals.length, "aktywna negocjacja", "aktywne negocjacje", "aktywnych negocjacji");
+  const swapsWord = plural(swaps.length, "propozycja", "propozycje", "propozycji");
+  const activeListingsWord = plural(activeListings.length, "aktywny", "aktywne", "aktywnych");
+
+  const attention: AttentionItem[] = [];
+
+  for (const deal of dealsAwaiting.slice(0, 3)) {
+    const iAmSeller = deal.seller_id === user.id;
+    attention.push({
+      key: `deal-${deal.id}`,
+      title: deal.status === "countered" ? "Nowa kontroferta Deal" : iAmSeller ? "Nowa propozycja Deal" : "Odpowiedź w negocjacji",
+      context: `${deal.listing_brand} ${deal.listing_model} · ${formatPrice(deal.current_offer_amount)}`,
+      detail: `${iAmSeller ? "Kupujący" : "Sprzedający"}: ${deal.other_user_name} · ${formatRelative(deal.updated_at)}`,
+      href: `/panel/deal/${deal.id}`,
+      action: "Odpowiedz",
+      icon: <DealIcon size={18} />,
+      tone: "deal",
+    });
+  }
+
+  for (const proposal of incomingSwaps.slice(0, 2)) {
+    const cashText =
+      proposal.cash_direction === "none"
+        ? "Bez dopłaty"
+        : proposal.cash_direction === "initiator_pays"
+          ? `${proposal.initiator_name} dopłaca ${formatPrice(proposal.cash_amount)}`
+          : `${proposal.receiver_name} dopłaca ${formatPrice(proposal.cash_amount)}`;
+    attention.push({
+      key: `swap-${proposal.id}`,
+      title: "Propozycja zamiany do odpowiedzi",
+      context: `${proposal.initiator_brand} ${proposal.initiator_model} ↔ ${proposal.receiver_brand} ${proposal.receiver_model}`,
+      detail: `${cashText} · ${formatRelative(proposal.updated_at)}`,
+      href: `/panel/swap/${proposal.id}`,
+      action: "Otwórz propozycję",
+      icon: <SwapIcon size={18} />,
+      tone: "swap",
+    });
+  }
+
+  for (const conversation of unreadConversations.slice(0, 2)) {
+    attention.push({
+      key: `message-${conversation.id}`,
+      title: `Nowa wiadomość od ${conversation.other_user_name || "użytkownika"}`,
+      context: `${conversation.listing_brand} ${conversation.listing_model}`,
+      detail: `${truncate(conversation.last_message || "Brak wiadomości", 80)} · ${conversation.last_message_at ? formatRelative(conversation.last_message_at) : ""}`,
+      href: `/panel/wiadomosci/${conversation.id}`,
+      action: "Odpowiedz",
+      icon: <MessageCircle size={18} />,
+      tone: "message",
+    });
+  }
+
+  for (const listing of incompleteListings.slice(0, 2)) {
+    const missingImage = !listing.primary_image;
+    const missingDescription = !listing.description || listing.description.trim().length < 30;
+    attention.push({
+      key: `listing-${listing.id}`,
+      title: listing.status === "draft" ? "Dokończ wersję roboczą" : "Uzupełnij ogłoszenie",
+      context: `${listing.brand} ${listing.model} ${listing.year}`,
+      detail: missingImage ? "Brak zdjęcia głównego" : missingDescription ? "Opis wymaga uzupełnienia" : "Sprawdź dane i opublikuj",
+      href: `/panel/ogloszenia/${listing.id}/edytuj`,
+      action: "Kontynuuj",
+      icon: <CarFront size={18} />,
+    });
+  }
+
+  for (const row of proofRows.slice(0, 2)) {
+    const materialCount = (row.proof?.media.length || 0) + (row.proof?.documents.length || 0);
+    const materialLabel = materialCount === 1 ? "materiał" : materialCount < 5 ? "materiały" : "materiałów";
+    attention.push({
+      key: `proof-${row.listing.id}`,
+      title: "Dokończ dokumentację Proof",
+      context: `${row.listing.brand} ${row.listing.model} ${row.listing.year}`,
+      detail: `${materialCount} ${materialLabel} w dokumentacji · kontynuuj uzupełnianie`,
+      href: `/panel/proof/${row.listing.id}`,
+      action: "Kontynuuj",
+      icon: <ProofIcon size={18} />,
+      tone: "proof",
+    });
+  }
+
+  const visibleAttention = attention.slice(0, 7);
+  const attentionCount = visibleAttention.length;
+  const attentionWord = attentionCount === 1 ? "sprawa" : attentionCount < 5 ? "sprawy" : "spraw";
+  const attentionSentenceWord = attentionCount === 1 ? "sprawę" : attentionCount < 5 ? "sprawy" : "spraw";
 
   return (
     <>
       {params.witaj === "1" ? (
         <div className="alert alert-success panel-alert">
-          <Check size={17} /> Konto zostało utworzone. Możesz bezpłatnie wystawić pierwszy samochód.
+          <CheckCircle2 size={17} /> Konto zostało utworzone. Możesz bezpłatnie wystawić pierwszy samochód.
         </div>
       ) : null}
 
-      <section className="dashboard-hero">
+      <section className="dashboard-welcome">
         <div>
-          <Badge tone="mint"><Sparkles size={11} /> Twoje centrum sprzedaży</Badge>
           <h1>Cześć, {firstName}.</h1>
           <p>
-            Wszystkie ogłoszenia, rozmowy, negocjacje i zamiany w jednym miejscu.
-            Dodawanie ogłoszeń pozostaje bezpłatne.
+            {visibleAttention.length
+              ? `Masz ${attentionCount} ${attentionSentenceWord} do przejrzenia. Zaczynamy od najważniejszych.`
+              : "Wszystko na bieżąco. Możesz zająć się nowymi ogłoszeniami albo przejrzeć katalog."}
           </p>
         </div>
-        <div className="dashboard-hero-actions">
-          <Link href="/panel/ogloszenia/dodaj" className="btn btn-primary">
-            <Plus size={15} /> Dodaj samochód
+        <div className="dashboard-welcome-actions">
+          <Link href="/wystaw" className="btn btn-primary">
+            <Plus size={16} /> Dodaj pojazd za 0 zł
           </Link>
-          <Link href="/samochody" className="btn btn-light">
-            Przeglądaj katalog
+          <Link href="/panel/ogloszenia" className="btn btn-outline">
+            Moje ogłoszenia <ArrowRight size={15} />
           </Link>
         </div>
       </section>
 
-      <div className="stats-grid">
-        <div className="stat-card stat-card-mint">
-          <div className="stat-card-head">
-            <span><CarFront size={14} /> Aktywne ogłoszenia</span>
-            <span className="stat-card-icon"><CarFront size={14} /></span>
-          </div>
+      <div className="dashboard-metrics">
+        <Link href="/panel/ogloszenia?status=active" className="dashboard-metric accent">
+          <span className="dashboard-metric-label"><CarFront size={14} /> Aktywne ogłoszenia</span>
           <strong>{stats.active_listings}</strong>
-          <small>{listings.length} ogłoszeń łącznie</small>
-        </div>
-        <div className="stat-card">
-          <div className="stat-card-head">
-            <span><Eye size={14} /> Wyświetlenia</span>
-            <span className="stat-card-icon"><Eye size={14} /></span>
-          </div>
-          <strong>{stats.total_views.toLocaleString("pl-PL")}</strong>
-          <small>łącznie na Twoich ogłoszeniach</small>
-        </div>
-        <div className="stat-card">
-          <div className="stat-card-head">
-            <span><HandCoins size={14} /> Aktywne negocjacje</span>
-            <span className="stat-card-icon"><HandCoins size={14} /></span>
-          </div>
-          <strong>{stats.active_deals}</strong>
-          <small>{deals.filter((deal) => deal.seller_id === user.id).length} oczekuje po Twojej stronie</small>
-        </div>
-        <div className="stat-card">
-          <div className="stat-card-head">
-            <span><MessageCircle size={14} /> Kontakty</span>
-            <span className="stat-card-icon"><MessageCircle size={14} /></span>
-          </div>
-          <strong>{stats.conversations}</strong>
-          <small>{stats.unread_messages} nieprzeczytanych wiadomości</small>
-        </div>
+          <small>{listings.length} {listingsWord} łącznie</small>
+        </Link>
+        <Link href="/panel/wiadomosci" className="dashboard-metric">
+          <span className="dashboard-metric-label"><MessageCircle size={14} /> Nowe wiadomości</span>
+          <strong>{stats.unread_messages}</strong>
+          <small>{conversations.length} {conversationsWord} łącznie</small>
+        </Link>
+        <Link href="/panel/deal?zakladka=incoming" className="dashboard-metric">
+          <span className="dashboard-metric-label"><DealIcon size={14} /> Deal do odpowiedzi</span>
+          <strong>{dealsAwaiting.length}</strong>
+          <small>{activeDeals.length} {activeDealsWord}</small>
+        </Link>
+        <Link href="/panel/swap?zakladka=incoming" className="dashboard-metric">
+          <span className="dashboard-metric-label"><SwapIcon size={14} /> Swap do odpowiedzi</span>
+          <strong>{incomingSwaps.length}</strong>
+          <small>{swaps.length} {swapsWord} łącznie</small>
+        </Link>
       </div>
 
-      {!listings.length ? (
-        <div className="panel-card" style={{ marginTop: 16 }}>
-          <div className="panel-empty">
-            <CarFront size={27} />
-            <strong>Twoje pierwsze ogłoszenie czeka</strong>
-            <span>Wystaw samochód za 0 zł. Możesz dodać zdjęcia, włączyć negocjacje i zamianę.</span>
-            <Link href="/panel/ogloszenia/dodaj" className="btn btn-primary btn-sm">
-              <Plus size={14} /> Dodaj samochód
+      <section className="panel-card dashboard-attention">
+        <div className="panel-card-head">
+          <div>
+            <h2>Wymaga Twojej uwagi</h2>
+            <p>Sprawy, w których druga strona czeka na Twoją reakcję.</p>
+          </div>
+          {visibleAttention.length ? (
+            <Badge tone="warning">{attentionCount} {attentionWord}</Badge>
+          ) : null}
+        </div>
+        {visibleAttention.length ? (
+          <div className="attention-list">
+            {visibleAttention.map((item) => (
+              <div className="attention-item" key={item.key}>
+                <span className={`attention-icon${item.tone ? ` tone-${item.tone}` : ""}`}>
+                  {item.icon}
+                </span>
+                <span className="attention-copy">
+                  <strong>{item.title}</strong>
+                  <span>{item.context}</span>
+                  <small>{item.detail}</small>
+                </span>
+                <Link href={item.href} className="attention-action">
+                  {item.action} <ArrowRight size={12} />
+                </Link>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="attention-empty">
+            <span className="attention-icon"><CheckCircle2 size={18} /></span>
+            <div>
+              <strong>Brak spraw wymagających reakcji</strong>
+              <span>Gdy pojawi się oferta, wiadomość albo propozycja zamiany, zobaczysz ją tutaj.</span>
+            </div>
+          </div>
+        )}
+      </section>
+
+      <div className="dashboard-lower">
+        <section className="panel-card">
+          <div className="panel-card-head">
+            <div>
+              <h2>Moje pojazdy</h2>
+              <p>{activeListings.length} {activeListingsWord} z {listings.length}</p>
+            </div>
+            <Link href="/panel/ogloszenia" className="link-arrow">
+              Zarządzaj <ArrowRight size={13} />
             </Link>
           </div>
-        </div>
-      ) : null}
-
-      <div className="dashboard-columns">
-        <div className="stack-md">
-          <section className="panel-card">
-            <div className="panel-card-head">
-              <div>
-                <h2>Twoje ogłoszenia</h2>
-                <p>{activeListings.length} aktywnych z {listings.length}</p>
-              </div>
-              <Link href="/panel/ogloszenia" className="link-arrow">
-                Zarządzaj <ArrowRight size={13} />
-              </Link>
-            </div>
-            {recentListings.length ? (
-              <div className="panel-list panel-card-body-flush">
-                {recentListings.map((listing) => {
-                  const status = LISTING_STATUS_META[listing.status];
-                  return (
-                    <Link key={listing.id} href={listing.status === "active" ? `/samochody/${listing.slug}` : `/panel/ogloszenia/${listing.id}/edytuj`} className="panel-list-item">
-                      {listing.primary_image ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={listing.primary_image} alt="" className="panel-list-thumb" />
-                      ) : (
-                        <span className="panel-list-thumb panel-list-thumb-placeholder"><CarFront size={17} /></span>
-                      )}
-                      <span className="panel-list-main">
-                        <strong>{listing.brand} {listing.model}</strong>
-                        <span>{listing.year} · {listing.location_city}</span>
-                        <small><Badge tone={status.tone}>{status.label}</Badge></small>
-                      </span>
-                      <span className="panel-list-meta">
-                        <strong>{formatPrice(listing.price)}</strong>
-                        <span>{listing.views} wyświetleń</span>
-                      </span>
-                    </Link>
-                  );
-                })}
-              </div>
-            ) : (
-              <div className="panel-empty"><span>Brak ogłoszeń. Dodaj pierwsze auto.</span></div>
-            )}
-            {listings.length > 4 ? (
-              <div className="panel-card-foot">
-                <Link href="/panel/ogloszenia" className="btn btn-ghost btn-sm">Pokaż wszystkie</Link>
-              </div>
-            ) : null}
-          </section>
-
-          <section className="panel-card">
-            <div className="panel-card-head">
-              <div>
-                <h2>Ostatnie wiadomości</h2>
-                <p>Rozmowy powiązane z Twoimi ogłoszeniami</p>
-              </div>
-              <Link href="/panel/wiadomosci" className="link-arrow">
-                Zobacz wszystkie <ArrowRight size={13} />
-              </Link>
-            </div>
-            {recentConversations.length ? (
-              <div className="panel-list panel-card-body-flush">
-                {recentConversations.map((conversation) => (
-                  <Link key={conversation.id} href={`/panel/wiadomosci/${conversation.id}`} className="panel-list-item">
-                    {conversation.listing_image ? (
+          {recentListings.length ? (
+            <div className="dashboard-car-list">
+              {recentListings.map((listing) => {
+                const status = LISTING_STATUS_META[listing.status] || LISTING_STATUS_META.draft;
+                const viewsWord = plural(listing.views, "wyświetlenie", "wyświetlenia", "wyświetleń");
+                return (
+                  <Link
+                    key={listing.id}
+                    href={listing.status === "active" ? `/samochody/${listing.slug}` : `/panel/ogloszenia/${listing.id}/edytuj`}
+                    className="dashboard-car-row"
+                  >
+                    {listing.primary_image ? (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src={conversation.listing_image} alt="" className="panel-list-thumb" />
+                      <img src={listing.primary_image} alt="" className="dashboard-car-thumb" />
                     ) : (
-                      <span className="panel-list-thumb panel-list-thumb-placeholder"><MessageCircle size={17} /></span>
+                      <span className="dashboard-car-thumb dashboard-car-thumb-empty"><CarFront size={17} /></span>
                     )}
-                    <span className="panel-list-main">
-                      <strong>{conversation.other_user_name || conversation.listing_brand}</strong>
-                      <span>{conversation.listing_brand} {conversation.listing_model}</span>
-                      <small>{truncate(conversation.last_message || "Brak wiadomości", 70)}</small>
+                    <span className="dashboard-car-main">
+                      <strong>{listing.brand} {listing.model}</strong>
+                      <span>{listing.year} · {listing.location_city}</span>
+                      <small><Badge tone={status.tone}>{status.label}</Badge></small>
                     </span>
-                    <span className="panel-list-meta">
-                      <span>{conversation.last_message_at ? formatRelative(conversation.last_message_at) : ""}</span>
-                      {conversation.unread_count ? <span className="pill pill-mint">{conversation.unread_count}</span> : null}
-                    </span>
-                  </Link>
-                ))}
-              </div>
-            ) : (
-              <div className="panel-empty">
-                <MessageCircle size={22} />
-                <strong>Brak rozmów</strong>
-                <span>Kiedy kupujący napiszą, ich wiadomości pojawią się tutaj.</span>
-              </div>
-            )}
-          </section>
-        </div>
-
-        <div className="stack-md">
-          <section className="panel-card">
-            <div className="panel-card-head">
-              <div><h2>Szybkie akcje</h2></div>
-            </div>
-            <div className="dashboard-quick-actions">
-              <Link href="/panel/ogloszenia/dodaj" className="quick-action-card">
-                <span><Plus size={15} /></span>
-                <strong>Dodaj auto</strong>
-                <small>Zawsze za 0 zł</small>
-              </Link>
-              <Link href="/panel/deal" className="quick-action-card">
-                <span><HandCoins size={15} /></span>
-                <strong>Centrum Deal</strong>
-                <small>{stats.active_deals} aktywnych rozmów</small>
-              </Link>
-              <Link href="/panel/swap" className="quick-action-card">
-                <span><ArrowLeftRight size={15} /></span>
-                <strong>Panel zamian</strong>
-                <small>{stats.incoming_swaps} propozycji do Ciebie</small>
-              </Link>
-              <Link href="/panel/proof" className="quick-action-card">
-                <span><ShieldCheck size={15} /></span>
-                <strong>Dokumentacja Proof</strong>
-                <small>{stats.average_proof != null ? `Średnio ${stats.average_proof}%` : "Uzupełnij materiały"}</small>
-              </Link>
-            </div>
-          </section>
-
-          <section className="panel-card">
-            <div className="panel-card-head">
-              <div><h2>Deal i Swap</h2><p>Aktywne propozycje</p></div>
-            </div>
-            <div className="panel-list panel-card-body-flush">
-              {deals.slice(0, 2).map((deal) => (
-                <Link key={`deal-${deal.id}`} href={`/panel/deal/${deal.id}`} className="panel-list-item">
-                  <span className="panel-list-thumb panel-list-thumb-placeholder"><HandCoins size={17} /></span>
-                  <span className="panel-list-main">
-                    <strong>{deal.listing_brand} {deal.listing_model}</strong>
-                    <span>{deal.buyer_id === user.id ? "Twoja propozycja" : "Propozycja kupującego"} · {formatPrice(deal.current_offer_amount)}</span>
-                    <small><Badge tone={DEAL_TONE[deal.status] || "neutral"}>{DEAL_STATUS_LABELS[deal.status]}</Badge></small>
-                  </span>
-                  <span className="panel-list-meta"><span>{formatRelative(deal.updated_at)}</span></span>
-                </Link>
-              ))}
-              {swaps.slice(0, 2).map((proposal) => (
-                <Link key={`swap-${proposal.id}`} href={`/panel/swap/${proposal.id}`} className="panel-list-item">
-                  <span className="panel-list-thumb panel-list-thumb-placeholder"><ArrowLeftRight size={17} /></span>
-                  <span className="panel-list-main">
-                    <strong>{proposal.initiator_brand} ↔ {proposal.receiver_brand}</strong>
-                    <span>{proposal.receiver_id === user.id ? "Propozycja do Ciebie" : "Twoja propozycja"}</span>
-                    <small><Badge tone={SWAP_TONE[proposal.status] || "neutral"}>{SWAP_STATUS_LABELS[proposal.status]}</Badge></small>
-                  </span>
-                  <span className="panel-list-meta"><span>{formatRelative(proposal.updated_at)}</span></span>
-                </Link>
-              ))}
-              {!deals.length && !swaps.length ? (
-                <div className="panel-empty">
-                  <span>Brak aktywnych negocjacji i propozycji zamiany.</span>
-                </div>
-              ) : null}
-            </div>
-          </section>
-
-          <section className="panel-card">
-            <div className="panel-card-head">
-              <div><h2>Powiadomienia</h2><p>{stats.unread_notifications} nieprzeczytanych</p></div>
-              <Link href="/panel/powiadomienia" className="icon-button" aria-label="Wszystkie powiadomienia"><Bell size={15} /></Link>
-            </div>
-            {notifications.length ? (
-              <div className="panel-list panel-card-body-flush">
-                {notifications.slice(0, 3).map((notification) => (
-                  <Link key={notification.id} href={notification.link || "/panel/powiadomienia"} className="panel-list-item">
-                    {!notification.read_at ? <span className="notification-unread-dot" /> : null}
-                    <span className="panel-list-main">
-                      <strong>{notification.title}</strong>
-                      <span>{truncate(notification.body, 75)}</span>
-                      <small>{formatRelative(notification.created_at)}</small>
+                    <span className="dashboard-car-side">
+                      <strong>{formatPrice(listing.price)}</strong>
+                      <span>{listing.views} {viewsWord}</span>
                     </span>
                   </Link>
-                ))}
-              </div>
-            ) : (
-              <div className="panel-empty"><span>Brak powiadomień.</span></div>
-            )}
-          </section>
-
-          {savedSearches.length ? (
-            <section className="panel-card">
-              <div className="panel-card-head">
-                <div><h2>Zapisane szukania</h2></div>
-                <Link href="/panel/zapisane-wyszukiwania" className="icon-button" aria-label="Zapisane wyszukiwania"><Bookmark size={15} /></Link>
-              </div>
-              <div className="panel-list panel-card-body-flush">
-                {savedSearches.slice(0, 2).map((search) => (
-                  <Link key={search.id} href="/panel/zapisane-wyszukiwania" className="panel-list-item">
-                    <span className="panel-list-thumb panel-list-thumb-placeholder"><Search size={15} /></span>
-                    <span className="panel-list-main">
-                      <strong>{search.name}</strong>
-                      <span>{search.notify ? "Powiadomienia włączone" : "Powiadomienia wyłączone"}</span>
-                    </span>
-                  </Link>
-                ))}
-              </div>
-            </section>
+                );
+              })}
+            </div>
           ) : (
-            <section className="panel-cta-banner">
+            <div className="attention-empty">
+              <span className="attention-icon"><CarFront size={18} /></span>
               <div>
-                <h3>Szukasz konkretnego auta?</h3>
-                <p>Zapisz wyszukiwanie i wróć do niego albo włącz powiadomienia o nowych ofertach.</p>
+                <strong>Nie masz jeszcze ogłoszeń</strong>
+                <span>Dodaj pierwsze auto za 0 zł. Możesz zapisać wersję roboczą.</span>
               </div>
-              <Link href="/samochody" className="btn btn-dark btn-sm"><Search size={14} /> Do katalogu</Link>
-            </section>
-          )}
-
-          {stats.incoming_swaps > 0 ? (
-            <Link href="/panel/swap" className="panel-cta-banner">
-              <div>
-                <h3><ArrowLeftRight size={16} /> Masz {stats.incoming_swaps} propozycji zamiany</h3>
-                <p>Sprawdź warunki i odpowiedz w panelu Swap.</p>
-              </div>
-              <ArrowRight size={17} />
-            </Link>
-          ) : null}
-
-          {stats.average_proof != null && stats.average_proof < 100 ? (
-            <section className="panel-cta-banner">
-              <div>
-                <h3><ShieldCheck size={16} /> Proof jest uzupełniony w {stats.average_proof}%</h3>
-                <p>Dodaj kolejne etapy, aby kupujący zobaczył więcej materiałów.</p>
-              </div>
-              <Link href="/panel/proof" className="btn btn-dark btn-sm">Uzupełnij</Link>
-            </section>
-          ) : null}
-
-          <section className="panel-card">
-            <div className="panel-list-item" style={{ border: 0 }}>
-              <span className="panel-list-main">
-                <strong>Ulubione i obserwowane auta</strong>
-                <span>Twoje zapisane ogłoszenia</span>
-              </span>
-              <Link href="/panel/ulubione" className="icon-button" aria-label="Ulubione"><Heart size={15} /></Link>
             </div>
-          </section>
-        </div>
+          )}
+        </section>
+
       </div>
     </>
   );

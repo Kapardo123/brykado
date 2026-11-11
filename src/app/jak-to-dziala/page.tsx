@@ -1,11 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
-  ArrowLeftRight,
   ArrowRight,
-  Camera,
   Check,
-  HandCoins,
   MessageCircle,
   Search,
   ShieldCheck,
@@ -14,6 +11,7 @@ import {
 } from "lucide-react";
 import { getPlatformStats } from "@/lib/queries/listings";
 import { Badge } from "@/components/ui/badge";
+import { DealIcon, ProofIcon, SwapIcon } from "@/components/ui/service-icon";
 
 export const metadata: Metadata = {
   title: "Jak działa Brykado",
@@ -37,7 +35,7 @@ export default function HowItWorksPage() {
             </p>
             <div className="hero-actions">
               <Link href="/samochody" className="btn btn-primary btn-lg"><Search size={16} /> Zacznij od katalogu</Link>
-              <Link href="/panel/ogloszenia/dodaj" className="btn btn-outline btn-lg">Wystaw auto za 0 zł</Link>
+              <Link href="/wystaw" className="btn btn-outline btn-lg">Wystaw auto za 0 zł</Link>
             </div>
           </div>
           <div className="how-facts">
@@ -59,8 +57,8 @@ export default function HowItWorksPage() {
           </div>
           <div className="how-steps">
             <div><span>01</span><h3><Search size={19} /> Przeglądaj bez konta</h3><p>Filtruj marki, model, cenę, rocznik, przebieg, wyposażenie i lokalizację. Oglądaj zdjęcia oraz dane techniczne.</p></div>
-            <div><span>02</span><h3><Camera size={19} /> Sprawdź Proof</h3><p>Jeśli sprzedający dodał dokumentację, zobacz materiały i zgłoszone wady. Pamiętaj, że nie jest to niezależna inspekcja.</p></div>
-            <div><span>03</span><h3><HandCoins size={19} /> Negocjuj lub zaproponuj zamianę</h3><p>Wyślij konkretną propozycję ceny lub sprawdź, czy właściciel auta jest otwarty na zamianę.</p></div>
+            <div><span>02</span><h3><ProofIcon size={19} /> Sprawdź Proof</h3><p>Jeśli sprzedający dodał dokumentację, zobacz materiały i zgłoszone wady. Pamiętaj, że nie jest to niezależna inspekcja.</p></div>
+            <div><span>03</span><h3><DealIcon size={19} /> Negocjuj lub zaproponuj zamianę</h3><p>Wyślij konkretną propozycję ceny lub sprawdź, czy właściciel auta jest otwarty na zamianę.</p></div>
             <div><span>04</span><h3><ShieldCheck size={19} /> Spotkaj się i zweryfikuj</h3><p>Oględziny, VIN, dokumenty i mechanik to podstawa. Platforma nie zawiera transakcji za strony.</p></div>
           </div>
         </div>
@@ -93,21 +91,21 @@ export default function HowItWorksPage() {
           </div>
           <div className="how-systems">
             <Link href="/deal" className="how-system-card">
-              <span className="feature-marketing-icon"><HandCoins size={23} /></span>
+              <span className="feature-marketing-icon"><DealIcon size={23} /></span>
               <span className="feature-marketing-kicker">Negocjacje</span>
               <h3>Brykado Deal</h3>
               <p>Propozycja, kontroferta i historia zmian ceny dla obu stron. Bez chaosu w komentarzach.</p>
               <span className="link-arrow">Poznaj Deal <ArrowRight size={13} /></span>
             </Link>
             <Link href="/proof" className="how-system-card">
-              <span className="feature-marketing-icon"><Camera size={23} /></span>
+              <span className="feature-marketing-icon"><ProofIcon size={23} /></span>
               <span className="feature-marketing-kicker">Dokumentacja</span>
               <h3>Brykado Proof</h3>
               <p>Pięć etapów materiałów: nadwozie, wnętrze, technika, wady i filmy. Z jasnym oznaczeniem źródła.</p>
               <span className="link-arrow">Poznaj Proof <ArrowRight size={13} /></span>
             </Link>
             <Link href="/swap" className="how-system-card">
-              <span className="feature-marketing-icon"><ArrowLeftRight size={23} /></span>
+              <span className="feature-marketing-icon"><SwapIcon size={23} /></span>
               <span className="feature-marketing-kicker">Wymiana</span>
               <h3>Brykado Swap</h3>
               <p>Preferencje, potencjalne dopasowania i negocjacja dopłaty. Bez konieczności najpierw sprzedawać.</p>

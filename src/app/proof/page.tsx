@@ -8,7 +8,6 @@ import {
   FileText,
   Info,
   Play,
-  ShieldCheck,
   Sparkles,
   TriangleAlert,
   Video,
@@ -18,6 +17,7 @@ import { getPlatformStats, getProofListings } from "@/lib/queries/listings";
 import { ListingCard } from "@/components/listing-card";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
+import { ProofIcon } from "@/components/ui/service-icon";
 
 export const metadata: Metadata = {
   title: "Brykado Proof — dokumentacja stanu samochodu",
@@ -69,7 +69,14 @@ export default async function ProofFeaturePage() {
       <section className="feature-page-hero proof-feature-hero">
         <div className="container feature-page-hero-inner">
           <div className="feature-page-hero-copy">
-            <Badge tone="proof"><ShieldCheck size={12} /> BRYKADO PROOF</Badge>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/brand/brykado-proof-logo.webp"
+              alt="Brykado Proof"
+              width={900}
+              height={310}
+              className="feature-brand-logo"
+            />
             <h1>Zobacz więcej niż na zwykłych zdjęciach.</h1>
             <p>
               Proof prowadzi sprzedającego przez uporządkowaną dokumentację stanu:
@@ -180,7 +187,7 @@ export default async function ProofFeaturePage() {
               {listings.map((listing) => <ListingCard key={listing.id} listing={listing} />)}
             </div>
           ) : (
-            <EmptyState icon={<ShieldCheck size={24} />} title="Brak aut z dokumentacją Proof" description="Sprzedający mogą dodać dokumentację w panelu po utworzeniu ogłoszenia. Proof jest bezpłatny i opcjonalny." action={{ href: "/panel/proof", label: "Przejdź do Proof" }} compact />
+            <EmptyState icon={<ProofIcon size={24} />} title="Brak aut z dokumentacją Proof" description="Sprzedający mogą dodać dokumentację w panelu po utworzeniu ogłoszenia. Proof jest bezpłatny i opcjonalny." action={{ href: "/panel/proof", label: "Przejdź do Proof" }} compact />
           )}
         </div>
       </section>
@@ -202,7 +209,7 @@ export default async function ProofFeaturePage() {
       <section className="section final-cta-section">
         <div className="container">
           <div className="final-cta">
-            <div className="final-cta-mark"><Camera size={45} /></div>
+            <div className="final-cta-mark"><ProofIcon size={45} /></div>
             <div><span className="section-index">Pokaż prawdziwy stan</span><h2>Zbuduj dokumentację, którą kupujący zrozumie.</h2><p>Pięć etapów, jasne oznaczenia i Twoja historia pojazdu.</p></div>
             <div className="final-cta-actions"><Link href="/panel/proof" className="btn btn-primary btn-lg">Otwórz Proof <ArrowRight size={16} /></Link></div>
           </div>

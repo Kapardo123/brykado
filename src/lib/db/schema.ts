@@ -82,6 +82,40 @@ CREATE TABLE IF NOT EXISTS vehicle_generations (
   year_to INTEGER
 );
 
+CREATE TABLE IF NOT EXISTS vehicle_catalog_brands (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  category TEXT NOT NULL,
+  name TEXT NOT NULL,
+  slug TEXT NOT NULL,
+  source TEXT,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  UNIQUE (category, slug)
+);
+
+CREATE TABLE IF NOT EXISTS vehicle_catalog_models (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  brand_id INTEGER NOT NULL REFERENCES vehicle_catalog_brands(id) ON DELETE CASCADE,
+  category TEXT NOT NULL,
+  name TEXT NOT NULL,
+  slug TEXT NOT NULL,
+  body_type TEXT,
+  source TEXT,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  UNIQUE (brand_id, slug)
+);
+
+CREATE INDEX IF NOT EXISTS idx_vehicle_catalog_brands_category
+  ON vehicle_catalog_brands(category, name);
+CREATE INDEX IF NOT EXISTS idx_vehicle_catalog_models_brand
+  ON vehicle_catalog_models(brand_id, name);
+CREATE INDEX IF NOT EXISTS idx_vehicle_catalog_models_category
+  ON vehicle_catalog_models(category, name);
+
+CREATE TABLE IF NOT EXISTS vehicle_catalog_meta (
+  key TEXT PRIMARY KEY,
+  value TEXT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS vehicle_listings (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   public_id TEXT NOT NULL UNIQUE,
@@ -90,6 +124,7 @@ CREATE TABLE IF NOT EXISTS vehicle_listings (
   business_id INTEGER REFERENCES businesses(id) ON DELETE SET NULL,
   brand_id INTEGER REFERENCES vehicle_brands(id) ON DELETE SET NULL,
   model_id INTEGER REFERENCES vehicle_models(id) ON DELETE SET NULL,
+  vehicle_category TEXT NOT NULL DEFAULT 'car',
   brand TEXT NOT NULL,
   model TEXT NOT NULL,
   generation TEXT,
@@ -104,9 +139,20 @@ CREATE TABLE IF NOT EXISTS vehicle_listings (
   drive TEXT,
   doors INTEGER,
   seats INTEGER,
+  standing_places INTEGER,
+  gross_weight_kg INTEGER,
+  payload_kg INTEGER,
+  axles INTEGER,
+  euro_standard TEXT,
+  cabin_type TEXT,
+  operating_hours INTEGER,
+  length_mm INTEGER,
+  width_mm INTEGER,
+  height_mm INTEGER,
   color TEXT,
   country_origin TEXT,
   first_registration TEXT,
+  vin TEXT,
   condition TEXT,
   accident_free_declared INTEGER,
   service_history TEXT,
