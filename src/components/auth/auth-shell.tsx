@@ -23,7 +23,6 @@ export function AuthShell({
           <div className="auth-visual-photo" aria-hidden="true" />
           <div className="auth-visual-overlay" aria-hidden="true" />
           <div className="auth-visual-content">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/brand/brykado-logo-dark.webp"
               alt="Brykado.pl"
@@ -41,7 +40,6 @@ export function AuthShell({
             </p>
             <div className="auth-benefits">
               <div className="auth-benefit">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src="/brand/brykado-deal-logo.webp"
                   alt="Brykado Deal"
@@ -51,7 +49,6 @@ export function AuthShell({
                 />
               </div>
               <div className="auth-benefit">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src="/brand/brykado-proof-logo.webp"
                   alt="Brykado Proof"
@@ -61,7 +58,6 @@ export function AuthShell({
                 />
               </div>
               <div className="auth-benefit">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src="/brand/brykado-swap-logo.webp"
                   alt="Brykado Swap"

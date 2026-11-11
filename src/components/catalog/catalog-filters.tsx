@@ -140,9 +140,7 @@ export function CatalogFilters({ filters, brands, models, cities }: Props) {
                   onChange={autoSubmit}
                 />
                 <span className="buy-switch-logo">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src="/brand/brykado-deal-pill.webp" alt="" width={1000} height={333} />
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src="/brand/brykado-deal-text-glow.webp" alt="" width={1000} height={333} className="buy-switch-text-glow" />
                 </span>
                 <span className="sr-only">Brykado Deal — negocjacje ceny</span>
@@ -159,9 +157,7 @@ export function CatalogFilters({ filters, brands, models, cities }: Props) {
                   onChange={autoSubmit}
                 />
                 <span className="buy-switch-logo">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src="/brand/brykado-proof-pill.webp" alt="" width={1000} height={333} />
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src="/brand/brykado-proof-text-glow.webp" alt="" width={1000} height={333} className="buy-switch-text-glow" />
                 </span>
                 <span className="sr-only">Brykado Proof — dokumentacja auta</span>
@@ -178,9 +174,7 @@ export function CatalogFilters({ filters, brands, models, cities }: Props) {
                   onChange={autoSubmit}
                 />
                 <span className="buy-switch-logo">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src="/brand/brykado-swap-pill.webp" alt="" width={1000} height={333} />
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src="/brand/brykado-swap-text-glow.webp" alt="" width={1000} height={333} className="buy-switch-text-glow" />
                 </span>
                 <span className="sr-only">Brykado Swap — możliwa zamiana</span>

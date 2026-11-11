@@ -204,7 +204,6 @@ export function ProofPublic({
                           <span className="listing-proof-play"><Play size={16} /></span>
                         </>
                       ) : (
-                        // eslint-disable-next-line @next/next/no-img-element
                         <img
                           src={item.url}
                           alt={item.proof_title || PROOF_CATEGORIES[item.proof_category as ProofCategory]?.label || "Dokumentacja"}

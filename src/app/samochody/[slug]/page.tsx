@@ -353,19 +353,16 @@ export default async function ListingPage({ params }: { params: Promise<PagePara
               {listing.is_featured === 1 ? <Badge tone="mint">Wyróżnione</Badge> : null}
               {listing.deal_enabled === 1 ? (
                 <Badge tone="deal">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src="/brand/icons/deal.svg" alt="" width={13} height={13} className="badge-brand-icon" /> Brykado Deal
                 </Badge>
               ) : null}
               {listing.proof_media_count && listing.proof_media_count > 0 ? (
                 <Badge tone="proof">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src="/brand/icons/proof.svg" alt="" width={13} height={13} className="badge-brand-icon" /> Brykado Proof
                 </Badge>
               ) : null}
               {listing.swap_available === 1 ? (
                 <Badge tone="swap">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src="/brand/icons/swap.svg" alt="" width={13} height={13} className="badge-brand-icon" /> Brykado Swap
                 </Badge>
               ) : null}
@@ -429,7 +426,6 @@ export default async function ListingPage({ params }: { params: Promise<PagePara
               <div className="listing-seller-head">
                 <span className="listing-seller-avatar">
                   {business?.logo_url ? (
-                    // eslint-disable-next-line @next/next/no-img-element
                     <img src={business.logo_url} alt="" />
                   ) : (
                     sellerInitials || "B"

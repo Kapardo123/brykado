@@ -42,7 +42,6 @@ export function Footer() {
       <div className="container footer-top">
         <div className="footer-brand">
           <Link href="/" className="footer-brand-logo" aria-label="Brykado.pl — strona główna">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/brand/brykado-logo-dark.webp"
               alt="Brykado.pl"
@@ -66,7 +65,6 @@ export function Footer() {
                   className={link.icon ? "footer-link-with-icon" : undefined}
                 >
                   {link.icon ? (
-                    // eslint-disable-next-line @next/next/no-img-element
                     <img src={link.icon} alt="" width={14} height={14} />
                   ) : null}
                   {link.label}

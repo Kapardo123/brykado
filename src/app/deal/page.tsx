@@ -32,7 +32,6 @@ export default async function DealFeaturePage() {
       <section className="feature-page-hero deal-feature-hero">
         <div className="container feature-page-hero-inner">
           <div className="feature-page-hero-copy">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/brand/brykado-deal-logo.webp"
               alt="Brykado Deal"

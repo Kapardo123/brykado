@@ -1,5 +1,6 @@
 "use client";
 
+import { MESSAGES } from "@/lib/messages";
 import { useActionState, useState } from "react";
 import { ArrowLeftRight, Check, Loader2, RotateCcw, X } from "lucide-react";
 import { swapAction } from "@/lib/actions/swap";
@@ -51,7 +52,7 @@ export function SwapActions({
         </form>
       ) : waiting ? (
         <div className="deal-waiting">
-          <span><Loader2 size={16} /> Oczekujesz na odpowiedź drugiej strony.</span>
+          <span><Loader2 size={16} /> {MESSAGES.awaitingResponse}</span>
           <p>Możesz wycofać propozycję lub poczekać na nowe warunki.</p>
           <form action={action}>
             <input type="hidden" name="proposalId" value={proposalId} />

@@ -1,3 +1,4 @@
+import { MESSAGES } from "@/lib/messages";
 import { z } from "zod";
 import {
   ALL_FEATURES,
@@ -190,7 +191,7 @@ export const listingInputSchema = z
         ctx.addIssue({ code: "custom", path: ["price"], message: "Podaj cenę większą od zera." });
       }
       if (value.mediaIds.length < 1) {
-        ctx.addIssue({ code: "custom", path: ["mediaIds"], message: "Dodaj co najmniej jedno zdjęcie." });
+        ctx.addIssue({ code: "custom", path: ["mediaIds"], message: MESSAGES.photoRequired });
       }
     }
     value.equipment = value.equipment.filter((feature) => ALL_FEATURES.includes(feature as (typeof ALL_FEATURES)[number]));

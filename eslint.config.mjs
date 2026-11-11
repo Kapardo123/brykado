@@ -16,6 +16,15 @@ const eslintConfig = defineConfig([
     ".edge-profile/**",
     ".screenshots/**",
   ]),
+  {
+    // Używamy zwykłego <img> dla statycznych assetów w public/ oraz plików
+    // serwowanych przez kontrolowany endpoint /api/uploads. next/image nie
+    // daje tu optymalizacji, więc reguła jest wyłączona w jednym miejscu
+    // zamiast 84 powtórzonych eslint-disable-next-line.
+    rules: {
+      "@next/next/no-img-element": "off",
+    },
+  },
 ]);
 
 export default eslintConfig;

@@ -1,5 +1,6 @@
 "use server";
 
+import { MESSAGES } from "@/lib/messages";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getCurrentUser, requireUser } from "@/lib/auth";
@@ -34,7 +35,7 @@ export async function createSwapProposalAction(
   if (!Number.isInteger(initiatorListingId) || !Number.isInteger(receiverListingId)) {
     return { error: "Wybierz dwa prawidłowe samochody." };
   }
-  if (!Number.isFinite(cashAmount)) return { error: "Podaj prawidłową kwotę dopłaty." };
+  if (!Number.isFinite(cashAmount)) return { error: MESSAGES.invalidCashAdjustment };
   const rate = consumeRateLimit("swap-proposal", String(user.id), 10, 24 * 60 * 60);
   if (!rate.allowed) return { error: "Zbyt wiele propozycji zamiany. Spróbuj jutro." };
 

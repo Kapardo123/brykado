@@ -176,7 +176,6 @@ export default async function HomePage() {
             <article className="feature-marketing feature-deal">
               <div className="feature-marketing-head">
                 <span className="feature-marketing-icon">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src="/brand/brykado-deal-badge.webp" alt="" width={512} height={512} className="feature-brand-badge" />
                 </span>
               </div>
@@ -196,7 +195,6 @@ export default async function HomePage() {
             <article className="feature-marketing feature-proof">
               <div className="feature-marketing-head">
                 <span className="feature-marketing-icon">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src="/brand/brykado-proof-badge.webp" alt="" width={512} height={512} className="feature-brand-badge" />
                 </span>
               </div>
@@ -216,7 +214,6 @@ export default async function HomePage() {
             <article className="feature-marketing feature-swap">
               <div className="feature-marketing-head">
                 <span className="feature-marketing-icon">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src="/brand/brykado-swap-badge.webp" alt="" width={512} height={512} className="feature-brand-badge" />
                 </span>
               </div>

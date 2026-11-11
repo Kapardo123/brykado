@@ -69,7 +69,6 @@ export function ListingGallery({
           {current.kind === "video" ? (
             <video src={current.url} controls preload="metadata" aria-label={`${title} — film`} />
           ) : (
-            // eslint-disable-next-line @next/next/no-img-element
             <img src={current.url} alt={`${title} — zdjęcie ${index + 1}`} fetchPriority="high" />
           )}
           <button
@@ -121,7 +120,6 @@ export function ListingGallery({
                 {item.kind === "video" ? (
                   <span className="gallery-thumb-video"><Play size={16} /> Film</span>
                 ) : (
-                  // eslint-disable-next-line @next/next/no-img-element
                   <img src={item.url} alt="" loading="lazy" />
                 )}
               </button>
@@ -167,7 +165,6 @@ export function ListingGallery({
               {current.kind === "video" ? (
                 <video key={current.id} src={current.url} controls autoPlay playsInline />
               ) : (
-                // eslint-disable-next-line @next/next/no-img-element
                 <img key={current.id} src={current.url} alt={`${title} — zdjęcie ${index + 1}`} />
               )}
               {media.length > 1 ? (
@@ -188,7 +185,6 @@ export function ListingGallery({
                   {item.kind === "video" ? (
                     <span className="gallery-thumb-video"><Play size={16} /></span>
                   ) : (
-                    // eslint-disable-next-line @next/next/no-img-element
                     <img src={item.url} alt="" loading="lazy" />
                   )}
                 </button>

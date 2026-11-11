@@ -1,3 +1,4 @@
+import { MESSAGES } from "@/lib/messages";
 import type { DatabaseSync } from "node:sqlite";
 import { addHours, all, get, nowIso, run, safeJsonParse, transaction } from "@/lib/db/helpers";
 import type { Listing, SwapMatch, SwapPreference } from "@/lib/types";
@@ -315,7 +316,7 @@ export function createSwapProposal(
   input: CreateSwapProposalInput,
 ): SwapResult<{ id: number; conversationId: number }> {
   if (!Number.isInteger(input.cashAmount) || input.cashAmount < 0 || input.cashAmount > 10_000_000) {
-    return { ok: false, error: "Podaj prawidłową kwotę dopłaty." };
+    return { ok: false, error: MESSAGES.invalidCashAdjustment };
   }
   if (!["none", "initiator_pays", "receiver_pays"].includes(input.cashDirection)) {
     return { ok: false, error: "Wybierz kierunek dopłaty." };
@@ -349,7 +350,7 @@ export function createSwapProposal(
     return { ok: false, error: "Propozycja zamiany wymaga dwóch różnych użytkowników." };
   }
   if (isBlockedEitherWay(db, mine.seller_id, target.seller_id)) {
-    return { ok: false, error: "Kontakt z tym użytkownikiem jest zablokowany." };
+    return { ok: false, error: MESSAGES.contactBlocked };
   }
 
   const recent = get<{ count: number }>(
@@ -487,7 +488,7 @@ export function acceptSwap(
   const lastSender = lastCounterSender(db, proposalId);
   const lastActor = lastSender ?? proposal.initiator_id;
   if (lastActor === userId) {
-    return { ok: false, error: "Oczekujesz na odpowiedź drugiej strony." };
+    return { ok: false, error: MESSAGES.awaitingResponse };
   }
   return transaction(db, () => {
     run(db, "UPDATE swap_proposals SET status = 'accepted', updated_at = ? WHERE id = ?", [
@@ -566,7 +567,7 @@ export function counterSwap(
     return { ok: false, error: "Ta propozycja nie jest już aktywna." };
   }
   if (!Number.isInteger(input.cashAmount) || input.cashAmount < 0 || input.cashAmount > 10_000_000) {
-    return { ok: false, error: "Podaj prawidłową kwotę dopłaty." };
+    return { ok: false, error: MESSAGES.invalidCashAdjustment };
   }
   if (!["none", "initiator_pays", "receiver_pays"].includes(input.cashDirection)) {
     return { ok: false, error: "Wybierz kierunek dopłaty." };
@@ -583,7 +584,7 @@ export function counterSwap(
   const lastSender = lastCounterSender(db, input.proposalId);
   const lastActor = lastSender ?? proposal.initiator_id;
   if (lastActor === input.userId) {
-    return { ok: false, error: "Oczekujesz na odpowiedź drugiej strony." };
+    return { ok: false, error: MESSAGES.awaitingResponse };
   }
 
   return transaction(db, () => {

@@ -1,5 +1,6 @@
 "use client";
 
+import { MESSAGES } from "@/lib/messages";
 import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useActionState } from "react";
@@ -126,7 +127,7 @@ export function MessageThread({
         <div className="message-blocked">
           <ShieldAlert size={17} />
           <div>
-            <strong>Kontakt z tym użytkownikiem jest zablokowany.</strong>
+            <strong>{MESSAGES.contactBlocked}</strong>
             <span>Odblokuj go w ustawieniach konta, aby kontynuować rozmowę.</span>
           </div>
         </div>

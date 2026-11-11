@@ -77,13 +77,11 @@ export default async function SwapPage({
           </div>
           <div className="swap-hero-art" aria-hidden="true">
             <div className="swap-hero-car swap-hero-car-a">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/images/pexels-car-4.jpg" alt="" />
               <span>Twoje auto</span>
             </div>
             <div className="swap-hero-swap"><SwapIcon size={22} /></div>
             <div className="swap-hero-car swap-hero-car-b">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/images/pexels-car-2.jpg" alt="" />
               <span>Nowy wybór</span>
             </div>

@@ -1,3 +1,4 @@
+import { MESSAGES } from "@/lib/messages";
 import { ALL_FEATURES, type VehicleCategory } from "@/lib/constants";
 import { CREATOR_CATEGORY_CONFIG } from "@/lib/creator-categories";
 
@@ -220,7 +221,7 @@ export function validateCreatorStep(
     if (!values.countryOrigin) return "Wybierz kraj pochodzenia.";
   }
   if (index === 3) {
-    if (!photoCount) return "Dodaj co najmniej jedno zdjęcie.";
+    if (!photoCount) return MESSAGES.photoRequired;
     if (values.description.trim().length < 30) return "Dodaj co najmniej 30 znaków opisu.";
   }
   if (index === 4) {

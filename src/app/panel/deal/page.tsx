@@ -99,7 +99,6 @@ export default async function DealCenterPage({
             return (
               <article className="deal-list-card" key={deal.id}>
                 {deal.listing_image ? (
-                  // eslint-disable-next-line @next/next/no-img-element
                   <img src={deal.listing_image} alt="" className="deal-list-image" />
                 ) : (
                   <span className="deal-list-image deal-list-image-empty"><HandCoins size={19} /></span>

@@ -178,7 +178,6 @@ export default async function BusinessPage({
                 return (
                   <Link href={`/panel/ogloszenia/${listing.id}/edytuj`} key={listing.id} className="panel-list-item">
                     {listing.primary_image ? (
-                      // eslint-disable-next-line @next/next/no-img-element
                       <img src={listing.primary_image} alt="" className="panel-list-thumb" />
                     ) : null}
                     <span className="panel-list-main">

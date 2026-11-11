@@ -215,7 +215,6 @@ export default async function DealDetailPage({
             </div>
             <Link href={`/samochody/${listing.slug}`} className="deal-listing-preview">
               {listing.primary_image ? (
-                // eslint-disable-next-line @next/next/no-img-element
                 <img src={listing.primary_image} alt="" />
               ) : null}
               <span>{listing.brand} {listing.model}</span>

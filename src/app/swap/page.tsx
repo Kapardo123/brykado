@@ -29,7 +29,6 @@ export default async function SwapFeaturePage() {
       <section className="feature-page-hero swap-feature-hero">
         <div className="container feature-page-hero-inner">
           <div className="feature-page-hero-copy">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/brand/brykado-swap-logo.webp"
               alt="Brykado Swap"
@@ -55,14 +54,12 @@ export default async function SwapFeaturePage() {
           <div className="swap-feature-visual">
             <div className="swap-feature-card">
               <div className="swap-feature-car">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src="/images/pexels-car-1.jpg" alt="" />
                 <span>Twoje BMW 320d</span>
                 <strong>84 900 zł</strong>
               </div>
               <div className="swap-feature-arrows"><SwapIcon size={20} /><span>+ 15 000 zł</span></div>
               <div className="swap-feature-car">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src="/images/pexels-car-2.jpg" alt="" />
                 <span>Range Rover Evoque</span>
                 <strong>139 000 zł</strong>

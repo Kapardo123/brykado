@@ -1,5 +1,6 @@
 "use client";
 
+import { MESSAGES } from "@/lib/messages";
 import Link from "next/link";
 import { type DragEvent, useCallback, useEffect, useRef, useState, useTransition } from "react";
 import {
@@ -34,23 +35,7 @@ import {
 import { Logo } from "@/components/logo";
 import { SearchableSelect } from "@/components/creator/searchable-select";
 import { DealIcon, ProofIcon, SwapIcon } from "@/components/ui/service-icon";
-import {
-  CABIN_TYPES,
-  CATEGORY_BODY_TYPES,
-  CATEGORY_DRIVE_TYPES,
-  CATEGORY_FEATURES,
-  CATEGORY_FUEL_TYPES,
-  CATEGORY_LABEL,
-  CATEGORY_TRANSMISSIONS,
-  COLORS,
-  COUNTRIES,
-  EURO_STANDARDS,
-  POLISH_CITIES,
-  SERVICE_HISTORY,
-  VEHICLE_CATEGORIES,
-  VEHICLE_CONDITIONS,
-  type VehicleCategory,
-} from "@/lib/constants";
+import { CABIN_TYPES, CATEGORY_BODY_TYPES, CATEGORY_DRIVE_TYPES, CATEGORY_FEATURES, CATEGORY_FUEL_TYPES, CATEGORY_LABEL, CATEGORY_TRANSMISSIONS, COLORS, COUNTRIES, EURO_STANDARDS, POLISH_CITIES, SERVICE_HISTORY, VEHICLE_CATEGORIES, VEHICLE_CONDITIONS, type VehicleCategory, ACCEPTED_IMAGE_MIME } from "@/lib/constants";
 import { CREATOR_CATEGORY_CONFIG } from "@/lib/creator-categories";
 import { saveCreatorAction } from "@/lib/actions/listings";
 import { formatPrice } from "@/lib/format";
@@ -487,7 +472,7 @@ export function ListingCreator({ brands, models, hasBusiness, hasPhone }: Props)
         formData.append("purpose", "listing");
         const response = await fetch("/api/uploads", { method: "POST", body: formData });
         const data = (await response.json().catch(() => ({}))) as { id?: number; url?: string; error?: string };
-        if (!response.ok || !data.id) throw new Error(data.error || "Nie udało się przesłać zdjęcia.");
+        if (!response.ok || !data.id) throw new Error(data.error || MESSAGES.photoUploadFailed);
         uploaded.push({ id: data.id, url: data.url || `/api/media/${data.id}`, kind: "image" });
       }
       setUploadedMedia((previous) => [...previous, ...uploaded]);
@@ -495,7 +480,7 @@ export function ListingCreator({ brands, models, hasBusiness, hasPhone }: Props)
       setSaveNotice("");
     } catch (error) {
       if (uploaded.length) setUploadedMedia((previous) => [...previous, ...uploaded]);
-      setStepError(error instanceof Error ? error.message : "Nie udało się przesłać zdjęcia.");
+      setStepError(error instanceof Error ? error.message : MESSAGES.photoUploadFailed);
     } finally {
       setUploading("");
     }
@@ -647,7 +632,7 @@ export function ListingCreator({ brands, models, hasBusiness, hasPhone }: Props)
           setPublished({ listingId: result.listingId, slug: result.slug, status: result.status });
         }
       } catch (error) {
-        const message = error instanceof Error ? error.message : "Nie udało się zapisać ogłoszenia.";
+        const message = error instanceof Error ? error.message : MESSAGES.listingSaveFailed;
         setErrors({ error: message });
         setStepError(message);
       }
@@ -712,7 +697,6 @@ export function ListingCreator({ brands, models, hasBusiness, hasPhone }: Props)
           <p>Pojazd został opublikowany za 0 zł. Nie pobieramy prowizji od sprzedaży.</p>
           <div className="creator-success-listing">
             {previewImage ? (
-              // eslint-disable-next-line @next/next/no-img-element
               <img src={previewImage} alt="" />
             ) : (
               <span className="creator-success-placeholder"><Camera size={24} /></span>
@@ -740,7 +724,6 @@ export function ListingCreator({ brands, models, hasBusiness, hasPhone }: Props)
           </div>
           {shareNote ? <div className="creator-success-note">{shareNote}</div> : null}
           <div className="creator-success-proof">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/brand/brykado-proof-logo.webp" alt="Brykado Proof" width={900} height={310} />
             <div>
               <strong>{proofChoice === "now" ? "Dokończ Brykado Proof" : "Dodaj Brykado Proof"}</strong>
@@ -768,7 +751,6 @@ export function ListingCreator({ brands, models, hasBusiness, hasPhone }: Props)
       </div>
       <div className="creator-preview-media">
         {previewImage ? (
-          // eslint-disable-next-line @next/next/no-img-element
           <img src={previewImage} alt="" />
         ) : (
           <span className="creator-preview-placeholder"><Camera size={24} /></span>
@@ -793,7 +775,6 @@ export function ListingCreator({ brands, models, hasBusiness, hasPhone }: Props)
         </div>
       </div>
       <div className="creator-preview-brand">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/brand/brykado-logo-dark.webp" alt="Brykado.pl" width={900} height={310} />
         <span>Publikacja 0 zł</span>
       </div>
@@ -1231,7 +1212,7 @@ export function ListingCreator({ brands, models, hasBusiness, hasPhone }: Props)
                     <div><strong>Zdjęcia</strong><span>Pierwsze zdjęcie będzie głównym w katalogu.</span></div>
                     <span className="creator-count">{photoCount} / 16</span>
                   </div>
-                  <input ref={fileInputRef} type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple hidden onChange={(event) => { void addFiles(event.target.files); event.target.value = ""; }} />
+                  <input ref={fileInputRef} type="file" accept={ACCEPTED_IMAGE_MIME} multiple hidden onChange={(event) => { void addFiles(event.target.files); event.target.value = ""; }} />
                   <button type="button" className={`creator-dropzone${dragging ? " is-dragging" : ""}`} disabled={Boolean(uploading)} onClick={() => fileInputRef.current?.click()} onDragOver={(event) => { event.preventDefault(); setDragging(true); }} onDragLeave={() => setDragging(false)} onDrop={handleDrop}>
                     {uploading ? <Loader2 size={22} className="spin" /> : <span className="creator-dropzone-icon"><UploadCloud size={22} /></span>}
                     <strong>{uploading || (dragging ? "Upuść zdjęcia tutaj" : "Przeciągnij zdjęcia lub wybierz z dysku")}</strong>
@@ -1242,7 +1223,6 @@ export function ListingCreator({ brands, models, hasBusiness, hasPhone }: Props)
                     <div className="creator-photo-grid">
                       {uploadedMedia.map((item, index) => (
                         <div className="creator-photo" key={item.id}>
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img src={item.url} alt="" />
                           {index === 0 ? <span className="creator-photo-main"><Star size={10} /> Główne</span> : <span className="creator-photo-index">{index + 1}</span>}
                           <button type="button" className="creator-photo-remove" onClick={() => removeMedia(item.id)} aria-label="Usuń zdjęcie"><Trash2 size={13} /></button>
@@ -1521,7 +1501,6 @@ export function ListingCreator({ brands, models, hasBusiness, hasPhone }: Props)
                 <div className="creator-summary-step">
                   <div className="creator-summary-hero">
                     {previewImage ? (
-                      // eslint-disable-next-line @next/next/no-img-element
                       <img src={previewImage} alt="" />
                     ) : (
                       <span className="creator-summary-placeholder"><Camera size={22} /></span>

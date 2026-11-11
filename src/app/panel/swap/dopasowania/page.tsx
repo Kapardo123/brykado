@@ -72,7 +72,6 @@ export default async function SwapMatchesPage({
                 className={`swap-selector-item${selected?.id === listing.id ? " active" : ""}`}
               >
                 {listing.primary_image ? (
-                  // eslint-disable-next-line @next/next/no-img-element
                   <img src={listing.primary_image} alt="" />
                 ) : null}
                 <span>{listing.brand} {listing.model}</span>
@@ -115,7 +114,6 @@ export default async function SwapMatchesPage({
                     <div className="swap-match-compare">
                       <div className="swap-match-auto">
                         {selected?.primary_image ? (
-                          // eslint-disable-next-line @next/next/no-img-element
                           <img src={selected.primary_image} alt="" />
                         ) : null}
                         <div>
@@ -127,7 +125,6 @@ export default async function SwapMatchesPage({
                       <div className="swap-match-symbol"><ArrowLeftRight size={18} /></div>
                       <div className="swap-match-auto">
                         {match.listing.primary_image ? (
-                          // eslint-disable-next-line @next/next/no-img-element
                           <img src={match.listing.primary_image} alt="" />
                         ) : null}
                         <div>

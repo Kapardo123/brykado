@@ -1,5 +1,6 @@
 "use client";
 
+import { MESSAGES } from "@/lib/messages";
 import { type DragEvent, useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import {
@@ -22,23 +23,7 @@ import {
   UploadCloud,
 } from "lucide-react";
 import { SearchableSelect } from "@/components/creator/searchable-select";
-import {
-  CABIN_TYPES,
-  CATEGORY_BODY_TYPES,
-  CATEGORY_DRIVE_TYPES,
-  CATEGORY_FEATURES,
-  CATEGORY_FUEL_TYPES,
-  CATEGORY_LABEL,
-  CATEGORY_TRANSMISSIONS,
-  COLORS,
-  COUNTRIES,
-  EURO_STANDARDS,
-  POLISH_CITIES,
-  SERVICE_HISTORY,
-  VEHICLE_CATEGORIES,
-  VEHICLE_CONDITIONS,
-  type VehicleCategory,
-} from "@/lib/constants";
+import { CABIN_TYPES, CATEGORY_BODY_TYPES, CATEGORY_DRIVE_TYPES, CATEGORY_FEATURES, CATEGORY_FUEL_TYPES, CATEGORY_LABEL, CATEGORY_TRANSMISSIONS, COLORS, COUNTRIES, EURO_STANDARDS, POLISH_CITIES, SERVICE_HISTORY, VEHICLE_CATEGORIES, VEHICLE_CONDITIONS, type VehicleCategory, ACCEPTED_IMAGE_MIME } from "@/lib/constants";
 import { CREATOR_CATEGORY_CONFIG } from "@/lib/creator-categories";
 import { formatPrice } from "@/lib/format";
 import { saveListingAction } from "@/lib/actions/listings";
@@ -346,7 +331,7 @@ export function ListingWizard({
       const response = await fetch("/api/uploads", { method: "POST", body: formData });
       const data = (await response.json().catch(() => ({}))) as { id?: number; url?: string; error?: string };
       if (!response.ok || !data.id) {
-        throw new Error(data.error || "Nie udało się przesłać zdjęcia.");
+        throw new Error(data.error || MESSAGES.photoUploadFailed);
       }
       uploaded.push({ id: data.id, url: data.url || `/api/media/${data.id}` });
     }
@@ -383,8 +368,8 @@ export function ListingWizard({
         }
       } catch (error) {
         setUploading("");
-        setErrors({ error: error instanceof Error ? error.message : "Nie udało się zapisać ogłoszenia." });
-        setStepError(error instanceof Error ? error.message : "Nie udało się zapisać ogłoszenia.");
+        setErrors({ error: error instanceof Error ? error.message : MESSAGES.listingSaveFailed });
+        setStepError(error instanceof Error ? error.message : MESSAGES.listingSaveFailed);
       }
     });
   }
@@ -772,7 +757,7 @@ export function ListingWizard({
                   <input
                     ref={fileInputRef}
                     type="file"
-                    accept="image/jpeg,image/png,image/webp,image/avif"
+                    accept={ACCEPTED_IMAGE_MIME}
                     multiple
                     hidden
                     onChange={(event) => {
@@ -805,7 +790,6 @@ export function ListingWizard({
                   <div className="photo-grid">
                     {existingMedia.map((item, index) => (
                       <div className="photo-item" key={`existing-${item.id}`}>
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img src={item.url} alt="" />
                         {index === 0 ? (
                           <span className="photo-main-badge"><Star size={10} /> Główne</span>
@@ -826,7 +810,6 @@ export function ListingWizard({
                     ))}
                     {newFiles.map((item, index) => (
                       <div className="photo-item" key={item.id}>
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img src={item.url} alt="" />
                         {existingMedia.length === 0 && index === 0 ? (
                           <span className="photo-main-badge"><Star size={10} /> Główne</span>
@@ -1148,7 +1131,6 @@ export function ListingWizard({
                 <div className="wizard-preview-card">
                   <div className="wizard-preview-media">
                     {previewImage ? (
-                      // eslint-disable-next-line @next/next/no-img-element
                       <img src={previewImage} alt="" />
                     ) : (
                       <div className="wizard-preview-placeholder"><Camera size={25} /></div>
@@ -1219,7 +1201,6 @@ export function ListingWizard({
           </div>
           <div className="wizard-summary">
             {previewImage ? (
-              // eslint-disable-next-line @next/next/no-img-element
               <img src={previewImage} alt="" className="wizard-summary-media" />
             ) : (
               <div className="wizard-summary-media wizard-summary-media-empty"><Camera size={20} /></div>

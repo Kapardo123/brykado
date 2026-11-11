@@ -1,5 +1,6 @@
 "use client";
 
+import { ACCEPTED_IMAGE_MIME } from "@/lib/constants";
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check, FileText, Loader2, UploadCloud } from "lucide-react";
@@ -27,7 +28,7 @@ export function ProofUploadButton({
 
   const accept =
     kind === "image"
-      ? "image/jpeg,image/png,image/webp,image/avif"
+      ? ACCEPTED_IMAGE_MIME
       : kind === "video"
         ? "video/mp4,video/webm"
         : "application/pdf";

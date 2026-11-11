@@ -1,5 +1,6 @@
 "use client";
 
+import { ACCEPTED_IMAGE_MIME } from "@/lib/constants";
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Camera, Loader2 } from "lucide-react";
@@ -58,7 +59,6 @@ export function ImageUploader({
     <div className={`image-uploader image-uploader-${shape}`}>
       <button type="button" className="image-uploader-preview" onClick={() => inputRef.current?.click()} disabled={uploading} aria-label="Zmień zdjęcie">
         {preview ? (
-          // eslint-disable-next-line @next/next/no-img-element
           <img src={preview} alt="" />
         ) : (
           <span>{initial}</span>
@@ -71,7 +71,7 @@ export function ImageUploader({
         ref={inputRef}
         type="file"
         hidden
-        accept="image/jpeg,image/png,image/webp,image/avif"
+        accept={ACCEPTED_IMAGE_MIME}
         onChange={(event) => {
           const file = event.target.files?.[0];
           if (file) upload(file);

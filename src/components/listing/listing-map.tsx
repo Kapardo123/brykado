@@ -63,7 +63,6 @@ export function ListingMap({
               allowFullScreen
             />
             <span className="listing-map-pin" aria-hidden="true">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/brand/brykado-pin.png" alt="" width={52} height={52} />
               <span className="listing-map-pin-tail" />
             </span>
@@ -82,7 +81,6 @@ export function ListingMap({
             rel="noopener noreferrer"
             className="listing-map-fallback"
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/brand/brykado-pin.png" alt="" width={52} height={52} />
             <strong>{label || "Polska"}</strong>
             <span>Otwórz w Google Maps</span>

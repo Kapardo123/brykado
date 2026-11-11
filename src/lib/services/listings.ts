@@ -1,3 +1,4 @@
+import { MESSAGES } from "@/lib/messages";
 import type { DatabaseSync } from "node:sqlite";
 import { createHash } from "node:crypto";
 import { POLISH_CITIES } from "@/lib/constants";
@@ -248,7 +249,7 @@ export function createListing(
   const media = mediaForAttach(db, userId, input.mediaIds, null);
   if (!media.ok) return media;
   if (input.status === "active" && media.data.length === 0) {
-    return { ok: false, error: "Dodaj co najmniej jedno zdjęcie." };
+    return { ok: false, error: MESSAGES.photoRequired };
   }
   const print = fingerprint(input);
   if (input.status === "active") {
@@ -407,7 +408,7 @@ export function updateListing(
   const media = mediaForAttach(db, userId, input.mediaIds, listingId);
   if (!media.ok) return media;
   if (input.status === "active" && media.data.length === 0) {
-    return { ok: false, error: "Dodaj co najmniej jedno zdjęcie." };
+    return { ok: false, error: MESSAGES.photoRequired };
   }
   const print = fingerprint(input);
   if (input.status === "active") {

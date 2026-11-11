@@ -1,3 +1,4 @@
+import { MESSAGES } from "@/lib/messages";
 import type { DatabaseSync } from "node:sqlite";
 import { get, nowIso, run } from "@/lib/db/helpers";
 import { createNotification } from "@/lib/services/notifications";
@@ -94,7 +95,7 @@ export function ensureConversationForListing(
     return { ok: false, error: "Nie możesz rozpocząć rozmowy z samym sobą." };
   }
   if (isBlockedEitherWay(db, listing.seller_id, buyerId)) {
-    return { ok: false, error: "Kontakt z tym użytkownikiem jest zablokowany." };
+    return { ok: false, error: MESSAGES.contactBlocked };
   }
   const existing = get<{ id: number }>(
     db,

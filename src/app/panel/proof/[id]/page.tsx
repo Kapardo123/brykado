@@ -175,7 +175,6 @@ export default async function ProofBuilderPage({
                                     <span><Play size={15} /></span>
                                   </>
                                 ) : (
-                                  // eslint-disable-next-line @next/next/no-img-element
                                   <img src={item.url} alt="" loading="lazy" />
                                 )}
                               </a>

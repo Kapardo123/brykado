@@ -144,7 +144,6 @@ export function ListingActions({
                 }
                 className="btn btn-swap btn-block"
               >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src="/brand/icons/swap.svg" alt="" width={18} height={18} className="button-brand-icon" /> Zaproponuj zamianę
               </Link>
             ) : null}
@@ -189,7 +188,6 @@ export function ListingActions({
 
         {isActive && dealEnabled && !isOwner ? (
           <p className="listing-buybox-hint">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/brand/icons/deal.svg" alt="" width={14} height={14} className="listing-buybox-hint-icon" />
             Negocjuj cenę bezpośrednio na platformie — bez wychodzenia z Brykado.
           </p>
@@ -234,7 +232,6 @@ export function ListingActions({
                   className="mobile-bar-icon"
                   aria-label="Zaproponuj zamianę"
                 >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src="/brand/icons/swap.svg" alt="" width={18} height={18} />
                 </Link>
               ) : null}

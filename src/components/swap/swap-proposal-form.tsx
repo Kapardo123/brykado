@@ -91,7 +91,6 @@ export function SwapProposalForm({
           {mine ? (
             <div className="swap-compare-card">
               {mine.primary_image ? (
-                // eslint-disable-next-line @next/next/no-img-element
                 <img src={mine.primary_image} alt="" />
               ) : null}
               <div>
@@ -107,7 +106,6 @@ export function SwapProposalForm({
           <span className="swap-compare-label">Samochód drugiej strony</span>
           <div className="swap-compare-card">
             {target.primary_image ? (
-              // eslint-disable-next-line @next/next/no-img-element
               <img src={target.primary_image} alt="" />
             ) : null}
             <div>

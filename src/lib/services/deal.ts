@@ -1,3 +1,4 @@
+import { MESSAGES } from "@/lib/messages";
 import type { DatabaseSync } from "node:sqlite";
 import { addHours, get, nowIso, run, transaction } from "@/lib/db/helpers";
 import { publicToken } from "@/lib/security/tokens";
@@ -124,7 +125,7 @@ export function createDealNegotiation(
     return { ok: false, error: "Nie możesz negocjować ceny własnego ogłoszenia." };
   }
   if (isBlockedEitherWay(db, listing.seller_id, input.buyerId)) {
-    return { ok: false, error: "Kontakt z tym użytkownikiem jest zablokowany." };
+    return { ok: false, error: MESSAGES.contactBlocked };
   }
   if (!Number.isInteger(input.amount) || input.amount <= 0 || input.amount > 10_000_000) {
     return { ok: false, error: "Podaj prawidłową kwotę propozycji." };
@@ -459,7 +460,7 @@ export function counterDeal(
   }
   const latest = latestPendingOffer(db, input.negotiationId);
   if (latest && latest.sender_id === input.userId) {
-    return { ok: false, error: "Oczekujesz na odpowiedź drugiej strony." };
+    return { ok: false, error: MESSAGES.awaitingResponse };
   }
 
   const expiresInHours = Math.min(168, Math.max(6, Math.round(input.expiresInHours || 72)));

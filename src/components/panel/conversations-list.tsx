@@ -36,7 +36,6 @@ export function ConversationsList({
             className={`conversation-row${active ? " active" : ""}`}
           >
             {conversation.listing_image ? (
-              // eslint-disable-next-line @next/next/no-img-element
               <img src={conversation.listing_image} alt="" className="conversation-thumb" />
             ) : (
               <span className="conversation-thumb conversation-thumb-empty"><MessageCircle size={16} /></span>

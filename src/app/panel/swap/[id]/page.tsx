@@ -145,7 +145,6 @@ export default async function SwapDetailPage({
             <div className="swap-detail-cars">
               <Link href={`/samochody/${initiatorListing.slug}`} className="swap-detail-car">
                 {initiatorListing.primary_image ? (
-                  // eslint-disable-next-line @next/next/no-img-element
                   <img src={initiatorListing.primary_image} alt="" />
                 ) : null}
                 <div className="swap-detail-car-body">
@@ -161,7 +160,6 @@ export default async function SwapDetailPage({
               </div>
               <Link href={`/samochody/${receiverListing.slug}`} className="swap-detail-car">
                 {receiverListing.primary_image ? (
-                  // eslint-disable-next-line @next/next/no-img-element
                   <img src={receiverListing.primary_image} alt="" />
                 ) : null}
                 <div className="swap-detail-car-body">

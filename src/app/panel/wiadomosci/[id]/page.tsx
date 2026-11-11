@@ -79,7 +79,6 @@ export default async function ConversationPage({
           </div>
           <div className="conversation-listing-bar">
             {listing.primary_image ? (
-              // eslint-disable-next-line @next/next/no-img-element
               <img src={listing.primary_image} alt="" />
             ) : (
               <span className="conversation-thumb conversation-thumb-empty"><MessageCircle size={16} /></span>

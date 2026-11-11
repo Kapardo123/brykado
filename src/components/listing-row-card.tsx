@@ -52,7 +52,6 @@ export function ListingRowCard({
       <div className="listing-row-media">
         <Link href={href} className="listing-row-image" aria-label={`${title}, ${formatPrice(listing.price)}`}>
           {listing.primary_image ? (
-            // eslint-disable-next-line @next/next/no-img-element
             <img
               src={listing.primary_image}
               alt={`${title} — zdjęcie główne`}
@@ -94,19 +93,16 @@ export function ListingRowCard({
         <div className="listing-row-tags">
           {listing.deal_enabled === 1 ? (
             <span className="listing-row-tag listing-row-tag-deal" title="Można negocjować przez Brykado Deal">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/brand/icons/deal.svg" alt="" width={13} height={13} className="listing-row-tag-icon" /> Deal
             </span>
           ) : null}
           {listing.proof_media_count && listing.proof_media_count > 0 ? (
             <span className="listing-row-tag listing-row-tag-proof" title="Dokumentacja Brykado Proof">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/brand/icons/proof.svg" alt="" width={13} height={13} className="listing-row-tag-icon" /> Proof
             </span>
           ) : null}
           {listing.swap_available === 1 ? (
             <span className="listing-row-tag listing-row-tag-swap" title="Możliwa zamiana">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/brand/icons/swap.svg" alt="" width={13} height={13} className="listing-row-tag-icon" /> Swap
             </span>
           ) : null}

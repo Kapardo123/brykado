@@ -147,7 +147,6 @@ export default async function ListingsPage({
 
                   <div className="panel-listing-car">
                     {listing.primary_image ? (
-                      // eslint-disable-next-line @next/next/no-img-element
                       <img src={listing.primary_image} alt="" />
                     ) : (
                       <span className="panel-listing-thumb-empty"><CarFront size={18} /></span>

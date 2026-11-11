@@ -69,7 +69,6 @@ export default async function ProofFeaturePage() {
       <section className="feature-page-hero proof-feature-hero">
         <div className="container feature-page-hero-inner">
           <div className="feature-page-hero-copy">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/brand/brykado-proof-logo.webp"
               alt="Brykado Proof"
@@ -94,7 +93,6 @@ export default async function ProofFeaturePage() {
           </div>
           <div className="proof-feature-visual">
             <div className="proof-feature-viewer">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/images/pexels-car-2.jpg" alt="" />
               <span className="proof-feature-tag">Lewy bok</span>
               <span className="proof-feature-play"><Play size={16} /> Film silnika</span>

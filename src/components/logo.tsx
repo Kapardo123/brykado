@@ -12,7 +12,6 @@ export function Logo({
   const content = (
     <span className={`logo logo-${tone}${compact ? " logo-compact" : ""}`}>
       <span className="logo-mark" aria-hidden="true">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/brand/brykado-icon.webp"
           alt=""

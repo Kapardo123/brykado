@@ -151,11 +151,9 @@ export default async function SwapCenterPage({
                   <div className="swap-proposal-car">
                     {iAmInitiator ? (
                       proposal.initiator_image ? (
-                        // eslint-disable-next-line @next/next/no-img-element
                         <img src={proposal.initiator_image} alt="" />
                       ) : null
                     ) : proposal.receiver_image ? (
-                      // eslint-disable-next-line @next/next/no-img-element
                       <img src={proposal.receiver_image} alt="" />
                     ) : null}
                     <div className="swap-proposal-car-copy">
@@ -169,11 +167,9 @@ export default async function SwapCenterPage({
                   <div className="swap-proposal-car">
                     {iAmInitiator ? (
                       proposal.receiver_image ? (
-                        // eslint-disable-next-line @next/next/no-img-element
                         <img src={proposal.receiver_image} alt="" />
                       ) : null
                     ) : proposal.initiator_image ? (
-                      // eslint-disable-next-line @next/next/no-img-element
                       <img src={proposal.initiator_image} alt="" />
                     ) : null}
                     <div className="swap-proposal-car-copy">

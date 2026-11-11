@@ -284,7 +284,6 @@ export default async function DashboardPage({
                     className="dashboard-car-row"
                   >
                     {listing.primary_image ? (
-                      // eslint-disable-next-line @next/next/no-img-element
                       <img src={listing.primary_image} alt="" className="dashboard-car-thumb" />
                     ) : (
                       <span className="dashboard-car-thumb dashboard-car-thumb-empty"><CarFront size={17} /></span>

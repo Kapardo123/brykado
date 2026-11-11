@@ -16,7 +16,6 @@ function BrandTile({ brand, clone = false }: { brand: (typeof brands)[number]; c
       tabIndex={clone ? -1 : undefined}
       draggable={false}
     >
-      {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={brand.image}
         alt={clone ? "" : `Brykado ${brand.name}`}

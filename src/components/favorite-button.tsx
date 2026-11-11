@@ -1,5 +1,6 @@
 "use client";
 
+import { MESSAGES } from "@/lib/messages";
 import { useState, useTransition } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { Heart, Loader2 } from "lucide-react";
@@ -31,7 +32,7 @@ export function FavoriteButton({
         return;
       }
       if (!result.ok) {
-        setError(result.error || "Nie udało się zapisać ogłoszenia.");
+        setError(result.error || MESSAGES.listingSaveFailed);
         return;
       }
       setFavorite(Boolean(result.favorite));

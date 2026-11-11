@@ -1,5 +1,6 @@
 "use client";
 
+import { MESSAGES } from "@/lib/messages";
 import { useActionState, useState } from "react";
 import { Check, HandCoins, Loader2, RotateCcw, X } from "lucide-react";
 import { dealAction } from "@/lib/actions/deal";
@@ -117,7 +118,7 @@ export function DealActions({
         </>
       ) : waiting ? (
         <div className="deal-waiting">
-          <span><Loader2 size={16} /> Oczekujesz na odpowiedź drugiej strony.</span>
+          <span><Loader2 size={16} /> {MESSAGES.awaitingResponse}</span>
           <p>Twoja propozycja jest zapisana. Druga strona może ją zaakceptować, odrzucić lub odpowiedzieć kontrofertą.</p>
           <form action={action}>
             <input type="hidden" name="negotiationId" value={negotiationId} />

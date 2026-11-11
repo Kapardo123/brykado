@@ -80,7 +80,6 @@ export default async function ProofCenterPage() {
               <article className="proof-listing-card" key={listing.id}>
                 <div className="proof-listing-media">
                   {listing.primary_image ? (
-                    // eslint-disable-next-line @next/next/no-img-element
                     <img src={listing.primary_image} alt="" />
                   ) : (
                     <div className="proof-listing-placeholder"><Camera size={24} /></div>

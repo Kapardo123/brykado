@@ -40,7 +40,6 @@ export default async function AdminBusinessesPage({
             <div className="admin-business-head">
               <span className="seller-logo">
                 {business.logo_url ? (
-                  // eslint-disable-next-line @next/next/no-img-element
                   <img src={business.logo_url} alt="" />
                 ) : business.name.slice(0, 2)}
               </span>

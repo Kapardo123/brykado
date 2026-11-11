@@ -66,7 +66,6 @@ export default async function AdminListingsPage({
                   <td>
                     <div className="td-title">
                       {listing.primary_image ? (
-                        // eslint-disable-next-line @next/next/no-img-element
                         <img src={listing.primary_image} alt="" className="td-thumb" />
                       ) : null}
                       <div>

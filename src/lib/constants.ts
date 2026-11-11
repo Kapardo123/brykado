@@ -9,6 +9,7 @@ export const SITE = {
 
 export const MAX_LISTING_IMAGES = 16;
 export const MAX_IMAGE_BYTES = 12 * 1024 * 1024;
+export const ACCEPTED_IMAGE_MIME = "image/jpeg,image/png,image/webp,image/avif";
 export const MAX_VIDEO_BYTES = 60 * 1024 * 1024;
 export const MAX_DOCUMENT_BYTES = 12 * 1024 * 1024;
 export const PAGE_SIZE = 12;
