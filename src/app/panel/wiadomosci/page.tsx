@@ -1,72 +1,61 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, MessageCircle } from "lucide-react";
+import { MessageCircle } from "lucide-react";
 import { requireUser } from "@/lib/auth";
 import { getConversationsForUser } from "@/lib/queries/messages";
-import { getUserListings } from "@/lib/queries/listings";
-import { ConversationsList } from "@/components/panel/conversations-list";
-import { EmptyState } from "@/components/ui/empty-state";
+import {
+  ConversationsPanel,
+  parseConversationFilter,
+} from "@/components/panel/conversations-list";
+import { ServiceEmpty, ServiceHeader, ServicePage } from "@/components/panel/service-ui";
+import { pluralize } from "@/lib/format";
 
 export const metadata: Metadata = {
   title: "Wiadomości",
   robots: { index: false, follow: false },
 };
 
-export default async function MessagesPage() {
+export default async function MessagesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ filtr?: string }>;
+}) {
   const user = await requireUser("/panel/wiadomosci");
+  const params = await searchParams;
+  const filter = parseConversationFilter(params.filtr);
   const conversations = getConversationsForUser(user.id);
   const unread = conversations.reduce((sum, conversation) => sum + (conversation.unread_count || 0), 0);
-  const activeListings = getUserListings(user.id).filter((listing) => listing.status === "active").length;
-  const unreadLabel = unread === 1 ? "nieprzeczytana" : unread > 1 && unread < 5 ? "nieprzeczytane" : "nieprzeczytanych";
+  const unreadThreads = conversations.filter((conversation) => (conversation.unread_count || 0) > 0).length;
 
   return (
-    <>
-      <div className="panel-page-head">
-        <div>
-          <h1>Wiadomości</h1>
-          <p>Prywatne rozmowy powiązane z ogłoszeniami. Widzą je tylko uczestnicy.</p>
-        </div>
-        {unread > 0 ? (
-          <div className="panel-page-actions">
-            <span className="badge badge-mint">{unread} {unreadLabel}</span>
-          </div>
-        ) : null}
-      </div>
+    <ServicePage tone="panel">
+      <ServiceHeader
+        eyebrow="Komunikacja"
+        title="Wiadomości"
+        description={
+          unread
+            ? `${unread} ${pluralize(unread, "nieprzeczytana wiadomość", "nieprzeczytane wiadomości", "nieprzeczytanych wiadomości")} w ${unreadThreads} ${pluralize(unreadThreads, "rozmowie", "rozmowach", "rozmowach")}.`
+            : "Prywatne rozmowy o ogłoszeniach. Widzą je tylko uczestnicy."
+        }
+      />
+
       {conversations.length ? (
-        <div className="messages-layout">
-          <aside className="conversation-panel">
-            <div className="conversation-panel-head">
-              <strong>Rozmowy</strong>
-              <span>{conversations.length}</span>
-            </div>
-            <ConversationsList conversations={conversations} />
-          </aside>
-          <section className="conversation-placeholder">
-            <span className="conversation-placeholder-icon"><MessageCircle size={27} /></span>
-            <h2>Wybierz rozmowę</h2>
-            <p>
-              Kliknij rozmowę po lewej stronie, aby zobaczyć historię wiadomości
-              i odpowiedzieć sprzedającemu lub kupującemu.
-            </p>
-            <Link href="/samochody" className="btn btn-outline btn-sm">
-              Przeglądaj samochody <ArrowRight size={14} />
-            </Link>
+        <div className="msg-layout">
+          <ConversationsPanel conversations={conversations} currentUserId={user.id} filter={filter} />
+          <section className="msg-placeholder" aria-hidden="true">
+            <MessageCircle size={28} />
+            <h2>Wybierz rozmowę z listy</h2>
+            <p>Rozmowy z nieprzeczytanymi wiadomościami są pogrubione i mają licznik.</p>
           </section>
         </div>
       ) : (
-        <EmptyState
-          compact
+        <ServiceEmpty
           icon={<MessageCircle size={24} />}
-          title="Brak wiadomości"
-          description="Gdy kupujący lub sprzedający napisze w sprawie ogłoszenia, rozmowa pojawi się tutaj."
-          context={
-            <div className="pv2-empty-context">
-              <span>Masz {activeListings} aktywnych ogłoszeń, ale nikt jeszcze nie napisał.</span>
-            </div>
-          }
-          action={{ href: "/samochody", label: "Przeglądaj samochody" }}
+          title="Nie masz jeszcze żadnych rozmów"
+          description="Gdy kupujący napisze w sprawie Twojego ogłoszenia albo Ty napiszesz do sprzedającego, rozmowa pojawi się tutaj."
+          actions={<Link href="/samochody" className="btn btn-primary btn-sm">Przeglądaj samochody</Link>}
         />
       )}
-    </>
+    </ServicePage>
   );
 }

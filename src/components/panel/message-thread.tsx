@@ -4,7 +4,7 @@ import { MESSAGES } from "@/lib/messages";
 import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useActionState } from "react";
-import { Check, Loader2, Send, ShieldAlert } from "lucide-react";
+import { Check, Loader2, Send, ShieldAlert, ShieldCheck } from "lucide-react";
 import { sendMessageAction } from "@/lib/actions/messages";
 import { emptyActionState } from "@/lib/action-types";
 
@@ -17,6 +17,8 @@ interface DisplayMessage {
   sender_name: string;
   timeLabel: string;
   dateLabel: string | null;
+  groupStart: boolean;
+  groupEnd: boolean;
 }
 
 function parseStructuredMessage(body: string, kind: string, mine: boolean) {
@@ -50,27 +52,37 @@ export function MessageThread({
   messages,
   currentUserId,
   otherName,
+  otherHue,
   isBlocked,
 }: {
   conversationId: number;
   messages: DisplayMessage[];
   currentUserId: number;
   otherName: string;
+  otherHue: number;
   isBlocked: boolean;
 }) {
   const [state, action, pending] = useActionState(sendMessageAction, emptyActionState);
   const router = useRouter();
-  const bottomRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const otherInitials = otherName
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() || "")
+    .join("");
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ block: "end" });
+    const scroller = scrollRef.current;
+    if (scroller) scroller.scrollTop = scroller.scrollHeight;
   }, [messages.length]);
 
   useEffect(() => {
     if (state.success) {
       formRef.current?.reset();
+      if (textareaRef.current) textareaRef.current.style.height = "";
       textareaRef.current?.focus();
     }
   }, [state.success]);
@@ -83,48 +95,64 @@ export function MessageThread({
   }, [router]);
 
   return (
-    <div className="message-thread-component">
-      <div className="message-thread-scroll" aria-live="polite">
+    <div className="msg-thread-body">
+      <div className="msg-scroll" ref={scrollRef} aria-live="polite">
+        <p className="msg-safety">
+          <ShieldCheck size={14} />
+          Nie wpłacaj zaliczki przed obejrzeniem auta. BRYKADO nie jest stroną transakcji.
+        </p>
         {messages.length ? (
           messages.map((message) => {
             const mine = message.sender_id === currentUserId;
             const system = message.kind === "deal" || message.kind === "swap";
             const structured = parseStructuredMessage(message.body, message.kind, mine);
+            const classes = [
+              "msg-line",
+              mine ? "is-mine" : "is-theirs",
+              system ? `is-${message.kind}` : "",
+              message.groupStart ? "is-group-start" : "",
+              message.groupEnd ? "is-group-end" : "",
+            ].filter(Boolean).join(" ");
             return (
-              <div key={message.id}>
-                {message.dateLabel ? <div className="message-date-sep">{message.dateLabel}</div> : null}
-                <div className={`message-row${mine ? " mine" : ""}${system ? " system" : ""}`}>
-                  {!mine ? <span className="message-sender-avatar">{otherName.slice(0, 1)}</span> : null}
-                  <div className="message-bubble-wrap">
-                    {!mine ? <span className="message-sender-name">{message.sender_name}</span> : null}
-                    <div className="message-bubble">
-                      {system && !structured ? <span className="message-system-label">{message.kind === "deal" ? "Brykado Deal" : "Brykado Swap"}</span> : null}
-                      {structured ? (
-                        <div className="message-structured-card">
-                          <small>{structured.label}</small>
-                          <strong>{structured.value}</strong>
-                          {structured.rest ? <p>{structured.rest}</p> : null}
-                        </div>
-                      ) : (
-                        <p>{message.body}</p>
-                      )}
-                    </div>
-                    <span className="message-time">{message.timeLabel}</span>
+              <div key={message.id} className="msg-item">
+                {message.dateLabel ? (
+                  <div className="msg-day" role="separator">
+                    <span>{message.dateLabel}</span>
+                  </div>
+                ) : null}
+                <div className={classes}>
+                  {!mine ? (
+                    <span className="msg-bubble-avatar" style={{ "--hue": otherHue } as React.CSSProperties} aria-hidden="true">
+                      {message.groupEnd ? otherInitials : null}
+                    </span>
+                  ) : null}
+                  <div className="msg-bubble">
+                    {structured || system ? (
+                      <div className="msg-card">
+                        <span className="msg-card-label">
+                          {structured?.label || (message.kind === "deal" ? "Brykado Deal" : "Brykado Swap")}
+                        </span>
+                        {structured ? <strong>{structured.value}</strong> : null}
+                        {structured ? (structured.rest ? <p>{structured.rest}</p> : null) : <p>{message.body}</p>}
+                      </div>
+                    ) : (
+                      <p>{message.body}</p>
+                    )}
+                    <time dateTime={message.created_at} className="msg-time">{message.timeLabel}</time>
                   </div>
                 </div>
               </div>
             );
           })
         ) : (
-          <div className="message-thread-empty">
+          <div className="msg-thread-empty">
             <p>To początek rozmowy. Napisz pierwszą wiadomość.</p>
           </div>
         )}
-        <div ref={bottomRef} />
       </div>
 
       {isBlocked ? (
-        <div className="message-blocked">
+        <div className="msg-blocked">
           <ShieldAlert size={17} />
           <div>
             <strong>{MESSAGES.contactBlocked}</strong>
@@ -132,30 +160,34 @@ export function MessageThread({
           </div>
         </div>
       ) : (
-        <form action={action} ref={formRef} className="message-composer">
+        <form action={action} ref={formRef} className="msg-composer">
           <input type="hidden" name="conversationId" value={conversationId} />
-          <div className="message-composer-input">
-            <textarea
-              ref={textareaRef}
-              name="body"
-              rows={2}
-              maxLength={4000}
-              required
-              placeholder="Napisz wiadomość…"
-              aria-label="Treść wiadomości"
-              onKeyDown={(event) => {
-                if (event.key === "Enter" && !event.shiftKey) {
-                  event.preventDefault();
-                  event.currentTarget.form?.requestSubmit();
-                }
-              }}
-            />
-            <span className="message-composer-hint">Enter wyśle, Shift + Enter doda nową linię</span>
-          </div>
-          <button type="submit" className="btn btn-primary message-send-button" disabled={pending} aria-label="Wyślij wiadomość">
+          <label className="sr-only" htmlFor="msg-composer-input">Treść wiadomości</label>
+          <textarea
+            id="msg-composer-input"
+            ref={textareaRef}
+            name="body"
+            rows={1}
+            maxLength={4000}
+            required
+            placeholder="Napisz wiadomość…"
+            onInput={(event) => {
+              const field = event.currentTarget;
+              field.style.height = "auto";
+              field.style.height = `${Math.min(field.scrollHeight, 180)}px`;
+            }}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" && !event.shiftKey) {
+                event.preventDefault();
+                event.currentTarget.form?.requestSubmit();
+              }
+            }}
+          />
+          <button type="submit" className="btn btn-primary msg-send" disabled={pending} aria-label="Wyślij wiadomość">
             {pending ? <Loader2 size={17} className="spin" /> : <Send size={17} />}
           </button>
-          {state.error ? <span className="message-composer-error">{state.error}</span> : null}
+          <span className="msg-composer-hint">Enter — wyślij · Shift + Enter — nowa linia</span>
+          {state.error ? <span className="msg-composer-error" role="alert">{state.error}</span> : null}
           {state.success ? <span className="sr-only"><Check size={12} /> {state.success}</span> : null}
         </form>
       )}

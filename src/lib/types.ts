@@ -296,6 +296,7 @@ export interface Conversation {
   other_user_name?: string;
   last_message?: string | null;
   last_message_at?: string | null;
+  last_sender_id?: number | null;
   unread_count?: number;
 }
 

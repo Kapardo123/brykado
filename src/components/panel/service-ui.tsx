@@ -22,7 +22,7 @@ export function ServiceBadge({ tone, size = 48 }: { tone: ServiceTone; size?: nu
   return <img src={SERVICE_ART[tone].badge} alt="" width={size} height={size} className="svc-badge-img" />;
 }
 
-export function ServicePage({ tone, children }: { tone: ServiceTone; children: ReactNode }) {
+export function ServicePage({ tone, children }: { tone: ServiceTone | "panel"; children: ReactNode }) {
   return <div className={`svc svc-${tone}`}>{children}</div>;
 }
 

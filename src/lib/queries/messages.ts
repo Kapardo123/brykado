@@ -16,6 +16,7 @@ export function getConversationsForUser(userId: number): Conversation[] {
        CASE WHEN c.buyer_id = ? THEN c.seller_id ELSE c.buyer_id END AS other_user_id,
        (SELECT body FROM messages m WHERE m.conversation_id = c.id ORDER BY m.created_at DESC, m.id DESC LIMIT 1) AS last_message,
        (SELECT created_at FROM messages m WHERE m.conversation_id = c.id ORDER BY m.created_at DESC, m.id DESC LIMIT 1) AS last_message_at,
+       (SELECT sender_id FROM messages m WHERE m.conversation_id = c.id ORDER BY m.created_at DESC, m.id DESC LIMIT 1) AS last_sender_id,
        (SELECT COUNT(*) FROM messages m WHERE m.conversation_id = c.id AND m.sender_id <> ? AND m.read_at IS NULL) AS unread_count
      FROM conversations c
      JOIN vehicle_listings l ON l.id = c.listing_id
@@ -102,4 +103,20 @@ export function countConversations(userId: number): number {
       [userId, userId],
     )?.count ?? 0
   );
+}
+
+/** Negocjacja Deal i propozycja Swap powiązane z rozmową (jeśli istnieją). */
+export function getConversationLinks(conversationId: number): { dealId: number | null; swapId: number | null } {
+  const db = getDb();
+  const deal = get<{ id: number }>(
+    db,
+    "SELECT id FROM deal_negotiations WHERE conversation_id = ? ORDER BY updated_at DESC LIMIT 1",
+    [conversationId],
+  );
+  const swap = get<{ id: number }>(
+    db,
+    "SELECT id FROM swap_proposals WHERE conversation_id = ? ORDER BY updated_at DESC LIMIT 1",
+    [conversationId],
+  );
+  return { dealId: deal?.id ?? null, swapId: swap?.id ?? null };
 }

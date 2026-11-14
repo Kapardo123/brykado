@@ -245,6 +245,27 @@ export async function markNotificationReadAction(formData: FormData): Promise<vo
   redirect("/panel/powiadomienia");
 }
 
+/** Otwiera powiadomienie: oznacza je jako przeczytane i przenosi pod jego link (tylko ścieżki wewnętrzne). */
+export async function openNotificationAction(formData: FormData): Promise<void> {
+  const user = await requireUser("/panel/powiadomienia");
+  const id = Number(formData.get("id"));
+  if (!Number.isInteger(id)) redirect("/panel/powiadomienia");
+  const notification = get<{ link: string | null }>(
+    getDb(),
+    "SELECT link FROM notifications WHERE id = ? AND user_id = ?",
+    [id, user.id],
+  );
+  if (!notification) redirect("/panel/powiadomienia");
+  run(getDb(), "UPDATE notifications SET read_at = ? WHERE id = ? AND user_id = ? AND read_at IS NULL", [
+    nowIso(),
+    id,
+    user.id,
+  ]);
+  revalidatePath("/panel", "layout");
+  const link = notification.link || "";
+  redirect(link.startsWith("/") && !link.startsWith("//") ? link : "/panel/powiadomienia");
+}
+
 export async function markAllNotificationsReadAction(): Promise<void> {
   const user = await requireUser("/panel/powiadomienia");
   run(getDb(), "UPDATE notifications SET read_at = ? WHERE user_id = ? AND read_at IS NULL", [

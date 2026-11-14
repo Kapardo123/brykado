@@ -8,6 +8,7 @@ import { PanelShell } from "@/components/panel/panel-shell";
 import "../styles/panel-v2.css";
 import "../styles/panel-v3.css";
 import "../styles/services.css";
+import "../styles/inbox.css";
 
 export default async function PanelLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser("/panel");

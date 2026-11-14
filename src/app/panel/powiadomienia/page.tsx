@@ -1,34 +1,56 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import {
-  ArrowRight,
-  Bell,
-  Check,
-  CheckCheck,
-  HandCoins,
-  MessageCircle,
-  Bookmark,
-  ShieldCheck,
-  TriangleAlert,
-} from "lucide-react";
+import type { ReactNode } from "react";
+import { Bell, Bookmark, Building2, Check, CheckCheck, MessageCircle, TriangleAlert } from "lucide-react";
 import { requireUser } from "@/lib/auth";
 import { getNotifications } from "@/lib/queries/user";
-import { markAllNotificationsReadAction, markNotificationReadAction } from "@/lib/actions/user";
-import { formatRelative } from "@/lib/format";
+import {
+  markAllNotificationsReadAction,
+  markNotificationReadAction,
+  openNotificationAction,
+} from "@/lib/actions/user";
+import { DealIcon, ProofIcon, SwapIcon } from "@/components/ui/service-icon";
+import { ServiceEmpty, ServiceHeader, ServiceNotice, ServicePage, ServiceTabs } from "@/components/panel/service-ui";
+import { formatRelative, pluralize } from "@/lib/format";
 
 export const metadata: Metadata = {
   title: "Powiadomienia",
   robots: { index: false, follow: false },
 };
 
-function iconFor(type: string) {
-  if (type.startsWith("deal")) return <HandCoins size={17} />;
-  if (type.startsWith("swap")) return <ArrowRight size={17} />;
-  if (type.startsWith("message")) return <MessageCircle size={17} />;
-  if (type.startsWith("proof")) return <ShieldCheck size={17} />;
-  if (type.startsWith("moderation") || type.startsWith("report")) return <TriangleAlert size={17} />;
-  if (type.startsWith("saved")) return <Bookmark size={17} />;
-  return <Bell size={17} />;
+type Kind = "deal" | "swap" | "proof" | "message" | "alert" | "search" | "business" | "other";
+
+const KIND_META: Record<Kind, { label: string; icon: ReactNode }> = {
+  deal: { label: "Brykado Deal", icon: <DealIcon size={18} /> },
+  swap: { label: "Brykado Swap", icon: <SwapIcon size={18} /> },
+  proof: { label: "Brykado Proof", icon: <ProofIcon size={18} /> },
+  message: { label: "Wiadomość", icon: <MessageCircle size={17} /> },
+  alert: { label: "Moderacja", icon: <TriangleAlert size={17} /> },
+  search: { label: "Zapisane wyszukiwanie", icon: <Bookmark size={17} /> },
+  business: { label: "Profil firmy", icon: <Building2 size={17} /> },
+  other: { label: "Brykado", icon: <Bell size={17} /> },
+};
+
+function kindOf(type: string): Kind {
+  if (type.startsWith("deal")) return "deal";
+  if (type.startsWith("swap")) return "swap";
+  if (type.startsWith("proof")) return "proof";
+  if (type.startsWith("message")) return "message";
+  if (type.startsWith("moderation") || type.startsWith("report")) return "alert";
+  if (type.startsWith("saved") || type === "price_drop") return "search";
+  if (type.startsWith("business")) return "business";
+  return "other";
+}
+
+function dayGroup(iso: string): string {
+  const date = new Date(iso);
+  const today = new Date();
+  const startToday = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
+  const time = date.getTime();
+  if (time >= startToday) return "Dzisiaj";
+  if (time >= startToday - 86_400_000) return "Wczoraj";
+  if (time >= startToday - 6 * 86_400_000) return "W tym tygodniu";
+  return "Wcześniej";
 }
 
 export default async function NotificationsPage({
@@ -43,63 +65,117 @@ export default async function NotificationsPage({
   const notifications = onlyUnread ? all.filter((notification) => !notification.read_at) : all;
   const unread = all.filter((notification) => !notification.read_at).length;
 
+  const groups: Array<{ label: string; items: typeof notifications }> = [];
+  for (const notification of notifications) {
+    const label = dayGroup(notification.created_at);
+    const group = groups.find((item) => item.label === label);
+    if (group) group.items.push(notification);
+    else groups.push({ label, items: [notification] });
+  }
+
   return (
-    <>
-      <div className="panel-page-head">
-        <div>
-          <h1>Powiadomienia</h1>
-          <p>Zmiany w negocjacjach, zamianach, wiadomościach i ogłoszeniach.</p>
-        </div>
-        <div className="panel-page-actions">
-          {unread ? (
+    <ServicePage tone="panel">
+      <ServiceHeader
+        eyebrow="Komunikacja"
+        title="Powiadomienia"
+        description={
+          unread
+            ? `${unread} ${pluralize(unread, "nowe powiadomienie", "nowe powiadomienia", "nowych powiadomień")}. Kliknij, żeby przejść do sprawy — powiadomienie oznaczy się jako przeczytane.`
+            : "Zmiany w negocjacjach, zamianach, wiadomościach i ogłoszeniach."
+        }
+        actions={
+          unread ? (
             <form action={markAllNotificationsReadAction}>
-              <button type="submit" className="btn btn-outline btn-sm"><CheckCheck size={15} /> Oznacz wszystkie jako przeczytane</button>
+              <button type="submit" className="btn btn-outline">
+                <CheckCheck size={15} /> Oznacz wszystkie jako przeczytane
+              </button>
             </form>
-          ) : null}
-        </div>
-      </div>
+          ) : null
+        }
+      />
 
-      {params.przeczytano ? <div className="alert alert-success panel-alert"><Check size={16} /> Wszystkie powiadomienia zostały oznaczone jako przeczytane.</div> : null}
+      {params.przeczytano ? (
+        <ServiceNotice tone="success" icon={<Check size={16} />}>
+          Wszystkie powiadomienia są oznaczone jako przeczytane.
+        </ServiceNotice>
+      ) : null}
 
-      <div className="panel-tabs">
-        <Link href="/panel/powiadomienia" className={`panel-tab${!onlyUnread ? " active" : ""}`}>Wszystkie <span className="pill">{all.length}</span></Link>
-        <Link href="/panel/powiadomienia?filtr=unread" className={`panel-tab${onlyUnread ? " active" : ""}`}>Nieprzeczytane <span className="pill">{unread}</span></Link>
-      </div>
+      <ServiceTabs
+        label="Filtr powiadomień"
+        items={[
+          { href: "/panel/powiadomienia", label: "Wszystkie", count: all.length, active: !onlyUnread },
+          {
+            href: "/panel/powiadomienia?filtr=unread",
+            label: "Nieprzeczytane",
+            count: unread,
+            active: onlyUnread,
+            attention: unread,
+          },
+        ]}
+      />
 
-      {notifications.length ? (
-        <div className="notifications-list">
-          {notifications.map((notification) => (
-            <div className={`notification-card${notification.read_at ? "" : " unread"}`} key={notification.id}>
-              <span className="notification-card-icon">{iconFor(notification.type)}</span>
-              <div className="notification-card-main">
-                <div>
-                  <strong>{notification.title}</strong>
-                  {!notification.read_at ? <span className="notification-unread-dot" /> : null}
-                </div>
-                <p>{notification.body}</p>
-                <span>{formatRelative(notification.created_at)}</span>
-              </div>
-              <div className="notification-card-actions">
-                {notification.link ? <Link href={notification.link} className="btn btn-outline btn-sm">Otwórz</Link> : null}
-                {!notification.read_at ? (
-                  <form action={markNotificationReadAction}>
-                    <input type="hidden" name="id" value={notification.id} />
-                    <button type="submit" className="icon-button" aria-label="Oznacz jako przeczytane" title="Oznacz jako przeczytane">
-                      <Check size={14} />
-                    </button>
-                  </form>
-                ) : null}
-              </div>
-            </div>
+      {groups.length ? (
+        <div className="ntf-groups">
+          {groups.map((group) => (
+            <section key={group.label} className="ntf-group" aria-label={group.label}>
+              <h2 className="ntf-group-title">{group.label}</h2>
+              <ul className="ntf-list">
+                {group.items.map((notification) => {
+                  const kind = kindOf(notification.type);
+                  const meta = KIND_META[kind];
+                  const isUnread = !notification.read_at;
+                  const content = (
+                    <>
+                      <span className={`ntf-icon is-${kind}`} aria-hidden="true">{meta.icon}</span>
+                      <span className="ntf-body">
+                        <span className="ntf-meta">
+                          <span className={`ntf-kind is-${kind}`}>{meta.label}</span>
+                          <time dateTime={notification.created_at}>{formatRelative(notification.created_at)}</time>
+                        </span>
+                        <strong>{notification.title}</strong>
+                        {notification.body ? <span className="ntf-text">{notification.body}</span> : null}
+                      </span>
+                    </>
+                  );
+                  return (
+                    <li key={notification.id} className={`ntf-item${isUnread ? " is-unread" : ""}`}>
+                      {notification.link ? (
+                        <form action={openNotificationAction} className="ntf-open-form">
+                          <input type="hidden" name="id" value={notification.id} />
+                          <button type="submit" className="ntf-main">
+                            {content}
+                          </button>
+                        </form>
+                      ) : (
+                        <div className="ntf-main">{content}</div>
+                      )}
+                      {isUnread ? (
+                        <form action={markNotificationReadAction} className="ntf-mark">
+                          <input type="hidden" name="id" value={notification.id} />
+                          <button type="submit" className="icon-button" aria-label="Oznacz jako przeczytane" title="Oznacz jako przeczytane">
+                            <Check size={14} />
+                          </button>
+                        </form>
+                      ) : null}
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
           ))}
         </div>
       ) : (
-        <div className="empty-state">
-          <div className="empty-state-icon"><Bell size={22} /></div>
-          <h3>{onlyUnread ? "Brak nieprzeczytanych powiadomień" : "Brak powiadomień"}</h3>
-          <p>{onlyUnread ? "Wszystko przeczytane." : "Gdy pojawią się nowe wiadomości, negocjacje lub dopasowania zamiany, zobaczysz je tutaj."}</p>
-        </div>
+        <ServiceEmpty
+          icon={<Bell size={24} />}
+          title={onlyUnread ? "Wszystko przeczytane" : "Brak powiadomień"}
+          description={
+            onlyUnread
+              ? "Nie masz nowych powiadomień. Starsze znajdziesz w zakładce Wszystkie."
+              : "Gdy ktoś napisze, złoży propozycję ceny albo zamiany, zobaczysz to tutaj."
+          }
+          actions={onlyUnread ? <Link href="/panel/powiadomienia" className="btn btn-outline btn-sm">Pokaż wszystkie</Link> : undefined}
+        />
       )}
-    </>
+    </ServicePage>
   );
 }
