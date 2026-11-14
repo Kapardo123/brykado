@@ -39,6 +39,7 @@ import { CREATOR_CATEGORY_CONFIG } from "@/lib/creator-categories";
 import { saveCreatorAction } from "@/lib/actions/listings";
 import { formatPrice, pluralize } from "@/lib/format";
 import type { ActionState } from "@/lib/action-types";
+import { ServicePill } from "@/components/ui/service-pill";
 import {
   CREATOR_STEPS,
   buildCreatorPayload,
@@ -1544,9 +1545,8 @@ export function ListingCreator({
                   <div className="creator-feature creator-feature-deal">
                     <div className="creator-feature-head">
                       <div className="creator-feature-brand">
-                        <span className="creator-feature-icon"><DealIcon size={17} /></span>
                         <div>
-                          <h3>Brykado Deal</h3>
+                          <h3><ServicePill service="deal" height={38} /></h3>
                           <span className="creator-optional">Opcjonalne</span>
                         </div>
                       </div>
@@ -1570,9 +1570,8 @@ export function ListingCreator({
                   <div className="creator-feature creator-feature-swap">
                     <div className="creator-feature-head">
                       <div className="creator-feature-brand">
-                        <span className="creator-feature-icon"><SwapIcon size={17} /></span>
                         <div>
-                          <h3>Brykado Swap</h3>
+                          <h3><ServicePill service="swap" height={38} /></h3>
                           <span className="creator-optional">Opcjonalne</span>
                         </div>
                       </div>
@@ -1673,9 +1672,8 @@ export function ListingCreator({
                   <div className="creator-feature creator-feature-proof">
                     <div className="creator-feature-head">
                       <div className="creator-feature-brand">
-                        <span className="creator-feature-icon"><ProofIcon size={17} /></span>
                         <div>
-                          <h3>Brykado Proof</h3>
+                          <h3><ServicePill service="proof" height={38} /></h3>
                           <span className="creator-optional">Opcjonalne</span>
                         </div>
                       </div>

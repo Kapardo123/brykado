@@ -14,6 +14,7 @@ import {
   getLatestListings,
 } from "@/lib/queries/listings";
 import { SITE } from "@/lib/constants";
+import { ServicePill } from "@/components/ui/service-pill";
 
 export const metadata: Metadata = {
   title: "BRYKADO — nowy sposób na kupowanie i sprzedawanie samochodów",
@@ -182,13 +183,8 @@ export default async function HomePage() {
 
           <div className="feature-showcase">
             <article className="feature-marketing feature-deal">
-              <div className="feature-marketing-head">
-                <span className="feature-marketing-icon">
-                  <img src="/brand/brykado-deal-badge.webp" alt="" width={512} height={512} className="feature-brand-badge" />
-                </span>
-              </div>
               <div className="feature-marketing-copy">
-                <h3>BRYKADO DEAL</h3>
+                <h3 className="feature-pill-heading"><ServicePill service="deal" height={52} /></h3>
                 <p className="feature-tagline">„Nie pytaj tylko o cenę. Zaproponuj swoją.”</p>
                 <p className="feature-desc">
                   Składaj propozycje, otrzymuj kontroferty i prowadź całą historię rozmowy
@@ -201,13 +197,8 @@ export default async function HomePage() {
             </article>
 
             <article className="feature-marketing feature-proof">
-              <div className="feature-marketing-head">
-                <span className="feature-marketing-icon">
-                  <img src="/brand/brykado-proof-badge.webp" alt="" width={512} height={512} className="feature-brand-badge" />
-                </span>
-              </div>
               <div className="feature-marketing-copy">
-                <h3>BRYKADO PROOF</h3>
+                <h3 className="feature-pill-heading"><ServicePill service="proof" height={52} /></h3>
                 <p className="feature-tagline">„Zobacz więcej niż na zwykłych zdjęciach.”</p>
                 <p className="feature-desc">
                   Uporządkowana dokumentacja stanu: ujęcia, filmy, licznik, wnętrze,
@@ -220,13 +211,8 @@ export default async function HomePage() {
             </article>
 
             <article className="feature-marketing feature-swap">
-              <div className="feature-marketing-head">
-                <span className="feature-marketing-icon">
-                  <img src="/brand/brykado-swap-badge.webp" alt="" width={512} height={512} className="feature-brand-badge" />
-                </span>
-              </div>
               <div className="feature-marketing-copy">
-                <h3>BRYKADO SWAP</h3>
+                <h3 className="feature-pill-heading"><ServicePill service="swap" height={52} /></h3>
                 <p className="feature-tagline">„Nie musisz sprzedawać, żeby zmienić samochód.”</p>
                 <p className="feature-desc">
                   Określ, czego szukasz. System porówna preferencje, wartości i odległość,

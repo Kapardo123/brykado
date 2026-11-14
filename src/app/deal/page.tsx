@@ -5,8 +5,6 @@ import {
   Check,
   Clock3,
   MessageCircle,
-  ShieldCheck,
-  Sparkles,
 } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth";
 import { getDealListings, getPlatformStats } from "@/lib/queries/listings";
@@ -95,19 +93,16 @@ export default async function DealFeaturePage() {
           <div className="process-grid">
             <div className="process-card">
               <span className="process-number">01</span>
-              <span className="process-icon"><DealIcon size={22} /></span>
               <h3>Składasz propozycję</h3>
               <p>Otwierasz ogłoszenie i wpisujesz kwotę. Widzisz różnicę względem ceny ofertowej oraz opcjonalnie dodajesz wiadomość i termin ważności.</p>
             </div>
             <div className="process-card">
               <span className="process-number">02</span>
-              <span className="process-icon"><MessageCircle size={22} /></span>
               <h3>Sprzedający odpowiada</h3>
               <p>Może zaakceptować, odrzucić lub zaproponować kontrofertę. Wszystkie kwoty i wiadomości trafiają do wspólnej osi negocjacji.</p>
             </div>
             <div className="process-card">
               <span className="process-number">03</span>
-              <span className="process-icon"><Sparkles size={22} /></span>
               <h3>Ustalacie warunki</h3>
               <p>Akceptacja oznacza porozumienie cenowe i możliwość dalszego kontaktu. Oględziny oraz finalizacja pozostają poza platformą.</p>
             </div>
@@ -141,7 +136,6 @@ export default async function DealFeaturePage() {
             </div>
           </div>
           <div className="feature-info-panel">
-            <div className="feature-info-panel-icon"><ShieldCheck size={25} /></div>
             <h3>Granice porozumienia</h3>
             <p>
               Zaakceptowanie propozycji przez Deal <strong>nie jest umową sprzedaży

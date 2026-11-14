@@ -300,3 +300,113 @@
   max-width: 310px;
   line-height: 1.45;
 }
+
+/* ------------------------------------------------------------------ */
+/* Kapsuły usług (ServicePill, grafiki z loha/…/iko)                    */
+/* ------------------------------------------------------------------ */
+
+.service-pill {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  flex: 0 0 auto;
+  object-fit: contain;
+  user-select: none;
+}
+
+/* Ogłoszenie: znaczniki usług nad tytułem */
+.listing-badges .listing-service-pill {
+  display: inline-flex;
+  border-radius: 999px;
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.listing-badges .listing-service-pill:hover {
+  filter: brightness(1.12);
+  transform: translateY(-1px);
+}
+
+.listing-badges .listing-service-pill .service-pill {
+  height: 34px;
+}
+
+/* Ogłoszenie: sekcja Proof bez ikony tarczy */
+.listing-proof-copy .listing-proof-pill {
+  height: 40px;
+  margin-bottom: 10px;
+}
+
+@media (max-width: 720px) {
+  .listing-proof-banner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .listing-proof-copy,
+  .listing-proof-banner > .badge {
+    grid-column: 1;
+  }
+}
+
+/* Strona główna: karty usług */
+.feature-marketing-copy .feature-pill-heading {
+  margin-bottom: 14px;
+  line-height: 0;
+}
+
+.feature-marketing-copy .feature-pill-heading .service-pill {
+  height: 52px;
+}
+
+/* Jak to działa */
+.how-system-card .how-system-pill {
+  margin: 6px 0 10px;
+  line-height: 0;
+}
+
+.how-system-card .how-system-pill .service-pill {
+  height: 44px;
+}
+
+/* Dla dealerów */
+.dealer-tools-grid > .dealer-tool-service h3 {
+  margin-bottom: 10px;
+  line-height: 0;
+}
+
+.dealer-tools-grid > .dealer-tool-service .service-pill {
+  height: 40px;
+}
+
+/* Zamiana: hero */
+.swap-hero-copy .swap-hero-pill {
+  height: 46px;
+  margin-bottom: 16px;
+}
+
+/* Stopka */
+.footer-column .footer-link-pill {
+  display: block;
+  width: fit-content;
+  padding: 2px 0;
+  line-height: 0;
+  opacity: 0.88;
+  transition: opacity 0.15s ease;
+}
+
+.footer-column .footer-link-pill:hover {
+  opacity: 1;
+}
+
+.footer-column .footer-link-pill .service-pill {
+  height: 32px;
+}
+
+/* Kreator ogłoszenia: przełączniki usług */
+.creator-feature-brand h3 {
+  line-height: 0;
+}
+
+.creator-feature-brand h3 .service-pill {
+  height: 38px;
+  margin-bottom: 6px;
+}

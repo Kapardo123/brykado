@@ -7,7 +7,6 @@ import {
   FileText,
   Info,
   Play,
-  ShieldCheck,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -20,14 +19,14 @@ import {
 } from "@/lib/constants";
 import { formatDate } from "@/lib/format";
 import type { ProofOverview } from "@/lib/types";
+import { ServicePill } from "@/components/ui/service-pill";
 
 function ProofEmpty({ isOwner, listingId }: { isOwner: boolean; listingId: number }) {
   return (
     <section className="listing-section listing-proof listing-proof-empty" id="proof">
       <div className="listing-proof-banner">
-        <span className="listing-proof-icon"><ShieldCheck size={24} /></span>
         <div className="listing-proof-copy">
-          <span className="listing-proof-eyebrow">Brykado Proof</span>
+          <ServicePill service="proof" height={40} className="listing-proof-pill" />
           <h2>Dokumentacja stanu pojazdu</h2>
           <p>
             Sprzedający nie dodał jeszcze uporządkowanej dokumentacji zdjęć, filmów
@@ -99,9 +98,8 @@ export function ProofPublic({
     return (
       <section className="listing-section listing-proof listing-proof-owner-compact" id="proof">
         <div className="listing-proof-banner">
-          <span className="listing-proof-icon"><ShieldCheck size={24} /></span>
           <div className="listing-proof-copy">
-            <span className="listing-proof-eyebrow">Brykado Proof</span>
+            <ServicePill service="proof" height={40} className="listing-proof-pill" />
             <h2>Dokumentacja stanu pojazdu</h2>
             <p>
               Uzupełnij materiały, aby kupujący zobaczył zdjęcia, filmy, zgłoszone wady
@@ -138,9 +136,8 @@ export function ProofPublic({
   return (
     <section className="listing-section listing-proof" id="proof">
       <div className="listing-proof-banner">
-        <span className="listing-proof-icon"><ShieldCheck size={24} /></span>
         <div className="listing-proof-copy">
-          <span className="listing-proof-eyebrow">Brykado Proof</span>
+          <ServicePill service="proof" height={40} className="listing-proof-pill" />
           <h2>Dokumentacja stanu pojazdu</h2>
           <p>
             Materiały uporządkowane przez sprzedającego. Pokazują zdjęcia, filmy,

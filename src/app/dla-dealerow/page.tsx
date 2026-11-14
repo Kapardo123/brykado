@@ -6,15 +6,11 @@ import {
   Building2,
   CarFront,
   Check,
-  ClipboardList,
-  Copy,
   MessageCircle,
-  Plus,
   Store,
-  Wallet,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { DealIcon, ProofIcon, SwapIcon } from "@/components/ui/service-icon";
+import { ServicePill } from "@/components/ui/service-pill";
 
 export const metadata: Metadata = {
   title: "Brykado dla komisów i dealerów",
@@ -70,14 +66,14 @@ export default function DealerPage() {
             </div>
           </div>
           <div className="dealer-tools-grid">
-            <div><span><Plus size={19} /></span><h3>Dodawanie i edycja</h3><p>Kreator krok po kroku, wersje robocze oraz bezpłatna edycja po publikacji.</p></div>
-            <div><span><Copy size={19} /></span><h3>Kopiowanie ogłoszeń</h3><p>Utwórz nową ofertę na bazie istniejącej, z tymi samymi zdjęciami i danymi.</p></div>
-            <div><span><ClipboardList size={19} /></span><h3>Statusy ofert</h3><p>Aktywne, ukryte, sprzedane i szkice. Porządek w katalogu bez tracenia historii.</p></div>
-            <div><span><MessageCircle size={19} /></span><h3>Zapytania i wiadomości</h3><p>Rozmowy powiązane z konkretnym autem, z kontrolą dostępu i zgłoszeniami.</p></div>
-            <div><span><DealIcon size={19} /></span><h3>Brykado Deal</h3><p>Propozycje, kontroferty i statusy w jednym centrum negocjacji.</p></div>
-            <div><span><SwapIcon size={19} /></span><h3>Brykado Swap</h3><p>Przyjmuj propozycje zamiany i zarządzaj dopłatami bez chaosu.</p></div>
-            <div><span><ProofIcon size={19} /></span><h3>Proof</h3><p>Uporządkowana dokumentacja stanu z jasnym oznaczeniem źródła i daty.</p></div>
-            <div><span><BarChart3 size={19} /></span><h3>Statystyki</h3><p>Wyświetlenia, kontakty i ulubione dla każdego ogłoszenia. Rzeczywiste dane.</p></div>
+            <div><h3>Dodawanie i edycja</h3><p>Kreator krok po kroku, wersje robocze oraz bezpłatna edycja po publikacji.</p></div>
+            <div><h3>Kopiowanie ogłoszeń</h3><p>Utwórz nową ofertę na bazie istniejącej, z tymi samymi zdjęciami i danymi.</p></div>
+            <div><h3>Statusy ofert</h3><p>Aktywne, ukryte, sprzedane i szkice. Porządek w katalogu bez tracenia historii.</p></div>
+            <div><h3>Zapytania i wiadomości</h3><p>Rozmowy powiązane z konkretnym autem, z kontrolą dostępu i zgłoszeniami.</p></div>
+            <div className="dealer-tool-service"><h3><ServicePill service="deal" height={40} /></h3><p>Propozycje, kontroferty i statusy w jednym centrum negocjacji.</p></div>
+            <div className="dealer-tool-service"><h3><ServicePill service="swap" height={40} /></h3><p>Przyjmuj propozycje zamiany i zarządzaj dopłatami bez chaosu.</p></div>
+            <div className="dealer-tool-service"><h3><ServicePill service="proof" height={40} /></h3><p>Uporządkowana dokumentacja stanu z jasnym oznaczeniem źródła i daty.</p></div>
+            <div><h3>Statystyki</h3><p>Wyświetlenia, kontakty i ulubione dla każdego ogłoszenia. Rzeczywiste dane.</p></div>
           </div>
         </div>
       </section>
@@ -96,7 +92,6 @@ export default function DealerPage() {
             </div>
           </div>
           <div className="feature-info-panel">
-            <div className="feature-info-panel-icon"><Wallet size={25} /></div>
             <h3>Przyszłe funkcje B2B — bez niespodzianek</h3>
             <p>W przyszłości planujemy opcjonalne usługi dla firm: import CSV/XML/API, integracje z systemami komisów, analitykę oraz dobrowolną promocję ogłoszeń.</p>
             <p>Żadna podstawowa publikacja ani sprzedaż nie będzie wymagała płatności. Nowe funkcje będą oznaczone przed wdrożeniem.</p>

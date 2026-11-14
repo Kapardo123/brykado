@@ -2868,34 +2868,40 @@
   }
 }
 
-/* Przegląd panelu: karty systemów z odznaką usługi */
-.panel-app .pv3-service-card.has-badge {
-  grid-template-columns: 64px minmax(0, 1fr) auto;
-  align-items: center;
+/* Przegląd panelu: karty systemów z kapsułą usługi */
+.panel-app .pv3-service-card.has-pill {
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "copy arrow"
+    "status status";
   padding: 16px 16px 14px;
 }
 
-.panel-app .pv3-service-card.has-badge .pv3-service-badge {
+.panel-app .pv3-service-card.has-pill .pv3-service-copy {
+  gap: 8px;
+}
+
+.panel-app .pv3-service-card.has-pill .pv3-service-copy strong {
   display: block;
-  width: 64px;
-  height: 64px;
-  grid-area: icon;
+  line-height: 0;
+}
+
+.panel-app .pv3-service-card.has-pill .service-pill {
+  width: auto;
+  height: 42px;
   transition: transform 0.18s ease;
+  transform-origin: left center;
 }
 
-.panel-app .pv3-service-card.has-badge:hover .pv3-service-badge {
-  transform: rotate(-4deg) scale(1.04);
+.panel-app .pv3-service-card.has-pill:hover .service-pill {
+  transform: scale(1.03);
 }
 
-.panel-app .pv3-service-card.has-badge .pv3-service-copy strong {
-  font-size: 15px;
-}
-
-.panel-app .pv3-service-card.has-badge .pv3-service-copy span {
+.panel-app .pv3-service-card.has-pill .pv3-service-copy span {
   font-size: 12.5px;
 }
 
-.panel-app .pv3-service-card.has-badge .pv3-service-status {
+.panel-app .pv3-service-card.has-pill .pv3-service-status {
   font-size: 12px;
 }
 

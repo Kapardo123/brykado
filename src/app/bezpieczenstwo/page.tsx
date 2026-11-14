@@ -63,7 +63,6 @@ export default function SecurityPage() {
             </ul>
           </div>
           <div className="feature-info-panel">
-            <div className="feature-info-panel-icon"><AlertTriangle size={24} /></div>
             <h3>Czego nie robimy</h3>
             <p>Nie przyznajemy niezależnej inspekcji, jeśli jej nie wykonano. Nie oznaczamy auta jako bezwypadkowego na podstawie zdjęć. Nie pokazujemy fikcyjnych opinii ani fałszywych odznak.</p>
             <p>Konto firmy może zostać zweryfikowane, ale to nie jest certyfikacja jej ofert ani gwarancja transakcji.</p>

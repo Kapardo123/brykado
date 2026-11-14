@@ -3,9 +3,7 @@ import Link from "next/link";
 import {
   ArrowRight,
   Check,
-  Info,
-  Sparkles,
-  Wallet,
+  Target,
 } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth";
 import { getSwapListings } from "@/lib/queries/listings";
@@ -66,7 +64,7 @@ export default async function SwapFeaturePage() {
               </div>
             </div>
             <div className="swap-feature-match">
-              <Sparkles size={15} />
+              <Target size={15} />
               <div><strong>Dopasowanie 86%</strong><span>Preferencje stron i wartości są blisko</span></div>
               <ArrowRight size={14} />
             </div>
@@ -85,10 +83,10 @@ export default async function SwapFeaturePage() {
             </div>
           </div>
           <div className="process-grid process-grid-4">
-            <div className="process-card"><span className="process-number">01</span><span className="process-icon"><SwapIcon size={21} /></span><h3>Włącz zamianę</h3><p>W swoim ogłoszeniu zaznacz, że jesteś otwarty na zamianę, i opisz preferowany samochód.</p></div>
-            <div className="process-card"><span className="process-number">02</span><span className="process-icon"><Sparkles size={21} /></span><h3>Znajdź dopasowanie</h3><p>System porównuje marki, nadwozia, roczniki, przebieg, wartości, dopłaty i odległość.</p></div>
-            <div className="process-card"><span className="process-number">03</span><span className="process-icon"><Wallet size={21} /></span><h3>Zaproponuj warunki</h3><p>Wybierasz swoje auto, auto drugiej strony, kierunek dopłaty i wysyłasz wiadomość.</p></div>
-            <div className="process-card"><span className="process-number">04</span><span className="process-icon"><Check size={21} /></span><h3>Ustalcie szczegóły</h3><p>Po akceptacji do rozmów umawiacie oględziny i finalizację. Platforma nie przenosi własności.</p></div>
+            <div className="process-card"><span className="process-number">01</span><h3>Włącz zamianę</h3><p>W swoim ogłoszeniu zaznacz, że jesteś otwarty na zamianę, i opisz preferowany samochód.</p></div>
+            <div className="process-card"><span className="process-number">02</span><h3>Znajdź dopasowanie</h3><p>System porównuje marki, nadwozia, roczniki, przebieg, wartości, dopłaty i odległość.</p></div>
+            <div className="process-card"><span className="process-number">03</span><h3>Zaproponuj warunki</h3><p>Wybierasz swoje auto, auto drugiej strony, kierunek dopłaty i wysyłasz wiadomość.</p></div>
+            <div className="process-card"><span className="process-number">04</span><h3>Ustalcie szczegóły</h3><p>Po akceptacji do rozmów umawiacie oględziny i finalizację. Platforma nie przenosi własności.</p></div>
           </div>
         </div>
       </section>
@@ -110,7 +108,6 @@ export default async function SwapFeaturePage() {
             </div>
           </div>
           <div className="feature-info-panel">
-            <div className="feature-info-panel-icon"><Info size={25} /></div>
             <h3>Dopłata jest propozycją</h3>
             <p>Nie ustalamy automatycznej wartości rynkowej. Sugerowana kwota wynika z cen ofertowych obu aut i może zostać zmieniona w rozmowie.</p>
             <p>Zaakceptowanie propozycji oznacza zgodę na dalsze rozmowy. Nie jest umową zamiany ani przeniesieniem własności.</p>

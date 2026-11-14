@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { SITE } from "@/lib/constants";
+import { ServicePill, type ServicePillTone } from "@/components/ui/service-pill";
 
 const columns: Array<{
   title: string;
-  links: Array<{ label: string; href: string; icon?: string }>;
+  links: Array<{ label: string; href: string; pill?: ServicePillTone }>;
 }> = [
   {
     title: "Kupowanie",
@@ -28,9 +29,9 @@ const columns: Array<{
   {
     title: "Systemy Brykado",
     links: [
-      { label: "Brykado Deal", href: "/deal", icon: "/brand/icons/deal.svg" },
-      { label: "Brykado Proof", href: "/proof", icon: "/brand/icons/proof.svg" },
-      { label: "Brykado Swap", href: "/swap", icon: "/brand/icons/swap.svg" },
+      { label: "Brykado Deal", href: "/deal", pill: "deal" },
+      { label: "Brykado Proof", href: "/proof", pill: "proof" },
+      { label: "Brykado Swap", href: "/swap", pill: "swap" },
       { label: "Pomoc i FAQ", href: "/pomoc" },
     ],
   },
@@ -62,12 +63,9 @@ export function Footer() {
                 <Link
                   key={link.href + link.label}
                   href={link.href}
-                  className={link.icon ? "footer-link-with-icon" : undefined}
+                  className={link.pill ? "footer-link-pill" : undefined}
                 >
-                  {link.icon ? (
-                    <img src={link.icon} alt="" width={14} height={14} />
-                  ) : null}
-                  {link.label}
+                  {link.pill ? <ServicePill service={link.pill} height={32} /> : link.label}
                 </Link>
               ))}
             </div>

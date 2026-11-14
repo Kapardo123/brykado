@@ -5,11 +5,7 @@ import {
   Camera,
   Check,
   CircleAlert,
-  FileText,
-  Info,
   Play,
-  Sparkles,
-  TriangleAlert,
   Video,
 } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth";
@@ -29,31 +25,26 @@ export const metadata: Metadata = {
 const stages = [
   {
     title: "Nadwozie",
-    icon: Camera,
     items: ["Przód, tył i oba boki", "Dach, felgi, opony"],
     description: "Spójny zestaw ujęć z zewnątrz pokazuje auto tak, jak wygląda w rzeczywistości.",
   },
   {
     title: "Wnętrze",
-    icon: Sparkles,
     items: ["Deska i kierownica", "Fotele, kanapa, bagażnik", "Stan licznika"],
     description: "Wnętrze często zdradza więcej o eksploatacji niż sam lakier.",
   },
   {
     title: "Stan techniczny",
-    icon: FileText,
     items: ["Komora silnika", "Uruchomienie i wskaźniki", "Dokumenty serwisowe"],
     description: "Możesz pokazać działanie wybranych funkcji. Dokumenty mogą pozostać prywatne.",
   },
   {
     title: "Wady i uszkodzenia",
-    icon: TriangleAlert,
     items: ["Interaktywne wskazanie na sylwetce", "Rodzaj i waga wady", "Zdjęcie miejsca"],
     description: "Uczciwe wskazanie rys i usterek jest częścią wiarygodnej prezentacji.",
   },
   {
     title: "Filmy",
-    icon: Video,
     items: ["Auto z zewnątrz", "Wnętrze", "Uruchomienie silnika"],
     description: "Krótkie nagrania pozwalają usłyszeć silnik i zobaczyć auto w ruchu.",
   },
@@ -120,12 +111,10 @@ export default async function ProofFeaturePage() {
           </div>
           <div className="proof-process">
             {stages.map((stage, index) => {
-              const Icon = stage.icon;
               return (
                 <div className="proof-process-card" key={stage.title}>
                   <div className="proof-process-top">
                     <span className="proof-process-number">{String(index + 1).padStart(2, "0")}</span>
-                    <span className="proof-process-icon"><Icon size={20} /></span>
                   </div>
                   <h3>{stage.title}</h3>
                   <p>{stage.description}</p>
@@ -142,7 +131,6 @@ export default async function ProofFeaturePage() {
       <section className="section section-alt">
         <div className="container feature-split">
           <div className="feature-info-panel">
-            <div className="feature-info-panel-icon"><Info size={24} /></div>
             <h3>Czego Proof nie oznacza</h3>
             <p>Nie jest badaniem technicznym, certyfikacją ani niezależną inspekcją. Nie potwierdza bezwypadkowości. Nie jest gwarancją stanu pojazdu.</p>
             <p>Materiały są dodawane przez sprzedającego. Kompletność odnosi się do wymaganych materiałów, a nie do sprawności samochodu.</p>

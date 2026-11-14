@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeftRight, ArrowRight, Clock3, Plus, Sparkles, Wallet } from "lucide-react";
+import { ArrowLeftRight, ArrowRight, Clock3, Plus, Target, Wallet } from "lucide-react";
 import { requireUser } from "@/lib/auth";
 import { getMySwapListings, getSwapProposalsForUser, getSwapMatchesForUser } from "@/lib/queries/swap";
 import { Badge } from "@/components/ui/badge";
@@ -60,7 +60,7 @@ export default async function SwapCenterPage({
         actions={
           <>
             <Link href="/panel/swap/dopasowania" className="btn btn-primary">
-              <Sparkles size={15} /> Dopasowania
+              <Target size={15} /> Dopasowania
             </Link>
             <Link href="/zamiana" className="btn btn-outline">
               <ArrowLeftRight size={15} /> Przeglądaj zamiany

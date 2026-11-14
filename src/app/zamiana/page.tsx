@@ -4,12 +4,11 @@ import {
   ArrowRight,
   Check,
   SearchX,
-  Sparkles,
+  Target,
   Wallet,
 } from "lucide-react";
 import { ListingCard } from "@/components/listing-card";
 import { SwapSearch } from "@/components/swap/swap-search";
-import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
 import { SwapIcon } from "@/components/ui/service-icon";
 import { getCurrentUser } from "@/lib/auth";
@@ -21,6 +20,7 @@ import {
 import { getSwapMatchesForUser, getMySwapListings } from "@/lib/queries/swap";
 import { formatPrice } from "@/lib/format";
 import type { SwapMatch } from "@/lib/types";
+import { ServicePill } from "@/components/ui/service-pill";
 
 export const metadata: Metadata = {
   title: "Zamień samochód na inny",
@@ -63,7 +63,7 @@ export default async function SwapPage({
       <section className="swap-hero">
         <div className="container swap-hero-inner">
           <div className="swap-hero-copy">
-            <Badge tone="swap"><SwapIcon size={12} /> Brykado Swap</Badge>
+            <ServicePill service="swap" height={46} className="swap-hero-pill" />
             <h1>Zamień samochód na inny</h1>
             <p>
               Nie musisz najpierw sprzedawać. Znajdź auto, którego właściciel jest
@@ -86,7 +86,7 @@ export default async function SwapPage({
               <span>Nowy wybór</span>
             </div>
             <div className="swap-hero-note">
-              <Sparkles size={13} /> Dopasowania według preferencji
+              <Target size={13} /> Dopasowania według preferencji
             </div>
           </div>
         </div>
@@ -185,7 +185,7 @@ export default async function SwapPage({
             </div>
             {mySwapListings.length ? (
               <Link href="/panel/swap/dopasowania" className="btn btn-outline btn-sm">
-                <Sparkles size={14} /> Moje dopasowania
+                <Target size={14} /> Moje dopasowania
               </Link>
             ) : viewer ? (
               <Link href="/panel/ogloszenia" className="btn btn-outline btn-sm">

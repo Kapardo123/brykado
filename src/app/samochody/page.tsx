@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, ChevronRight, SearchX, Sparkles } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronRight, SearchX, TextSearch } from "lucide-react";
 import { CatalogFilters } from "@/components/catalog/catalog-filters";
 import { SaveSearchButton } from "@/components/catalog/save-search-button";
 import { SortSelect } from "@/components/catalog/sort-select";
@@ -249,7 +249,7 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
           </div>
         </div>
         <form action="/szukaj" method="get" className="smart-search-bar">
-          <span className="smart-search-icon"><Sparkles size={18} /></span>
+          <span className="smart-search-icon"><TextSearch size={18} /></span>
           <div className="smart-search-copy">
             <label htmlFor="smart-search-query">Opisz, czego szukasz</label>
             <input
@@ -264,7 +264,7 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
 
         {raw.smart === "1" ? (
           <div className="smart-result-note">
-            <Sparkles size={15} />
+            <TextSearch size={15} />
             <span>
               Wyniki na podstawie opisu{typeof raw.opis === "string" ? `: „${raw.opis}”` : ""}.
               Możesz doprecyzować filtry po lewej stronie.

@@ -22,6 +22,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { ListingGallery } from "@/components/listing/listing-gallery";
 import { ListingMap } from "@/components/listing/listing-map";
 import { ListingActions } from "@/components/listing/listing-actions";
+import { ServicePill } from "@/components/ui/service-pill";
 import { ShareButton } from "@/components/listing/share-button";
 import { FavoriteButton } from "@/components/favorite-button";
 import { ProofPublic } from "@/components/listing/proof-public";
@@ -352,19 +353,19 @@ export default async function ListingPage({ params }: { params: Promise<PagePara
             <div className="listing-badges">
               {listing.is_featured === 1 ? <Badge tone="mint">Wyróżnione</Badge> : null}
               {listing.deal_enabled === 1 ? (
-                <Badge tone="deal">
-                  <img src="/brand/icons/deal.svg" alt="" width={13} height={13} className="badge-brand-icon" /> Brykado Deal
-                </Badge>
+                <a href="#listing-actions" className="listing-service-pill" title="Możesz zaproponować własną cenę">
+                  <ServicePill service="deal" height={34} />
+                </a>
               ) : null}
               {listing.proof_media_count && listing.proof_media_count > 0 ? (
-                <Badge tone="proof">
-                  <img src="/brand/icons/proof.svg" alt="" width={13} height={13} className="badge-brand-icon" /> Brykado Proof
-                </Badge>
+                <a href="#proof" className="listing-service-pill" title="Sprzedający dodał dokumentację stanu">
+                  <ServicePill service="proof" height={34} />
+                </a>
               ) : null}
               {listing.swap_available === 1 ? (
-                <Badge tone="swap">
-                  <img src="/brand/icons/swap.svg" alt="" width={13} height={13} className="badge-brand-icon" /> Brykado Swap
-                </Badge>
+                <a href="#listing-actions" className="listing-service-pill" title="Sprzedający rozważy zamianę">
+                  <ServicePill service="swap" height={34} />
+                </a>
               ) : null}
             </div>
             <h1>{shortTitle}</h1>
@@ -407,7 +408,7 @@ export default async function ListingPage({ params }: { params: Promise<PagePara
             <a href="#proof">Brykado Proof</a>
           </nav>
 
-          <aside className="listing-sticky">
+          <aside className="listing-sticky" id="listing-actions">
             <ListingActions
               listingId={listing.id}
               title={title}
