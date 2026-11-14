@@ -3,7 +3,10 @@ import { countUnreadMessages } from "@/lib/queries/messages";
 import { countUnreadNotifications } from "@/lib/queries/user";
 import { countDealsAwaitingUser } from "@/lib/queries/deal";
 import { countSwapsAwaitingUser } from "@/lib/queries/swap";
+import { countProofsAwaitingUser } from "@/lib/queries/proof";
 import { PanelShell } from "@/components/panel/panel-shell";
+import "../styles/panel-v2.css";
+import "../styles/panel-v3.css";
 
 export default async function PanelLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser("/panel");
@@ -12,6 +15,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
   const unreadNotifications = countUnreadNotifications(user.id);
   const dealAttention = countDealsAwaitingUser(user.id);
   const swapAttention = countSwapsAwaitingUser(user.id);
+  const proofAttention = countProofsAwaitingUser(user.id);
   const initials = user.display_name
     .split(/\s+/)
     .slice(0, 2)
@@ -32,6 +36,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
       unreadNotifications={unreadNotifications}
       dealAttention={dealAttention}
       swapAttention={swapAttention}
+      proofAttention={proofAttention}
     >
       {children}
     </PanelShell>

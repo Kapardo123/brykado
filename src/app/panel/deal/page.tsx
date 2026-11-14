@@ -1,14 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Clock3, HandCoins, Inbox, Sparkles } from "lucide-react";
+import { ArrowRight, CheckCircle2, Clock3, HandCoins, Inbox } from "lucide-react";
 import { requireUser } from "@/lib/auth";
 import { getDealsForUser } from "@/lib/queries/deal";
 import { getListingCards } from "@/lib/queries/listings";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
+import { DealIcon } from "@/components/ui/service-icon";
+import { ServiceCenterHeader } from "@/components/panel/service-center-header";
+import { ServiceStats } from "@/components/panel/service-stats";
 import { DEAL_STATUS_LABELS } from "@/lib/constants";
 import { DEAL_TONE } from "@/lib/status";
-import { formatDateTime, formatPrice, formatRelative } from "@/lib/format";
+import { formatDateTime, formatPrice, formatRelative, pluralize } from "@/lib/format";
 
 export const metadata: Metadata = {
   title: "Brykado Deal",
@@ -38,40 +41,47 @@ export default async function DealCenterPage({
   const featuredDeals = getListingCards({ limit: 1, viewerId: user.id, where: "l.status='active' AND l.deal_enabled=1" });
 
   return (
-    <>
-      <div className="panel-page-head">
-        <div>
-          <h1>Brykado Deal</h1>
-          <p>Odpowiadaj na propozycje i kontroferty. Każda zmiana jest zapisana dla obu stron.</p>
-        </div>
-        <div className="panel-page-actions">
-          <Link href="/samochody?deal=1" className="btn btn-primary">
-            <HandCoins size={15} /> Oferty do negocjacji
-          </Link>
-        </div>
-      </div>
+    <div className="pv3-service-page tone-deal">
+      <ServiceCenterHeader
+        tone="deal"
+        icon={<DealIcon size={23} />}
+        title="Brykado Deal"
+        description="Odpowiadaj na propozycje i kontroferty. Każda zmiana jest zapisana dla obu stron."
+        actions={
+          <>
+            <Link href="/samochody?deal=1" className="btn btn-primary">
+              <HandCoins size={15} /> Oferty do negocjacji
+            </Link>
+            <Link href="/panel/ogloszenia" className="btn btn-outline">
+              Ustawienia ogłoszeń
+            </Link>
+          </>
+        }
+      />
 
-      {allDeals.length ? (
-        <div className="deal-summary-grid">
-          <div className="deal-summary-card">
-            <span className="deal-summary-icon"><HandCoins size={17} /></span>
-            <strong>{activeDeals.length}</strong>
-            <span>aktywnych negocjacji</span>
-          </div>
-          <div className="deal-summary-card">
-            <span className="deal-summary-icon"><Inbox size={17} /></span>
-            <strong>{waitingForYou.length}</strong>
-            <span>czeka na Twoją odpowiedź</span>
-          </div>
-          <div className="deal-summary-card">
-            <span className="deal-summary-icon"><Sparkles size={17} /></span>
-            <strong>{accepted.length}</strong>
-            <span>porozumień</span>
-          </div>
-        </div>
-      ) : null}
+      <ServiceStats
+        tone="deal"
+        items={[
+          {
+            icon: <HandCoins size={17} />,
+            value: activeDeals.length,
+            label: pluralize(activeDeals.length, "aktywna negocjacja", "aktywne negocjacje", "aktywnych negocjacji"),
+          },
+          {
+            icon: <Inbox size={17} />,
+            value: waitingForYou.length,
+            label: pluralize(waitingForYou.length, "negocjacja do odpowiedzi", "negocjacje do odpowiedzi", "negocjacji do odpowiedzi"),
+            href: "/panel/deal?zakladka=incoming",
+          },
+          {
+            icon: <CheckCircle2 size={17} />,
+            value: accepted.length,
+            label: pluralize(accepted.length, "porozumienie", "porozumienia", "porozumień"),
+          },
+        ]}
+      />
 
-      <div className="panel-toolbar">
+      <div className="panel-toolbar pv3-service-toolbar">
         <div className="panel-tabs">
           <Link href="/panel/deal?zakladka=incoming" className={`panel-tab${tab === "incoming" ? " active" : ""}`}>
             Otrzymane <span className="pill">{incoming.length}</span>
@@ -93,9 +103,7 @@ export default async function DealCenterPage({
             const statusLabel =
               iAmSeller && ["sent", "viewed"].includes(deal.status)
                 ? "Nowa propozycja"
-                : deal.status === "countered"
-                  ? "Kontroferta"
-                  : DEAL_STATUS_LABELS[deal.status] || deal.status;
+                : deal.status === "countered" ? "Kontroferta" : DEAL_STATUS_LABELS[deal.status] || deal.status;
             return (
               <article className="deal-list-card" key={deal.id}>
                 {deal.listing_image ? (
@@ -105,9 +113,7 @@ export default async function DealCenterPage({
                 )}
                 <div className="deal-list-main">
                   <div className="cluster">
-                    <Badge tone={dealTone(deal.status)}>
-                      {statusLabel}
-                    </Badge>
+                    <Badge tone={dealTone(deal.status)}>{statusLabel}</Badge>
                     <span className="tiny muted">{iAmSeller ? "Otrzymana" : "Wysłana"} · {deal.other_user_name}</span>
                   </div>
                   <strong>{deal.listing_brand} {deal.listing_model}</strong>
@@ -134,20 +140,27 @@ export default async function DealCenterPage({
           compact
           icon={<HandCoins size={24} />}
           title={tab === "closed" ? "Brak zakończonych negocjacji" : tab === "outgoing" ? "Nie wysłałeś jeszcze propozycji" : "Brak otrzymanych propozycji"}
-          description={tab === "closed" ? "Zakończone negocjacje pozostaną tutaj dostępne w historii." : "Otwórz ogłoszenie oznaczone jako Brykado Deal i zaproponuj cenę. Sprzedający może odpowiedzieć kontrofertą."}
+          description={tab === "closed" ? "Zakończone negocjacje pozostaną tutaj w historii." : "Otwórz ogłoszenie oznaczone jako Brykado Deal i zaproponuj cenę. Sprzedający może odpowiedzieć kontrofertą."}
+          context={
+            <div className="pv2-empty-context">
+              <span>Wysłane: {outgoing.length} · Zakończone: {closed.length}</span>
+              <span className="pv2-empty-links">
+                {outgoing.length ? <Link href="/panel/deal?zakladka=outgoing">Zobacz wysłane</Link> : null}
+                {closed.length ? <Link href="/panel/deal?zakladka=closed">Zobacz zakończone</Link> : null}
+              </span>
+            </div>
+          }
           action={{ href: "/samochody?deal=1", label: "Zobacz auta do negocjacji" }}
         />
       )}
 
       {!allDeals.length && featuredDeals.length ? (
-        <div className="panel-cta-banner">
-          <div>
-            <h3>Sprzedajesz? Włącz Brykado Deal</h3>
-            <p>Pozwól kupującym złożyć konkretną propozycję, zachowując kontrolę nad każdą decyzją.</p>
-          </div>
-          <Link href="/panel/ogloszenia" className="btn btn-dark btn-sm">Ustawienia ogłoszeń <ArrowRight size={14} /></Link>
+        <div className="pv2-note pv3-service-note">
+          <HandCoins size={15} />
+          <span>Możesz włączyć Brykado Deal w swoim ogłoszeniu, żeby kupujący składali konkretne propozycje ceny.</span>
+          <Link href="/panel/ogloszenia" className="pv2-note-link">Ustawienia ogłoszeń <ArrowRight size={13} /></Link>
         </div>
       ) : null}
-    </>
+    </div>
   );
 }

@@ -14,9 +14,11 @@ import type { Listing } from "@/lib/types";
 export function ListingCard({
   listing,
   priority = false,
+  showFeaturedBadge = true,
 }: {
   listing: Listing;
   priority?: boolean;
+  showFeaturedBadge?: boolean;
 }) {
   const title = `${listing.brand} ${listing.model}`;
   const category = CATEGORY_LABEL[listing.vehicle_category as keyof typeof CATEGORY_LABEL] || "Osobowe";
@@ -91,7 +93,7 @@ export function ListingCard({
       <div className="car-card-body">
         <div className="car-card-kicker">
           <span>{formatRelative(listing.published_at)}</span>
-          {listing.is_featured === 1 ? <Badge tone="mint">Wyróżnione</Badge> : null}
+          {listing.is_featured === 1 && showFeaturedBadge ? <Badge tone="mint">Wyróżnione</Badge> : null}
         </div>
         <h3 className="car-card-title">
           <Link href={href}>{title}</Link>

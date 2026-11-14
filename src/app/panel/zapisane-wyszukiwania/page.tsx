@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Bell, BellOff, Bookmark, Search, Trash2 } from "lucide-react";
 import { requireUser } from "@/lib/auth";
 import { getSavedSearches } from "@/lib/queries/user";
+import { getPlatformStats } from "@/lib/queries/listings";
 import { deleteSavedSearchAction, toggleSavedSearchNotifyAction } from "@/lib/actions/listings";
 import { ConfirmSubmitButton } from "@/components/ui/confirm-submit-button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -50,6 +51,7 @@ export default async function SavedSearchesPage({
   const user = await requireUser("/panel/zapisane-wyszukiwania");
   const params = await searchParams;
   const searches = getSavedSearches(user.id);
+  const platform = getPlatformStats();
 
   return (
     <>
@@ -107,6 +109,11 @@ export default async function SavedSearchesPage({
           icon={<Bookmark size={24} />}
           title="Nie masz zapisanych wyszukiwań"
           description="Ustaw filtry w katalogu i kliknij „Zapisz wyszukiwanie”. Możesz włączyć powiadomienia o nowych ofertach pasujących do kryteriów."
+          context={
+            <div className="pv2-empty-context">
+              <span>W katalogu jest {platform?.active ?? 0} aktywnych ogłoszeń. Zapisz filtry, żeby wracać do nich jednym kliknięciem.</span>
+            </div>
+          }
           action={{ href: "/samochody", label: "Przejdź do katalogu" }}
         />
       )}

@@ -21,9 +21,11 @@ import {
   CATEGORY_FEATURES,
   CATEGORY_FUEL_TYPES,
   CATEGORY_TRANSMISSIONS,
+  CABIN_TYPES,
   COLORS,
   COUNTRIES,
   DRIVE_TYPES,
+  EURO_STANDARDS,
   SERVICE_HISTORY,
   VEHICLE_CONDITIONS,
   VEHICLE_FEATURES,
@@ -63,6 +65,7 @@ export function CatalogFilters({ filters, brands, models, cities }: Props) {
     ? CATEGORY_TRANSMISSIONS[category]
     : ALL_TRANSMISSIONS;
   const driveTypes = filters.kategoria ? CATEGORY_DRIVE_TYPES[category] : DRIVE_TYPES;
+  const showCommercial = ["van", "truck", "bus", "trailer", "agricultural", "construction"].includes(filters.kategoria || "");
 
   const selectedBrand = categoryBrands.find((item) => item.name === brand);
   const availableModels = selectedBrand
@@ -331,6 +334,43 @@ export function CatalogFilters({ filters, brands, models, cities }: Props) {
                     {[2, 4, 5, 6, 7, 8, 9].map((value) => <option key={value} value={value}>{value}</option>)}
                   </select>
                 </div>
+                {showCommercial ? (
+                  <>
+                    <div className="field">
+                      <label htmlFor="filter-dmc">DMC do (kg)</label>
+                      <input id="filter-dmc" name="dmc_do" type="number" min="0" className="input" defaultValue={filters.dmc_do ?? ""} placeholder="np. 3500" />
+                    </div>
+                    <div className="field">
+                      <label htmlFor="filter-ladownosc">Ładowność od (kg)</label>
+                      <input id="filter-ladownosc" name="ladownosc_od" type="number" min="0" className="input" defaultValue={filters.ladownosc_od ?? ""} placeholder="np. 1000" />
+                    </div>
+                    <div className="field">
+                      <label htmlFor="filter-osie">Liczba osi od</label>
+                      <select id="filter-osie" name="osie_od" className="select" defaultValue={filters.osie_od ?? ""}>
+                        <option value="">Wszystkie</option>
+                        {[2, 3, 4, 5].map((value) => <option key={value} value={value}>{value}+</option>)}
+                      </select>
+                    </div>
+                    <div className="field">
+                      <label htmlFor="filter-euro">Norma Euro</label>
+                      <select id="filter-euro" name="euro" className="select" defaultValue={filters.euro || ""}>
+                        <option value="">Wszystkie</option>
+                        {EURO_STANDARDS.map((value) => <option key={value} value={value}>{value}</option>)}
+                      </select>
+                    </div>
+                    <div className="field">
+                      <label htmlFor="filter-kabina">Kabina</label>
+                      <select id="filter-kabina" name="kabina" className="select" defaultValue={filters.kabina || ""}>
+                        <option value="">Wszystkie</option>
+                        {CABIN_TYPES.map((value) => <option key={value} value={value}>{value}</option>)}
+                      </select>
+                    </div>
+                    <div className="field">
+                      <label htmlFor="filter-motogodziny">Motogodziny do</label>
+                      <input id="filter-motogodziny" name="motogodziny_do" type="number" min="0" className="input" defaultValue={filters.motogodziny_do ?? ""} placeholder="np. 5000" />
+                    </div>
+                  </>
+                ) : null}
                 <div className="field">
                   <label htmlFor="filter-kolor">Kolor</label>
                   <select id="filter-kolor" name="kolor" className="select" defaultValue={filters.kolor || ""}>

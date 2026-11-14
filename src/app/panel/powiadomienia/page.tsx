@@ -7,8 +7,8 @@ import {
   CheckCheck,
   HandCoins,
   MessageCircle,
+  Bookmark,
   ShieldCheck,
-  Sparkles,
   TriangleAlert,
 } from "lucide-react";
 import { requireUser } from "@/lib/auth";
@@ -27,7 +27,7 @@ function iconFor(type: string) {
   if (type.startsWith("message")) return <MessageCircle size={17} />;
   if (type.startsWith("proof")) return <ShieldCheck size={17} />;
   if (type.startsWith("moderation") || type.startsWith("report")) return <TriangleAlert size={17} />;
-  if (type.startsWith("saved")) return <Sparkles size={17} />;
+  if (type.startsWith("saved")) return <Bookmark size={17} />;
   return <Bell size={17} />;
 }
 

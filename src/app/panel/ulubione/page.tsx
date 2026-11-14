@@ -40,6 +40,11 @@ export default async function FavoritesPage() {
           icon={<Heart size={25} />}
           title="Nie masz jeszcze ulubionych samochodów"
           description="Kliknij serce na karcie lub stronie ogłoszenia, aby zapisać auto. Wróć do niego później i sprawdź, czy pojawiło się w negocjacjach lub zamianie."
+          context={
+            <div className="pv2-empty-context">
+              <span>{recentlyViewed.length ? `Ostatnio oglądałeś ${recentlyViewed.length} aut — są poniżej.` : "Oglądane auta pojawią się poniżej, gdy zaczniesz przeglądać katalog."}</span>
+            </div>
+          }
           action={{ href: "/samochody", label: "Przeglądaj samochody" }}
         />
       )}

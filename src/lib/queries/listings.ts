@@ -79,6 +79,12 @@ export function parseListingFilters(source: Record<string, string | string[] | u
     naped: single("naped"),
     pojemnosc_od: numeric(single("pojemnosc_od")),
     pojemnosc_do: numeric(single("pojemnosc_do")),
+    dmc_do: numeric(single("dmc_do")),
+    ladownosc_od: numeric(single("ladownosc_od")),
+    osie_od: numeric(single("osie_od")),
+    euro: single("euro"),
+    kabina: single("kabina"),
+    motogodziny_do: numeric(single("motogodziny_do")),
     drzwi: numeric(single("drzwi")),
     miejsca: numeric(single("miejsca")),
     kolor: single("kolor"),
@@ -142,11 +148,12 @@ function buildSearchSql(filters: ListingFilters): { where: string; params: SqlPa
     params.push(filters.rok_do);
   }
   if (filters.przebieg_od !== undefined) {
-    conditions.push("l.mileage >= ?");
+    // 0 oznacza „brak danych" (przyczepy, maszyny), a nie zerowy przebieg.
+    conditions.push("l.mileage > 0 AND l.mileage >= ?");
     params.push(filters.przebieg_od);
   }
   if (filters.przebieg_do !== undefined) {
-    conditions.push("l.mileage <= ?");
+    conditions.push("l.mileage > 0 AND l.mileage <= ?");
     params.push(filters.przebieg_do);
   }
   if (filters.nadwozie) {
@@ -180,6 +187,30 @@ function buildSearchSql(filters: ListingFilters): { where: string; params: SqlPa
   if (filters.pojemnosc_do !== undefined) {
     conditions.push("l.engine_cc <= ?");
     params.push(filters.pojemnosc_do);
+  }
+  if (filters.dmc_do !== undefined) {
+    conditions.push("l.gross_weight_kg IS NOT NULL AND l.gross_weight_kg <= ?");
+    params.push(filters.dmc_do);
+  }
+  if (filters.ladownosc_od !== undefined) {
+    conditions.push("l.payload_kg IS NOT NULL AND l.payload_kg >= ?");
+    params.push(filters.ladownosc_od);
+  }
+  if (filters.osie_od !== undefined) {
+    conditions.push("l.axles IS NOT NULL AND l.axles >= ?");
+    params.push(filters.osie_od);
+  }
+  if (filters.euro) {
+    conditions.push("l.euro_standard = ?");
+    params.push(filters.euro);
+  }
+  if (filters.kabina) {
+    conditions.push("l.cabin_type = ?");
+    params.push(filters.kabina);
+  }
+  if (filters.motogodziny_do !== undefined) {
+    conditions.push("l.operating_hours IS NOT NULL AND l.operating_hours <= ?");
+    params.push(filters.motogodziny_do);
   }
   if (filters.drzwi !== undefined) {
     conditions.push("l.doors = ?");
@@ -283,7 +314,7 @@ function orderBy(sort: string | undefined): string {
     case "cena-malejaco":
       return "l.price DESC, l.id DESC";
     case "przebieg-rosnaco":
-      return "l.mileage ASC, l.id DESC";
+      return "CASE WHEN l.mileage > 0 THEN l.mileage ELSE 999999999 END ASC, l.id DESC";
     case "rocznik-malejaco":
       return "l.year DESC, l.id DESC";
     default:

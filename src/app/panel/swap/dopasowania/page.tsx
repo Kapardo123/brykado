@@ -8,7 +8,6 @@ import {
   MapPin,
   Settings2,
   ShieldCheck,
-  Sparkles,
   Wallet,
 } from "lucide-react";
 import { requireUser } from "@/lib/auth";
@@ -98,7 +97,7 @@ export default async function SwapMatchesPage({
           {matches.length ? (
             <>
               <div className="swap-match-explainer">
-                <Sparkles size={16} />
+                <Info size={16} />
                 <p>
                   Wynik to wskazówka oparta na zgodności preferencji, budżecie dopłaty,
                   odległości i podobieństwie auta. Nie jest wyceną ani gwarancją akceptacji.
@@ -170,6 +169,11 @@ export default async function SwapMatchesPage({
               icon={<ArrowLeftRight size={24} />}
               title="Brak dopasowań do obecnych preferencji"
               description="Możesz rozszerzyć zakres roczników, budżet, odległość lub zaznaczyć „Rozważę każdą ciekawą propozycję” w preferencjach zamiany."
+              context={
+                <div className="pv2-empty-context">
+                  <span>Twoje auta z włączoną zamianą: {myListings.length}. Wybrane: {selected ? `${selected.brand} ${selected.model}` : "brak"}.</span>
+                </div>
+              }
               action={{ href: selected ? `/panel/ogloszenia/${selected.id}/edytuj` : "/panel/ogloszenia", label: "Zmień preferencje" }}
               secondaryAction={{ href: "/zamiana", label: "Przeglądaj wszystkie zamiany" }}
             />

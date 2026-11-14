@@ -1,17 +1,14 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ExternalLink, Info } from "lucide-react";
+import { Info } from "lucide-react";
 import { requireUser, getUserBusiness } from "@/lib/auth";
 import { getCatalogFacets, getListingForOwner, getListingMedia } from "@/lib/queries/listings";
 import { getSwapPreference } from "@/lib/services/swap";
 import { getDb } from "@/lib/db";
 import { safeJsonParse } from "@/lib/db/helpers";
-import { ListingWizard, type EditingListing, type WizardValues } from "@/components/panel/listing-wizard";
+import { ListingCreator } from "@/components/creator/listing-creator";
+import type { CreatorValues } from "@/lib/creator-data";
 import { EmptyState } from "@/components/ui/empty-state";
-import { Badge } from "@/components/ui/badge";
-import { LISTING_STATUS_META } from "@/lib/status";
-import { formatPrice } from "@/lib/format";
 
 export const metadata: Metadata = {
   title: "Edytuj ogłoszenie",
@@ -46,9 +43,8 @@ export default async function EditListingPage({
   const media = getListingMedia(listing.id).filter((item) => item.kind === "image");
   const swap = getSwapPreference(getDb(), listing.id);
   const facets = getCatalogFacets();
-  const status = LISTING_STATUS_META[listing.status] || LISTING_STATUS_META.draft;
 
-  const values: WizardValues = {
+  const values: CreatorValues = {
     category: listing.vehicle_category || "car",
     brand: listing.brand,
     model: listing.model,
@@ -108,46 +104,34 @@ export default async function EditListingPage({
     swapDistance: swap?.max_distance_km == null ? "" : String(swap.max_distance_km),
   };
 
-  const initial: EditingListing = {
-    listingId: listing.id,
-    values,
-    media: media.map((item) => ({ id: item.id, url: item.url, kind: item.kind })),
-  };
-
   return (
-    <>
-      <div className="panel-page-head">
-        <div>
-          <div className="cluster">
-            <Badge tone={status.tone}>{status.label}</Badge>
-            <span className="tiny muted">ID: {listing.public_id}</span>
-          </div>
-          <h1>Edytuj: {listing.brand} {listing.model}</h1>
-          <p>Zmiany zapisują się na koncie. Publikacja i edycja są bezpłatne.</p>
-        </div>
-        <div className="panel-page-actions">
-          <span className="panel-price">{formatPrice(listing.price)}</span>
-          {listing.status === "active" ? (
-            <Link href={`/samochody/${listing.slug}`} className="btn btn-outline">
-              <ExternalLink size={14} /> Podgląd
-            </Link>
-          ) : null}
-        </div>
+    <div className="creator-standalone">
+      <div className="creator-page">
+        <ListingCreator
+          mode="edit"
+          initial={{
+            id: listing.id,
+            values,
+            media: media.map((item) => ({ id: item.id, url: item.url, kind: "image" as const })),
+            status: listing.status,
+            slug: listing.slug,
+          }}
+          initialNotice={
+            query.skopiowano === "1"
+              ? "Utworzono kopię ogłoszenia jako wersję roboczą. Sprawdź dane i zapisz, gdy będzie gotowa."
+              : query.zapisano === "1"
+                ? "Zmiany zostały zapisane."
+                : undefined
+          }
+          brands={facets.catalogBrands.map(({ id: brandId, category, name }) => ({
+            id: brandId,
+            category,
+            name,
+          }))}
+          hasBusiness={Boolean(business)}
+          hasPhone={Boolean(user.phone)}
+        />
       </div>
-      {query.zapisano === "1" ? (
-        <div className="alert alert-success panel-alert">Zmiany zostały zapisane.</div>
-      ) : null}
-      {query.skopiowano === "1" ? (
-        <div className="alert alert-info panel-alert">
-          Utworzono kopię ogłoszenia jako wersję roboczą. Sprawdź dane i opublikuj, gdy będzie gotowa.
-        </div>
-      ) : null}
-      <ListingWizard
-        brands={facets.catalogBrands.map(({ id, category, name }) => ({ id, category, name }))}
-        models={facets.catalogModels.map(({ id, brand_id, name }) => ({ id, brand_id, name }))}
-        initial={initial}
-        hasBusiness={Boolean(business)}
-      />
-    </>
+    </div>
   );
 }

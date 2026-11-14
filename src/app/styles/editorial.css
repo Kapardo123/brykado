@@ -195,7 +195,7 @@ h5 {
   margin-left: 5px;
   padding-inline: 18px;
   border-radius: 999px;
-  font-size: 12.5px;
+  font-size: 13px;
 }
 
 .header-cta-mobile {
@@ -213,13 +213,13 @@ h5 {
   background: var(--mint);
   color: #041008;
   font-family: var(--font-display);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 800;
 }
 
 .user-menu-name {
   font-family: var(--font-body);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 650;
   letter-spacing: -0.01em;
   text-transform: none;
@@ -242,7 +242,7 @@ h5 {
   border: 1px solid transparent;
   border-radius: 999px;
   font-family: var(--font-body);
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: -0.005em;
   text-transform: none;
@@ -314,7 +314,7 @@ h5 {
 .btn-ghost {
   color: var(--muted);
   font-family: var(--font-body);
-  font-size: 12px;
+  font-size: 13px;
   letter-spacing: 0;
   text-transform: none;
 }
@@ -322,7 +322,7 @@ h5 {
 .btn-sm {
   min-height: 38px;
   padding-inline: 15px;
-  font-size: 11.5px;
+  font-size: 13px;
 }
 
 .btn-lg {
@@ -340,7 +340,7 @@ h5 {
   align-items: center;
   gap: 7px;
   color: var(--mint-strong);
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 700;
 }
 
@@ -399,7 +399,7 @@ h5 {
 .field-label {
   color: var(--muted);
   font-family: var(--font-body);
-  font-size: 11.5px;
+  font-size: 13px;
   font-weight: 650;
   letter-spacing: 0;
   text-transform: none;
@@ -414,7 +414,7 @@ h5 {
   top: 50%;
   right: 12px;
   color: var(--muted-2);
-  font-size: 11px;
+  font-size: 13px;
   transform: translateY(-50%);
   pointer-events: none;
 }
@@ -428,7 +428,7 @@ h5 {
   padding: 3px 9px;
   border-radius: 999px;
   font-family: var(--font-body);
-  font-size: 9.5px;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.01em;
   text-transform: none;
@@ -467,7 +467,7 @@ h5 {
 .pill {
   border-radius: 999px;
   font-family: var(--font-body);
-  font-size: 9px;
+  font-size: 13px;
   font-weight: 700;
 }
 
@@ -535,7 +535,8 @@ h5 {
 
 .hero {
   position: relative;
-  overflow: hidden;
+  z-index: 2;
+  overflow: visible;
   border-bottom: 1px solid var(--border);
   background: var(--ink);
   color: #f4fff7;
@@ -551,7 +552,7 @@ h5 {
   filter: saturate(0.88) contrast(1.03) brightness(0.94);
   opacity: 0.95;
   clip-path: none;
-  transform: scale(1.015);
+  transform: none;
 }
 
 .hero-photo::after {
@@ -611,7 +612,7 @@ h5 {
   background: rgba(5, 13, 8, 0.5);
   color: rgba(241, 255, 245, 0.6);
   font-family: var(--font-display);
-  font-size: 8.5px;
+  font-size: 13px;
   font-weight: 500;
   letter-spacing: 0.07em;
   text-transform: uppercase;
@@ -769,7 +770,7 @@ h5 {
 .hero-feature-kicker {
   color: var(--mint);
   font-family: var(--font-display);
-  font-size: 8.5px;
+  font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -795,7 +796,7 @@ h5 {
 .hero-feature-copy small {
   margin-top: 3px;
   color: rgba(241, 255, 245, 0.52);
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.48;
 }
 
@@ -813,6 +814,8 @@ h5 {
 }
 
 .hero-search-deck {
+  position: relative;
+  z-index: 20;
   grid-column: 1 / -1;
   min-width: 0;
   max-width: 100%;
@@ -837,7 +840,7 @@ h5 {
   border-radius: 999px;
   background: rgba(4, 11, 7, 0.5);
   color: rgba(241, 255, 245, 0.55);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   backdrop-filter: blur(14px);
 }
@@ -887,7 +890,7 @@ h5 {
 .hero-search-grid .field label {
   color: rgba(241, 255, 245, 0.46);
   font-family: var(--font-display);
-  font-size: 8.5px;
+  font-size: 13px;
   font-weight: 500;
   letter-spacing: 0.07em;
   text-transform: uppercase;
@@ -943,7 +946,7 @@ h5 {
 
 .hero-search-submit small {
   color: rgba(4, 16, 8, 0.55);
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 700;
 }
 
@@ -984,14 +987,14 @@ h5 {
 
 .hero-promises strong {
   color: rgba(241, 255, 245, 0.9);
-  font-size: 11.5px;
+  font-size: 13px;
   font-weight: 650;
   line-height: 1.35;
 }
 
 .hero-promises small {
   color: rgba(241, 255, 245, 0.4);
-  font-size: 10.5px;
+  font-size: 13px;
   line-height: 1.4;
 }
 
@@ -1085,7 +1088,7 @@ h5 {
 .feature-marketing-kicker {
   color: var(--muted);
   font-family: var(--font-display);
-  font-size: 8px;
+  font-size: 13px;
   font-weight: 500;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -1115,7 +1118,7 @@ h5 {
 .feature-desc {
   margin-top: 9px;
   color: var(--muted);
-  font-size: 12.5px;
+  font-size: 13px;
   line-height: 1.65;
 }
 
@@ -1125,7 +1128,7 @@ h5 {
   gap: 7px;
   margin-top: 18px;
   color: var(--mint-strong);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
 }
 
@@ -1156,7 +1159,7 @@ h5 {
   display: block;
   color: var(--muted-2);
   font-family: var(--font-display);
-  font-size: 7px;
+  font-size: 13px;
   letter-spacing: 0.07em;
   text-transform: uppercase;
 }
@@ -1168,7 +1171,7 @@ h5 {
   gap: 10px;
   margin-top: 12px;
   color: var(--muted);
-  font-size: 9.5px;
+  font-size: 13px;
 }
 
 .feature-art .art-line span:last-child {
@@ -1199,7 +1202,7 @@ h5 {
   border-radius: 10px;
   background: rgba(104, 255, 142, 0.07);
   color: var(--mint-strong);
-  font-size: 9.5px;
+  font-size: 13px;
   font-weight: 650;
 }
 
@@ -1238,7 +1241,7 @@ h5 {
 
 .feature-art .proof-ring small {
   color: var(--muted);
-  font-size: 6.5px;
+  font-size: 13px;
 }
 
 .proof-art-list {
@@ -1252,7 +1255,7 @@ h5 {
   align-items: center;
   gap: 5px;
   color: var(--muted);
-  font-size: 8.5px;
+  font-size: 13px;
 }
 
 .proof-art-list svg {
@@ -1283,19 +1286,19 @@ h5 {
 
 .feature-art .swap-car-label {
   color: var(--muted-2);
-  font-size: 7px;
+  font-size: 13px;
 }
 
 .feature-art .swap-car strong {
   display: block;
   margin-top: 2px;
   color: var(--text);
-  font-size: 10.5px;
+  font-size: 13px;
 }
 
 .feature-art .swap-car small {
   color: var(--mint-strong);
-  font-size: 8.5px;
+  font-size: 13px;
 }
 
 [data-theme="dark"] .feature-art .swap-car small {
@@ -1312,7 +1315,7 @@ h5 {
 
 .feature-art .swap-connector span {
   color: var(--muted);
-  font-size: 7px;
+  font-size: 13px;
   white-space: nowrap;
 }
 
@@ -1372,7 +1375,7 @@ h5 {
 
 .free-pillars span {
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: 13px;
   line-height: 1.55;
 }
 
@@ -1473,7 +1476,7 @@ h5 {
   background: rgba(4, 11, 7, 0.78);
   color: var(--mint);
   font-family: var(--font-body);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 650;
   letter-spacing: 0.01em;
   line-height: 1;
@@ -1553,7 +1556,7 @@ h5 {
   background: rgba(4, 11, 7, 0.66);
   color: rgba(255, 255, 255, 0.76);
   font-family: var(--font-body);
-  font-size: 8.5px;
+  font-size: 13px;
   font-weight: 600;
   letter-spacing: 0;
   text-transform: none;
@@ -1571,7 +1574,7 @@ h5 {
   margin-bottom: 7px;
   color: var(--muted-2);
   font-family: var(--font-body);
-  font-size: 9.5px;
+  font-size: 13px;
   font-weight: 600;
   letter-spacing: 0;
   text-transform: none;
@@ -1580,7 +1583,7 @@ h5 {
 .car-card-kicker .badge {
   min-height: 20px;
   padding: 2px 7px;
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .car-card-title {
@@ -1609,7 +1612,7 @@ h5 {
   margin-top: 3px;
   color: var(--muted);
   font-family: var(--font-body);
-  font-size: 10.5px;
+  font-size: 13px;
   letter-spacing: 0;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1619,7 +1622,7 @@ h5 {
   margin-top: 6px;
   color: var(--muted-2);
   font-family: var(--font-body);
-  font-size: 9.5px;
+  font-size: 13px;
   letter-spacing: 0;
 }
 
@@ -1652,7 +1655,7 @@ h5 {
 .car-card-data small {
   color: var(--muted-2);
   font-family: var(--font-body);
-  font-size: 8px;
+  font-size: 13px;
   font-weight: 600;
   letter-spacing: 0;
   text-transform: none;
@@ -1662,7 +1665,7 @@ h5 {
   overflow: hidden;
   color: var(--text);
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 650;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1691,7 +1694,7 @@ h5 {
   padding-bottom: 3px;
   color: var(--muted-2);
   font-family: var(--font-body);
-  font-size: 9.5px;
+  font-size: 13px;
   font-weight: 600;
   letter-spacing: 0;
   text-transform: none;
@@ -1710,7 +1713,7 @@ h5 {
   padding-top: 10px;
   border-color: var(--border);
   color: var(--muted);
-  font-size: 9.5px;
+  font-size: 13px;
 }
 
 .car-card-seller {
@@ -1767,7 +1770,7 @@ h5 {
   align-items: center;
   gap: 8px;
   color: var(--text);
-  font-size: 12.5px;
+  font-size: 13px;
 }
 
 .check-list svg {
@@ -1899,7 +1902,7 @@ h5 {
 .swap-mini-card div span {
   overflow: hidden;
   color: #f4fff7;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 650;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1908,7 +1911,7 @@ h5 {
 .swap-mini-card div strong {
   margin-top: 2px;
   color: var(--mint);
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .swap-mini-card > svg {
@@ -1917,7 +1920,7 @@ h5 {
 
 .swap-home-empty {
   color: rgba(244, 255, 247, 0.5);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .brand-index {
@@ -1952,7 +1955,7 @@ h5 {
 .brand-index-no {
   color: var(--muted-2);
   font-family: var(--font-display);
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .brand-index-item strong {
@@ -1964,7 +1967,7 @@ h5 {
 
 .brand-index-count {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .brand-index-item > svg {
@@ -2011,7 +2014,7 @@ h5 {
   gap: 8px;
   color: var(--muted-2);
   font-family: var(--font-display);
-  font-size: 7.5px;
+  font-size: 13px;
   letter-spacing: 0.05em;
 }
 
@@ -2053,7 +2056,7 @@ h5 {
 
 .body-category-foot span {
   color: var(--muted);
-  font-size: 9.5px;
+  font-size: 13px;
 }
 
 .why-grid {
@@ -2077,7 +2080,7 @@ h5 {
 .why-index {
   color: var(--mint-strong);
   font-family: var(--font-display);
-  font-size: 8px;
+  font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.07em;
 }
@@ -2096,7 +2099,7 @@ h5 {
 .why-card p {
   margin-top: 7px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.6;
 }
 
@@ -2158,7 +2161,7 @@ h5 {
   justify-content: space-between;
   gap: 10px;
   color: rgba(244, 247, 255, 0.45);
-  font-size: 8.5px;
+  font-size: 13px;
 }
 
 .dealer-preview-stats {
@@ -2184,7 +2187,7 @@ h5 {
 
 .dealer-preview-stats span {
   color: rgba(244, 247, 255, 0.4);
-  font-size: 7.5px;
+  font-size: 13px;
 }
 
 .dealer-preview-row {
@@ -2215,12 +2218,12 @@ h5 {
 
 .dealer-preview-row strong {
   color: #f4f7ff;
-  font-size: 9.5px;
+  font-size: 13px;
 }
 
 .dealer-preview-row span:not(.badge):not(.dealer-preview-thumb) {
   color: rgba(244, 247, 255, 0.4);
-  font-size: 7.5px;
+  font-size: 13px;
 }
 
 .faq-layout {
@@ -2299,7 +2302,7 @@ h5 {
 .faq-item p {
   padding: 0 42px 18px 0;
   color: var(--muted);
-  font-size: 12.5px;
+  font-size: 13px;
   line-height: 1.65;
 }
 
@@ -2354,7 +2357,7 @@ h5 {
 }
 
 .final-cta-mark small {
-  font-size: 8px;
+  font-size: 13px;
   font-weight: 700;
 }
 
@@ -2420,7 +2423,7 @@ h5 {
   padding-top: 19px;
   border-top: 1px solid rgba(4, 16, 8, 0.13);
   color: rgba(4, 16, 8, 0.65);
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 650;
 }
 
@@ -2449,7 +2452,7 @@ h5 {
   max-width: 320px;
   margin-top: 15px;
   color: rgba(244, 255, 247, 0.44);
-  font-size: 11.5px;
+  font-size: 13px;
   line-height: 1.7;
 }
 
@@ -2473,7 +2476,7 @@ h5 {
 
 .footer-zero span {
   color: rgba(244, 255, 247, 0.46);
-  font-size: 9px;
+  font-size: 13px;
 }
 
 .footer-columns {
@@ -2486,7 +2489,7 @@ h5 {
   margin-bottom: 13px;
   color: rgba(244, 255, 247, 0.82);
   font-family: var(--font-body);
-  font-size: 10.5px;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.02em;
   text-transform: uppercase;
@@ -2497,7 +2500,7 @@ h5 {
   display: block;
   margin-top: 8px;
   color: rgba(244, 255, 247, 0.4);
-  font-size: 10.5px;
+  font-size: 13px;
   line-height: 1.4;
 }
 
@@ -2557,7 +2560,7 @@ h5 {
   gap: 15px;
   color: rgba(244, 255, 247, 0.34);
   font-family: var(--font-body);
-  font-size: 8.5px;
+  font-size: 13px;
   letter-spacing: 0;
   text-transform: none;
 }
@@ -2570,7 +2573,7 @@ h5 {
   max-width: 570px;
   color: rgba(244, 255, 247, 0.27);
   font-family: var(--font-body);
-  font-size: 8px;
+  font-size: 13px;
   letter-spacing: 0;
   text-align: right;
 }
@@ -2606,7 +2609,7 @@ h5 {
   gap: 7px;
   padding: 0 0 18px;
   color: var(--muted-2);
-  font-size: 10.5px;
+  font-size: 13px;
 }
 
 .breadcrumbs a:hover {
@@ -2634,7 +2637,7 @@ h5 {
 .catalog-heading p {
   margin-top: 7px;
   color: var(--muted);
-  font-size: 12.5px;
+  font-size: 13px;
 }
 
 .catalog-heading-actions {
@@ -2645,7 +2648,7 @@ h5 {
 
 .catalog-heading-actions .btn {
   min-height: 39px;
-  font-size: 11.5px;
+  font-size: 13px;
 }
 
 .smart-search-bar {
@@ -2684,7 +2687,7 @@ h5 {
 
 .smart-search-copy label {
   color: var(--muted);
-  font-size: 8.5px;
+  font-size: 13px;
   font-weight: 650;
 }
 
@@ -2695,7 +2698,7 @@ h5 {
   outline: 0;
   background: transparent;
   color: var(--text);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .smart-search-copy input::placeholder {
@@ -2705,7 +2708,7 @@ h5 {
 .smart-search-bar .btn {
   min-height: 36px;
   white-space: nowrap;
-  font-size: 10.5px;
+  font-size: 13px;
 }
 
 .smart-result-note {
@@ -2718,7 +2721,7 @@ h5 {
   border-radius: 12px;
   background: var(--mint-soft);
   color: var(--muted);
-  font-size: 10.5px;
+  font-size: 13px;
 }
 
 .smart-result-note svg,
@@ -2738,7 +2741,7 @@ h5 {
   gap: 10px 20px;
   padding: 15px 0 20px;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .catalog-promises span {
@@ -2786,7 +2789,7 @@ h5 {
 }
 
 .filters-head p {
-  font-size: 9.5px;
+  font-size: 13px;
 }
 
 .filters-form {
@@ -2804,30 +2807,30 @@ h5 {
 .filter-search input {
   border-radius: 10px;
   background: var(--surface-2);
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .filter-title {
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .filter-fields .field > label {
-  font-size: 9.5px;
+  font-size: 13px;
 }
 
 .filter-fields .input,
 .filter-fields .select {
   min-height: 39px;
   border-radius: 10px;
-  font-size: 10.5px;
+  font-size: 13px;
 }
 
 .filter-details > summary {
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .filter-checkboxes .checkbox-label {
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .filters-actions {
@@ -2838,11 +2841,11 @@ h5 {
 .filters-actions .btn {
   min-height: 38px;
   border-radius: 10px;
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .filters-reset {
-  font-size: 9.5px;
+  font-size: 13px;
 }
 
 .catalog-results {
@@ -2862,7 +2865,7 @@ h5 {
   align-items: center;
   gap: 7px;
   color: var(--muted);
-  font-size: 10.5px;
+  font-size: 13px;
 }
 
 .catalog-count strong {
@@ -2879,7 +2882,7 @@ h5 {
 .catalog-count .badge {
   min-height: 20px;
   margin-left: 2px;
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .sort-control {
@@ -2887,7 +2890,7 @@ h5 {
   align-items: center;
   gap: 6px;
   color: var(--muted);
-  font-size: 9.5px;
+  font-size: 13px;
 }
 
 .sort-control .select {
@@ -2895,7 +2898,7 @@ h5 {
   min-height: 36px;
   padding: 5px 31px 5px 10px;
   border-radius: 10px;
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .active-filters {
@@ -2915,7 +2918,7 @@ h5 {
   border-radius: 999px;
   background: var(--surface);
   color: var(--muted);
-  font-size: 9.5px;
+  font-size: 13px;
 }
 
 .filter-chip:hover {
@@ -2927,7 +2930,7 @@ h5 {
   align-self: center;
   padding: 4px 5px;
   color: var(--muted);
-  font-size: 9.5px;
+  font-size: 13px;
 }
 
 .catalog-car-grid {
@@ -2944,13 +2947,13 @@ h5 {
   padding-top: 17px;
   border-top: 1px solid var(--border);
   color: var(--muted-2);
-  font-size: 9.5px;
+  font-size: 13px;
   line-height: 1.55;
 }
 
 .catalog-note .link-arrow {
   flex: 0 0 auto;
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .pagination {
@@ -2972,7 +2975,7 @@ h5 {
   border-radius: 50%;
   background: var(--surface);
   color: var(--muted);
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .pagination-link:hover,
@@ -2990,7 +2993,7 @@ h5 {
 .pagination-gap {
   padding-inline: 3px;
   color: var(--muted-2);
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .listing-page {
@@ -3014,7 +3017,7 @@ h5 {
   max-width: 670px;
   margin-top: 6px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .listing-head-meta {
@@ -3023,7 +3026,7 @@ h5 {
   gap: 7px 14px;
   margin-top: 10px;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .listing-head-meta span {
@@ -3054,7 +3057,7 @@ h5 {
 .listing-price-note {
   margin-top: 4px;
   color: var(--muted);
-  font-size: 9.5px;
+  font-size: 13px;
 }
 
 .listing-gallery-layout {
@@ -3137,12 +3140,12 @@ h5 {
 }
 
 .contact-seller-info strong {
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .contact-seller-info span {
   color: var(--muted);
-  font-size: 9px;
+  font-size: 13px;
 }
 
 .contact-card-price strong {
@@ -3152,7 +3155,7 @@ h5 {
 }
 
 .contact-card-price span {
-  font-size: 9.5px;
+  font-size: 13px;
 }
 
 .contact-actions {
@@ -3170,12 +3173,12 @@ h5 {
   border-radius: 11px;
   background: var(--surface-2);
   color: var(--muted);
-  font-size: 9.5px;
+  font-size: 13px;
 }
 
 .contact-safe {
   color: var(--muted-2);
-  font-size: 9px;
+  font-size: 13px;
 }
 
 .listing-content-layout {
@@ -3205,7 +3208,7 @@ h5 {
 
 .detail-description {
   color: var(--muted);
-  font-size: 12.5px;
+  font-size: 13px;
   line-height: 1.7;
 }
 
@@ -3226,13 +3229,13 @@ h5 {
 
 .spec-item span {
   color: var(--muted-2);
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .spec-item strong {
   margin-top: 2px;
   color: var(--text);
-  font-size: 10.5px;
+  font-size: 13px;
 }
 
 .listing-side-stack {
@@ -3242,11 +3245,11 @@ h5 {
 
 .listing-disclaimer {
   color: var(--muted-2);
-  font-size: 9px;
+  font-size: 13px;
 }
 
 .listing-report-link {
-  font-size: 9.5px;
+  font-size: 13px;
 }
 
 .auth-page {
@@ -3299,7 +3302,7 @@ h5 {
 .auth-visual-kicker {
   color: var(--mint);
   font-family: var(--font-display);
-  font-size: 8px;
+  font-size: 13px;
   letter-spacing: 0.09em;
 }
 
@@ -3315,7 +3318,7 @@ h5 {
   max-width: 365px;
   margin-top: 14px;
   color: rgba(244, 255, 247, 0.54);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.65;
 }
 
@@ -3345,12 +3348,12 @@ h5 {
 
 .auth-benefits strong {
   color: #f4fff7;
-  font-size: 10.5px;
+  font-size: 13px;
 }
 
 .auth-benefits small {
   color: rgba(244, 255, 247, 0.4);
-  font-size: 8.5px;
+  font-size: 13px;
 }
 
 .auth-zero {
@@ -3361,7 +3364,7 @@ h5 {
   border-radius: 999px;
   background: rgba(104, 255, 142, 0.07);
   color: var(--mint);
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .auth-form-pane {
@@ -3383,7 +3386,7 @@ h5 {
   align-items: center;
   gap: 5px;
   color: var(--muted);
-  font-size: 9.5px;
+  font-size: 13px;
 }
 
 .auth-form-pane {
@@ -3402,7 +3405,7 @@ h5 {
   margin-bottom: 13px;
   color: var(--mint-strong);
   font-family: var(--font-display);
-  font-size: 8.5px;
+  font-size: 13px;
   letter-spacing: 0.08em;
 }
 
@@ -3413,7 +3416,7 @@ h5 {
 .auth-subtitle {
   margin-top: 9px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .auth-form {
@@ -3428,13 +3431,13 @@ h5 {
 }
 
 .auth-form .field label {
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .auth-form .input {
   min-height: 47px;
   border-radius: 11px;
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .auth-submit {
@@ -3443,7 +3446,7 @@ h5 {
 
 .auth-switch {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .auth-switch a {
@@ -3460,7 +3463,7 @@ h5 {
   padding-top: 18px;
   border-top: 1px solid var(--border);
   color: var(--muted-2);
-  font-size: 8.5px;
+  font-size: 13px;
   line-height: 1.55;
 }
 
@@ -3496,12 +3499,12 @@ h5 {
 }
 
 .panel-user strong {
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .panel-user span:not(.user-avatar) {
   color: var(--muted);
-  font-size: 9px;
+  font-size: 13px;
 }
 
 .panel-nav {
@@ -3511,7 +3514,7 @@ h5 {
 .panel-nav a {
   border-radius: 9px;
   color: var(--muted);
-  font-size: 10.5px;
+  font-size: 13px;
 }
 
 .panel-nav a:hover {
@@ -3531,7 +3534,7 @@ h5 {
 .panel-nav-label {
   color: var(--muted-2);
   font-family: var(--font-display);
-  font-size: 7px;
+  font-size: 13px;
   letter-spacing: 0.08em;
 }
 
@@ -3560,7 +3563,7 @@ h5 {
   max-width: 650px;
   margin-top: 7px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.6;
 }
 
@@ -3606,7 +3609,7 @@ h5 {
   max-width: 580px;
   margin-top: 8px;
   color: rgba(244, 255, 247, 0.55);
-  font-size: 11.5px;
+  font-size: 13px;
 }
 
 .dashboard-hero .badge {
@@ -3625,7 +3628,7 @@ h5 {
 
 .dashboard-hero-actions .btn {
   min-height: 39px;
-  font-size: 10.5px;
+  font-size: 13px;
 }
 
 .dashboard-hero-actions .btn-light {
@@ -3657,7 +3660,7 @@ h5 {
   justify-content: space-between;
   gap: 8px;
   color: var(--muted);
-  font-size: 9.5px;
+  font-size: 13px;
 }
 
 .stat-card-head span:first-child {
@@ -3697,7 +3700,7 @@ h5 {
 .stat-card > small {
   margin-top: 2px;
   color: var(--muted-2);
-  font-size: 8.5px;
+  font-size: 13px;
 }
 
 .dashboard-columns {
@@ -3730,11 +3733,11 @@ h5 {
 .panel-card-head p {
   margin-top: 2px;
   color: var(--muted);
-  font-size: 9px;
+  font-size: 13px;
 }
 
 .panel-card-head .link-arrow {
-  font-size: 9.5px;
+  font-size: 13px;
 }
 
 .panel-list-item {
@@ -3756,21 +3759,21 @@ h5 {
 }
 
 .panel-list-main strong {
-  font-size: 10.5px;
+  font-size: 13px;
 }
 
 .panel-list-main span {
   color: var(--muted);
-  font-size: 9px;
+  font-size: 13px;
 }
 
 .panel-list-meta strong {
-  font-size: 10.5px;
+  font-size: 13px;
 }
 
 .panel-list-meta span {
   color: var(--muted-2);
-  font-size: 8.5px;
+  font-size: 13px;
 }
 
 .dashboard-quick-actions {
@@ -3815,12 +3818,12 @@ h5 {
 
 .quick-action-card strong {
   color: var(--text);
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .quick-action-card small {
   color: var(--muted);
-  font-size: 8.5px;
+  font-size: 13px;
 }
 
 .panel-greeting h1 {
@@ -3829,12 +3832,12 @@ h5 {
 
 .panel-greeting p {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .panel-empty {
   color: var(--muted);
-  font-size: 10.5px;
+  font-size: 13px;
 }
 
 .panel-empty strong {
@@ -3843,7 +3846,7 @@ h5 {
 
 .alert {
   border-radius: 12px;
-  font-size: 10.5px;
+  font-size: 13px;
 }
 
 .mobile-drawer {
@@ -4059,7 +4062,7 @@ h5 {
   .header-cta {
     min-height: 39px;
     padding-inline: 13px;
-    font-size: 11px;
+    font-size: 13px;
     white-space: nowrap;
   }
 
@@ -4238,7 +4241,7 @@ h5 {
     min-height: 36px;
     padding-inline: 11px;
     gap: 5px;
-    font-size: 10.5px;
+    font-size: 13px;
   }
 
   .logo {
@@ -4274,7 +4277,7 @@ h5 {
   }
 
   .section-head-copy p {
-    font-size: 12.5px;
+    font-size: 13px;
   }
 
   .hero-shell {
@@ -4324,7 +4327,7 @@ h5 {
   }
 
   .hero-feature-copy small {
-    font-size: 9.5px;
+    font-size: 13px;
   }
 
   .hero-search-tabs {
@@ -4337,7 +4340,7 @@ h5 {
     flex: 0 0 auto;
     min-height: 33px;
     padding-inline: 11px;
-    font-size: 10.5px;
+    font-size: 13px;
   }
 
   .hero-search-card {
@@ -4465,7 +4468,7 @@ h5 {
   }
 
   .brand-index-count {
-    font-size: 9px;
+    font-size: 13px;
   }
 
   .faq-item summary {
@@ -5121,7 +5124,7 @@ h5 {
   gap: 6px;
   color: rgba(241, 255, 245, 0.66);
   font-family: var(--font-display);
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 650;
   letter-spacing: 0.01em;
   line-height: 1.2;
@@ -5169,7 +5172,9 @@ h5 {
   display: flex;
   gap: 8px;
   min-width: 0;
-  padding-bottom: 2px;
+  margin-top: -4px;
+  padding-top: 4px;
+  padding-bottom: 4px;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   scroll-behavior: smooth;
@@ -5240,7 +5245,7 @@ h5 {
 
 .hero-category-name {
   font-family: var(--font-display);
-  font-size: 11.5px;
+  font-size: 13px;
   font-weight: 650;
   letter-spacing: 0.01em;
   text-align: center;
@@ -5261,7 +5266,7 @@ h5 {
   gap: 6px;
   color: rgba(241, 255, 245, 0.66);
   font-family: var(--font-display);
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 650;
   letter-spacing: 0.01em;
   line-height: 1.2;
@@ -5374,7 +5379,7 @@ h5 {
 
 .hero-search-number > span {
   color: rgba(241, 255, 245, 0.42);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 650;
 }
 
@@ -5383,7 +5388,7 @@ h5 {
   top: calc(100% + 8px);
   right: 0;
   left: 0;
-  z-index: 40;
+  z-index: 80;
   padding: 8px;
   border: 1px solid rgba(197, 255, 216, 0.18);
   border-radius: 16px;
@@ -5474,7 +5479,7 @@ h5 {
   margin: 0;
   padding: 10px;
   color: rgba(241, 255, 245, 0.4);
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.5;
 }
 
@@ -5555,7 +5560,7 @@ h5 {
   }
 
   .hero-category-name {
-    font-size: 11px;
+    font-size: 13px;
   }
 
   .hero-search-v2-fields {
@@ -5595,4 +5600,9 @@ h5 {
     min-height: 56px;
     border-radius: 13px;
   }
+}
+
+.hero-search-popover.is-top {
+  top: auto;
+  bottom: calc(100% + 8px);
 }

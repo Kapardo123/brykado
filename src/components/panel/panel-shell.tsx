@@ -39,12 +39,14 @@ interface PanelShellProps {
   unreadNotifications: number;
   dealAttention: number;
   swapAttention: number;
+  proofAttention: number;
   children: React.ReactNode;
 }
 
 interface NavLink {
   href: string;
   label: string;
+  description?: string;
   icon: React.ComponentType<{ size?: number }>;
   exact?: boolean;
   tone?: "deal" | "proof" | "swap";
@@ -58,6 +60,7 @@ export function PanelShell({
   unreadNotifications,
   dealAttention,
   swapAttention,
+  proofAttention,
   children,
 }: PanelShellProps) {
   const pathname = usePathname();
@@ -92,11 +95,32 @@ export function PanelShell({
       ],
     },
     {
-      label: "Transakcje i dokumentacja",
+      label: "Systemy Brykado",
       links: [
-        { href: "/panel/deal", label: "Brykado Deal", icon: DealIcon, tone: "deal", count: dealAttention },
-        { href: "/panel/swap", label: "Brykado Swap", icon: SwapIcon, tone: "swap", count: swapAttention },
-        { href: "/panel/proof", label: "Brykado Proof", icon: ProofIcon, tone: "proof" },
+        {
+          href: "/panel/deal",
+          label: "Brykado Deal",
+          description: "Negocjacje i kontroferty",
+          icon: DealIcon,
+          tone: "deal",
+          count: dealAttention,
+        },
+        {
+          href: "/panel/swap",
+          label: "Brykado Swap",
+          description: "Propozycje zamiany",
+          icon: SwapIcon,
+          tone: "swap",
+          count: swapAttention,
+        },
+        {
+          href: "/panel/proof",
+          label: "Brykado Proof",
+          description: "Dokumentacja stanu",
+          icon: ProofIcon,
+          tone: "proof",
+          count: proofAttention,
+        },
       ],
     },
     {
@@ -143,6 +167,41 @@ export function PanelShell({
         : "Konto prywatne"
   }${user.isDemo ? " · demo" : ""}`;
 
+  const allLinks = groups.flatMap((group) => group.links);
+  const primaryHrefs = ["/panel", "/panel/ogloszenia", "/wystaw", "/panel/wiadomosci"];
+  const mobilePrimary = allLinks.filter((link) => primaryHrefs.includes(link.href));
+  const mobileMore = allLinks.filter((link) => !primaryHrefs.includes(link.href));
+
+  function renderLink(link: NavLink) {
+    const Icon = link.icon;
+    const active = isActive(link);
+    return (
+      <Link
+        key={link.href}
+        href={link.href}
+        className={`panel-nav-link${active ? " active" : ""}${link.tone ? ` tone-${link.tone}` : ""}${link.description ? " has-description" : ""}`}
+        aria-current={active ? "page" : undefined}
+        aria-label={
+          link.description
+            ? `${link.label} — ${link.description}${link.count ? `, ${link.count} do reakcji` : ""}`
+            : undefined
+        }
+        onClick={() => setMobileOpen(false)}
+      >
+        <Icon size={17} />
+        {link.description ? (
+          <span className="panel-nav-copy">
+            <span>{link.label}</span>
+            <small>{link.description}</small>
+          </span>
+        ) : (
+          <span>{link.label}</span>
+        )}
+        {link.count ? <span className="panel-nav-count">{link.count > 99 ? "99+" : link.count}</span> : null}
+      </Link>
+    );
+  }
+
   if (focused) {
     return <div className="panel-app panel-app-wizard-only">{children}</div>;
   }
@@ -160,7 +219,7 @@ export function PanelShell({
           >
             <Menu size={20} />
           </button>
-          <Logo href="/panel" />
+          <Logo href="/" />
           <span className="panel-topbar-divider" aria-hidden="true" />
           <span className="panel-topbar-title">Panel</span>
           <div className="panel-topbar-actions">
@@ -235,31 +294,25 @@ export function PanelShell({
               <X size={19} />
             </button>
           </div>
-          <nav className="panel-app-nav">
+          <nav className="panel-app-nav" aria-label="Nawigacja panelu">
             {groups.map((group) => (
               <div className="panel-nav-group" key={group.label}>
                 <span className="panel-nav-group-label">{group.label}</span>
-                {group.links.map((link) => {
-                  const Icon = link.icon;
-                  const active = isActive(link);
-                  return (
-                    <Link
-                      key={link.href}
-                      href={link.href}
-                      className={`panel-nav-link${active ? " active" : ""}${link.tone ? ` tone-${link.tone}` : ""}`}
-                      aria-current={active ? "page" : undefined}
-                      onClick={() => setMobileOpen(false)}
-                    >
-                      <Icon size={17} />
-                      <span>{link.label}</span>
-                      {link.count ? (
-                        <span className="panel-nav-count">{link.count > 99 ? "99+" : link.count}</span>
-                      ) : null}
-                    </Link>
-                  );
-                })}
+                {group.links.map(renderLink)}
               </div>
             ))}
+          </nav>
+          <nav className="panel-mobile-nav" aria-label="Skróty panelu">
+            <div className="panel-nav-group">
+              <span className="panel-nav-group-label">Skróty</span>
+              {mobilePrimary.map(renderLink)}
+            </div>
+            <details className="panel-mobile-more">
+              <summary>Więcej <ChevronDown size={15} /></summary>
+              <div className="panel-mobile-more-links">
+                {mobileMore.map(renderLink)}
+              </div>
+            </details>
           </nav>
           <div className="panel-sidebar-foot">
             <Link href="/pomoc">Pomoc</Link>

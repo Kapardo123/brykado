@@ -41,6 +41,11 @@ export default async function NewSwapPage({
         icon={<ArrowLeftRight size={24} />}
         title="Ta zamiana nie jest już dostępna"
         description="Ogłoszenie nie istnieje, nie jest aktywne lub jego właściciel wyłączył możliwość zamiany. Sprawdź inne samochody."
+        context={
+          <div className="pv2-empty-context">
+            <span>Masz {myListings.length} aut z włączoną zamianą.</span>
+          </div>
+        }
         action={{ href: "/zamiana", label: "Przeglądaj zamiany" }}
       />
     );

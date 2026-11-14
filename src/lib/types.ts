@@ -187,6 +187,12 @@ export interface ListingFilters {
   naped?: string;
   pojemnosc_od?: number;
   pojemnosc_do?: number;
+  dmc_do?: number;
+  ladownosc_od?: number;
+  osie_od?: number;
+  euro?: string;
+  kabina?: string;
+  motogodziny_do?: number;
   drzwi?: number;
   miejsca?: number;
   kolor?: string;

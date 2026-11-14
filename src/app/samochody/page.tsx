@@ -79,6 +79,12 @@ function activeChips(filters: ListingFilters): Array<{ key: string; label: strin
   if (filters.serwis) chips.push({ key: "serwis", label: `Serwis: ${SERVICE_LABEL[filters.serwis] || filters.serwis}` });
   if (filters.kolor) chips.push({ key: "kolor", label: filters.kolor });
   if (filters.kraj) chips.push({ key: "kraj", label: filters.kraj });
+  if (filters.dmc_do !== undefined) chips.push({ key: "dmc_do", label: `DMC do ${filters.dmc_do} kg` });
+  if (filters.ladownosc_od !== undefined) chips.push({ key: "ladownosc_od", label: `Ładowność od ${filters.ladownosc_od} kg` });
+  if (filters.osie_od !== undefined) chips.push({ key: "osie_od", label: `Osie od ${filters.osie_od}` });
+  if (filters.euro) chips.push({ key: "euro", label: filters.euro });
+  if (filters.kabina) chips.push({ key: "kabina", label: `Kabina: ${filters.kabina}` });
+  if (filters.motogodziny_do !== undefined) chips.push({ key: "motogodziny_do", label: `Motogodziny do ${filters.motogodziny_do}` });
   if (filters.sprzedawca) {
     const seller = SELLER_TYPES.find((item) => item.value === filters.sprzedawca);
     chips.push({ key: "sprzedawca", label: seller?.label || filters.sprzedawca });
@@ -148,9 +154,8 @@ export async function generateMetadata({
   const raw = await searchParams;
   const filters = parseListingFilters(raw);
   const filtered = hasFilters(filters);
-  const categoryName = filters.kategoria
-    ? CATEGORY_LABEL[filters.kategoria as keyof typeof CATEGORY_LABEL] || "Pojazdy"
-    : "Pojazdy";
+  const activeCategory = filters.kategoria || "car";
+  const categoryName = CATEGORY_LABEL[activeCategory as keyof typeof CATEGORY_LABEL] || "Pojazdy";
   const brandTitle = filters.marka
     ? `${categoryName} ${filters.marka}${filters.model ? ` ${filters.model}` : ""}`
     : `${categoryName} używane i nowe`;
@@ -173,13 +178,15 @@ export async function generateMetadata({
 export default async function CatalogPage({ searchParams }: { searchParams: Promise<RawParams> }) {
   const raw = await searchParams;
   const filters = parseListingFilters(raw);
+  const activeCategory = filters.kategoria || "car";
+  const effectiveFilters = filters.kategoria ? filters : { ...filters, kategoria: activeCategory };
   const viewer = await getCurrentUser();
-  const result = searchListings(filters, viewer?.id ?? null);
+  const result = searchListings(effectiveFilters, viewer?.id ?? null);
   const facets = getCatalogFacets();
   const categoryCounts = new Map(
     facets.categoryCounts.map((item) => [item.category, item.count]),
   );
-  const filterCategory = filters.kategoria || "car";
+  const filterCategory = activeCategory;
   const filterBrands = facets.catalogBrands.filter(
     (item) => item.category === filterCategory,
   );
@@ -192,15 +199,19 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
   for (const [key, value] of Object.entries(raw)) {
     if (value !== undefined) sortedQuery[key] = value;
   }
-  const saveFilters = Object.fromEntries(
-    Object.entries(filters).filter(([, value]) => value !== undefined && value !== ""),
-  );
+  const saveFilters = {
+    ...Object.fromEntries(
+      Object.entries(filters).filter(([, value]) => value !== undefined && value !== ""),
+    ),
+    kategoria: activeCategory,
+  };
+  const categoryLabel = CATEGORY_LABEL[activeCategory as keyof typeof CATEGORY_LABEL] || "Pojazdy";
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "ItemList",
     name: filters.marka
-      ? `${CATEGORY_LABEL[filters.kategoria as keyof typeof CATEGORY_LABEL] || "Pojazdy"} ${filters.marka}`
-      : "Pojazdy na BRYKADO",
+      ? `${categoryLabel} ${filters.marka}`
+      : `${categoryLabel} na BRYKADO`,
     numberOfItems: result.total,
     itemListElement: result.items.slice(0, 20).map((listing, index) => ({
       "@type": "ListItem",
@@ -225,9 +236,7 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
             <h1>
               {filters.marka
                 ? `${filters.marka}${filters.model ? ` ${filters.model}` : ""} na sprzedaż`
-                : filters.kategoria
-                  ? `${CATEGORY_LABEL[filters.kategoria as keyof typeof CATEGORY_LABEL] || "Pojazdy"} na sprzedaż`
-                  : "Znajdź pojazd dla siebie"}
+                : `${categoryLabel} na sprzedaż`}
             </h1>
             <p>
               {result.total === 0
@@ -266,16 +275,13 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
 
         <div className="catalog-categories">
           <VehicleCategoryCarousel
-            value={filters.kategoria || ""}
-            items={[
-              { value: "", label: "Wszystkie", href: categoryHref(raw, "") },
-              ...VEHICLE_CATEGORIES.map((item) => ({
-                value: item.value,
-                label: item.label,
-                href: categoryHref(raw, item.value),
-                count: categoryCounts.get(item.value),
-              })),
-            ]}
+            value={activeCategory}
+            items={VEHICLE_CATEGORIES.map((item) => ({
+              value: item.value,
+              label: item.label,
+              href: categoryHref(raw, item.value),
+              count: categoryCounts.get(item.value),
+            }))}
           />
         </div>
 

@@ -364,7 +364,7 @@ video {
   border-radius: 999px;
   background: var(--mint-strong);
   color: #071411;
-  font-size: 9px;
+  font-size: 13px;
   font-weight: 800;
 }
 
@@ -409,7 +409,7 @@ video {
   background: var(--navy);
   color: var(--mint);
   font-family: var(--font-display);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 800;
 }
 
@@ -453,7 +453,7 @@ video {
 .user-menu-head span {
   overflow: hidden;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
   text-overflow: ellipsis;
 }
 
@@ -642,7 +642,7 @@ video {
   min-height: 24px;
   padding: 3px 8px;
   border-radius: 7px;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 750;
   letter-spacing: 0.01em;
   line-height: 1.2;
@@ -727,7 +727,7 @@ video {
   border-radius: 999px;
   background: var(--surface-2);
   color: var(--muted);
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 800;
 }
 
@@ -741,7 +741,7 @@ video {
   align-items: center;
   gap: 8px;
   color: var(--mint-strong);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 800;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -768,7 +768,7 @@ video {
 .field label,
 .field-label {
   color: var(--text);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
 }
 
@@ -825,13 +825,13 @@ video {
 
 .field-error {
   color: var(--danger);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 550;
 }
 
 .field-hint {
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: 13px;
   line-height: 1.45;
 }
 
@@ -885,7 +885,7 @@ video {
   top: 50%;
   right: 13px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
   transform: translateY(-50%);
   pointer-events: none;
 }
@@ -899,7 +899,7 @@ video {
 
 .range-row span {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .switch {
@@ -1006,7 +1006,7 @@ video {
   border-radius: 10px;
   background: var(--surface-2);
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.5;
 }
 
@@ -1052,7 +1052,7 @@ video {
   gap: 6px;
   margin-bottom: 18px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .breadcrumbs a:hover {
@@ -1124,7 +1124,7 @@ video {
   gap: 7px;
   margin-bottom: 12px;
   color: var(--mint-strong);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -1187,11 +1187,11 @@ video {
 }
 
 .small {
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .tiny {
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .text-mint {
@@ -1361,7 +1361,7 @@ video {
 
 .footer-zero span {
   color: rgba(255, 255, 255, 0.64);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .footer-columns {
@@ -1380,7 +1380,7 @@ video {
   margin-bottom: 5px;
   color: #fff;
   font-family: var(--font-body);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.04em;
 }
@@ -1389,7 +1389,7 @@ video {
 .footer-column span {
   width: fit-content;
   color: rgba(255, 255, 255, 0.55);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.4;
 }
 
@@ -1412,7 +1412,7 @@ video {
   flex-wrap: wrap;
   gap: 17px;
   color: rgba(255, 255, 255, 0.42);
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .footer-legal a:hover {
@@ -1421,7 +1421,7 @@ video {
 
 .footer-note {
   color: rgba(255, 255, 255, 0.34);
-  font-size: 10.5px;
+  font-size: 13px;
   text-align: right;
 }
 
@@ -1468,7 +1468,7 @@ dialog.modal::backdrop {
 .modal-head p {
   margin-top: 5px;
   color: var(--muted);
-  font-size: 12.5px;
+  font-size: 13px;
 }
 
 .modal-body {
@@ -1511,7 +1511,7 @@ dialog.modal::backdrop {
   border-bottom: 1px solid var(--border);
   background: var(--surface-2);
   color: var(--muted);
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 800;
   letter-spacing: 0.06em;
   text-align: left;
@@ -1671,7 +1671,7 @@ dialog.modal::backdrop {
 
   .mobile-user span:not(.user-avatar) {
     color: var(--muted);
-    font-size: 11px;
+    font-size: 13px;
   }
 
   .mobile-auth-row {
@@ -1726,7 +1726,7 @@ dialog.modal::backdrop {
     margin-top: auto;
     padding-top: 24px;
     color: var(--muted);
-    font-size: 11px;
+    font-size: 13px;
   }
 
   .bottom-nav {
@@ -1738,7 +1738,7 @@ dialog.modal::backdrop {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
     align-items: center;
-    min-height: 62px;
+    min-height: 68px;
     padding: 6px;
     border: 1px solid var(--border);
     border-radius: 19px;
@@ -1755,9 +1755,9 @@ dialog.modal::backdrop {
     padding: 5px 2px;
     border-radius: 12px;
     color: var(--muted);
-    font-size: 9px;
+    font-size: 13px;
     font-weight: 700;
-    line-height: 1;
+    line-height: 1.15;
   }
 
   .bottom-nav-item.active {
@@ -1891,7 +1891,7 @@ dialog.modal::backdrop {
   }
 
   .data-table {
-    font-size: 12px;
+    font-size: 13px;
   }
 
   .section-head .btn {
@@ -1921,3 +1921,26 @@ dialog.modal::backdrop {
   }
 }
 
+
+.vehicle-type-icon {
+  display: block;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 auto;
+  background: currentColor;
+  -webkit-mask-image: var(--vehicle-icon);
+  mask-image: var(--vehicle-icon);
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+}
+
+@media (max-width: 620px) {
+  .vehicle-type-icon {
+    width: 28px;
+    height: 28px;
+  }
+}

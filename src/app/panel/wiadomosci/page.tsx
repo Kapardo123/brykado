@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowRight, MessageCircle } from "lucide-react";
 import { requireUser } from "@/lib/auth";
 import { getConversationsForUser } from "@/lib/queries/messages";
+import { getUserListings } from "@/lib/queries/listings";
 import { ConversationsList } from "@/components/panel/conversations-list";
 import { EmptyState } from "@/components/ui/empty-state";
 
@@ -15,6 +16,7 @@ export default async function MessagesPage() {
   const user = await requireUser("/panel/wiadomosci");
   const conversations = getConversationsForUser(user.id);
   const unread = conversations.reduce((sum, conversation) => sum + (conversation.unread_count || 0), 0);
+  const activeListings = getUserListings(user.id).filter((listing) => listing.status === "active").length;
   const unreadLabel = unread === 1 ? "nieprzeczytana" : unread > 1 && unread < 5 ? "nieprzeczytane" : "nieprzeczytanych";
 
   return (
@@ -57,6 +59,11 @@ export default async function MessagesPage() {
           icon={<MessageCircle size={24} />}
           title="Brak wiadomości"
           description="Gdy kupujący lub sprzedający napisze w sprawie ogłoszenia, rozmowa pojawi się tutaj."
+          context={
+            <div className="pv2-empty-context">
+              <span>Masz {activeListings} aktywnych ogłoszeń, ale nikt jeszcze nie napisał.</span>
+            </div>
+          }
           action={{ href: "/samochody", label: "Przeglądaj samochody" }}
         />
       )}

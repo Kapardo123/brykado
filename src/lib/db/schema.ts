@@ -185,6 +185,7 @@ CREATE TABLE IF NOT EXISTS vehicle_listings (
 
 CREATE INDEX IF NOT EXISTS idx_listings_status_published ON vehicle_listings(status, published_at DESC);
 CREATE INDEX IF NOT EXISTS idx_listings_brand_model ON vehicle_listings(brand, model);
+CREATE INDEX IF NOT EXISTS idx_listings_category ON vehicle_listings(vehicle_category, status);
 CREATE INDEX IF NOT EXISTS idx_listings_price ON vehicle_listings(price);
 CREATE INDEX IF NOT EXISTS idx_listings_year ON vehicle_listings(year);
 CREATE INDEX IF NOT EXISTS idx_listings_mileage ON vehicle_listings(mileage);

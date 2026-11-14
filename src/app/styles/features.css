@@ -104,7 +104,7 @@
   gap: 15px;
   margin-top: 24px;
   color: rgba(255, 255, 255, 0.5);
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .feature-page-proof-line span {
@@ -136,7 +136,7 @@
   padding-bottom: 15px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
   color: rgba(255, 255, 255, 0.55);
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .deal-visual-price {
@@ -147,7 +147,7 @@
 .deal-visual-offer-label {
   display: block;
   color: rgba(255, 255, 255, 0.42);
-  font-size: 9px;
+  font-size: 13px;
 }
 
 .deal-visual-price strong {
@@ -179,7 +179,7 @@
 .deal-visual-diff {
   display: block;
   color: rgba(80, 222, 170, 0.7);
-  font-size: 9px;
+  font-size: 13px;
 }
 
 .deal-visual-sep {
@@ -193,7 +193,7 @@
   align-items: center;
   gap: 5px;
   color: rgba(255, 255, 255, 0.5);
-  font-size: 9px;
+  font-size: 13px;
 }
 
 .deal-visual-counter strong {
@@ -212,7 +212,7 @@
   padding-top: 12px;
   border-top: 1px dashed rgba(255, 255, 255, 0.12);
   color: rgba(255, 255, 255, 0.42);
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .deal-visual-footer span {
@@ -231,7 +231,7 @@
   border-radius: 5px;
   background: #0a151a;
   color: rgba(255, 255, 255, 0.35);
-  font-size: 7px;
+  font-size: 13px;
   letter-spacing: 0.04em;
 }
 
@@ -269,7 +269,7 @@
   border-radius: 6px;
   background: rgba(7, 16, 21, 0.72);
   color: #fff;
-  font-size: 8px;
+  font-size: 13px;
   backdrop-filter: blur(6px);
 }
 
@@ -308,13 +308,13 @@
 .proof-feature-list strong {
   flex: 1;
   color: #fff;
-  font-size: 8.5px;
+  font-size: 13px;
   font-weight: 600;
 }
 
 .proof-feature-list span:last-child {
   color: rgba(255, 255, 255, 0.4);
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .proof-feature-warning {
@@ -360,7 +360,7 @@
 .swap-feature-car span {
   padding: 8px 9px 0;
   color: rgba(255, 255, 255, 0.55);
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .swap-feature-car strong {
@@ -380,7 +380,7 @@
 
 .swap-feature-arrows span {
   color: rgba(244, 182, 109, 0.8);
-  font-size: 7px;
+  font-size: 13px;
   white-space: nowrap;
 }
 
@@ -403,12 +403,12 @@
 
 .swap-feature-match strong {
   color: #fff;
-  font-size: 9px;
+  font-size: 13px;
 }
 
 .swap-feature-match span {
   color: rgba(255, 255, 255, 0.46);
-  font-size: 7.5px;
+  font-size: 13px;
 }
 
 /* Process / info blocks */
@@ -434,7 +434,7 @@
   display: block;
   color: var(--muted-2);
   font-family: var(--font-display);
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 800;
   letter-spacing: 0.07em;
 }
@@ -458,7 +458,7 @@
 .process-card p {
   margin-top: 7px;
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: 13px;
   line-height: 1.65;
 }
 
@@ -512,12 +512,12 @@
 }
 
 .status-list strong {
-  font-size: 11.5px;
+  font-size: 13px;
 }
 
 .status-list span {
   color: var(--muted);
-  font-size: 10.5px;
+  font-size: 13px;
 }
 
 .feature-info-panel {
@@ -545,7 +545,7 @@
 .feature-info-panel p {
   margin-top: 11px;
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: 13px;
   line-height: 1.65;
 }
 
@@ -573,7 +573,7 @@
 
 .trust-label-list span {
   color: var(--muted);
-  font-size: 10.5px;
+  font-size: 13px;
   line-height: 1.5;
 }
 
@@ -596,20 +596,20 @@
 .match-factor-list span {
   color: var(--mint-strong);
   font-family: var(--font-display);
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 800;
 }
 
 .match-factor-list strong {
   display: block;
   margin-top: 7px;
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .match-factor-list p {
   margin-top: 3px;
   color: var(--muted);
-  font-size: 9.5px;
+  font-size: 13px;
   line-height: 1.5;
 }
 
@@ -626,7 +626,7 @@
 .feature-faq-grid > div:first-child > p {
   margin-top: 8px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .feature-faq-grid > div:first-child .link-arrow {
@@ -656,7 +656,7 @@
 .proof-process-number {
   color: var(--muted-2);
   font-family: var(--font-display);
-  font-size: 9px;
+  font-size: 13px;
   font-weight: 800;
 }
 
@@ -684,7 +684,7 @@
   min-height: 58px;
   margin-top: 5px;
   color: var(--muted);
-  font-size: 9.5px;
+  font-size: 13px;
   line-height: 1.55;
 }
 
@@ -702,7 +702,7 @@
   align-items: flex-start;
   gap: 4px;
   color: var(--muted);
-  font-size: 8.5px;
+  font-size: 13px;
   line-height: 1.4;
 }
 
@@ -788,7 +788,7 @@
 
 .how-facts span {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .how-steps {
@@ -807,7 +807,7 @@
 .how-steps > div > span {
   color: var(--mint-strong);
   font-family: var(--font-display);
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 800;
 }
 
@@ -829,7 +829,7 @@
 .how-steps p {
   margin-top: 7px;
   color: var(--muted);
-  font-size: 10.5px;
+  font-size: 13px;
   line-height: 1.6;
 }
 
@@ -871,7 +871,7 @@
 .how-system-card p {
   margin-top: 7px;
   color: rgba(255, 255, 255, 0.5);
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.6;
 }
 
@@ -910,7 +910,7 @@
 .free-banner p {
   margin-top: 4px;
   color: var(--success);
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .free-banner .btn {
@@ -939,7 +939,7 @@
   gap: 15px;
   padding-bottom: 12px;
   border-bottom: 1px solid var(--border);
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .dealer-feature-top > span {
@@ -970,12 +970,12 @@
 }
 
 .dealer-feature-company strong {
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .dealer-feature-company span {
   color: var(--muted);
-  font-size: 9px;
+  font-size: 13px;
 }
 
 .dealer-feature-stats {
@@ -1000,7 +1000,7 @@
 
 .dealer-feature-stats span {
   color: var(--muted);
-  font-size: 7.5px;
+  font-size: 13px;
 }
 
 .dealer-feature-row {
@@ -1010,7 +1010,7 @@
   padding: 9px 0;
   border-top: 1px solid var(--border);
   color: var(--muted);
-  font-size: 9px;
+  font-size: 13px;
 }
 
 .dealer-feature-row svg {
@@ -1023,7 +1023,7 @@
 
 .dealer-feature-row strong {
   color: var(--text);
-  font-size: 8.5px;
+  font-size: 13px;
 }
 
 .dealer-tools-grid {
@@ -1067,7 +1067,7 @@
 .dealer-tools-grid p {
   margin-top: 5px;
   color: var(--muted);
-  font-size: 9.5px;
+  font-size: 13px;
   line-height: 1.55;
 }
 
@@ -1096,7 +1096,7 @@
 .dealer-cta-band p {
   margin-top: 6px;
   color: rgba(255, 255, 255, 0.53);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .dealer-cta-actions {
@@ -1122,7 +1122,7 @@
   border-radius: 11px;
   background: var(--surface);
   color: var(--text);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 650;
   transition: border-color 0.18s ease, transform 0.18s ease;
 }
@@ -1190,7 +1190,7 @@
 .help-contact p {
   margin-top: 3px;
   color: var(--muted);
-  font-size: 10.5px;
+  font-size: 13px;
 }
 
 .security-hero-badge {
@@ -1211,7 +1211,7 @@
 .security-hero-badge span {
   max-width: 115px;
   color: rgba(255, 255, 255, 0.55);
-  font-size: 10px;
+  font-size: 13px;
   text-align: center;
 }
 
@@ -1250,7 +1250,7 @@
 .security-card p {
   margin-top: 6px;
   color: var(--muted);
-  font-size: 10.5px;
+  font-size: 13px;
   line-height: 1.65;
 }
 
@@ -1281,7 +1281,7 @@
 .security-alert p {
   margin-top: 4px;
   color: color-mix(in srgb, var(--warning) 70%, var(--muted));
-  font-size: 10.5px;
+  font-size: 13px;
   line-height: 1.55;
 }
 
@@ -1302,7 +1302,7 @@
 .legal-meta {
   margin-top: 9px;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .legal-draft {
@@ -1323,7 +1323,7 @@
 
 .legal-draft p {
   color: color-mix(in srgb, var(--warning) 82%, var(--text));
-  font-size: 10.5px;
+  font-size: 13px;
   line-height: 1.55;
 }
 
@@ -1354,7 +1354,7 @@
 .legal-prose li {
   margin-top: 8px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.75;
 }
 
@@ -1418,7 +1418,7 @@
   padding: 2px 4px;
   border-radius: 4px;
   background: var(--surface-2);
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .friendly-error-actions {
@@ -1436,7 +1436,7 @@
   gap: 18px;
   margin-top: 25px;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .friendly-error-links a {
@@ -1492,7 +1492,7 @@
   gap: 13px;
   margin-top: 22px;
   color: rgba(255, 255, 255, 0.5);
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .swap-hero-points span {
@@ -1538,7 +1538,7 @@
   border-radius: 5px;
   background: rgba(7, 16, 21, 0.67);
   color: rgba(255, 255, 255, 0.7);
-  font-size: 7px;
+  font-size: 13px;
 }
 
 .swap-hero-swap {
@@ -1563,7 +1563,7 @@
   border-radius: 7px;
   background: #0b171c;
   color: rgba(255, 255, 255, 0.6);
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .swap-search-wrap {
@@ -1593,20 +1593,20 @@
 
 .swap-search-grid label {
   color: var(--muted);
-  font-size: 9px;
+  font-size: 13px;
   font-weight: 650;
 }
 
 .swap-search-grid .input,
 .swap-search-grid .select {
   min-height: 40px;
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .swap-search-submit {
   min-height: 40px;
   padding-inline: 13px;
-  font-size: 10.5px;
+  font-size: 13px;
   white-space: nowrap;
 }
 
@@ -1616,7 +1616,7 @@
   gap: 4px;
   margin-top: 9px;
   color: var(--muted);
-  font-size: 8.5px;
+  font-size: 13px;
 }
 
 .swap-login-nudge {
@@ -1635,13 +1635,13 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 11.5px;
+  font-size: 13px;
 }
 
 .swap-login-nudge p {
   margin-top: 3px;
   color: var(--muted);
-  font-size: 9.5px;
+  font-size: 13px;
 }
 
 .swap-match-strip {
@@ -1667,7 +1667,7 @@
   right: 13px;
   color: var(--success);
   font-family: var(--font-display);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 800;
 }
 
@@ -1686,17 +1686,17 @@
 
 .swap-match-cars span {
   color: var(--muted);
-  font-size: 7.5px;
+  font-size: 13px;
 }
 
 .swap-match-cars strong {
-  font-size: 10.5px;
+  font-size: 13px;
   line-height: 1.25;
 }
 
 .swap-match-cars small {
   color: var(--muted);
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .swap-match-cars > svg {
@@ -1711,7 +1711,7 @@
   border-radius: 7px;
   background: var(--surface-2);
   color: var(--muted);
-  font-size: 8.5px;
+  font-size: 13px;
 }
 
 .swap-match-reasons {
@@ -1725,13 +1725,13 @@
   border-radius: 4px;
   background: var(--mint-soft);
   color: var(--success);
-  font-size: 7px;
+  font-size: 13px;
 }
 
 .swap-match-card .btn {
   margin-top: auto;
   min-height: 33px;
-  font-size: 9px;
+  font-size: 13px;
 }
 
 .swap-info-box {
@@ -1757,12 +1757,12 @@
 }
 
 .swap-info-box strong {
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .swap-info-box span {
   color: var(--muted);
-  font-size: 9.5px;
+  font-size: 13px;
 }
 
 /* ===== Responsive marketing ===== */

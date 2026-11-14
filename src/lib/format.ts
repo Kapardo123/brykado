@@ -63,6 +63,15 @@ export function truncate(value: string, max: number): string {
   return `${value.slice(0, max - 1).trimEnd()}…`;
 }
 
+/** Polska odmiana: 1 / 2–4 / 5+. Używana do liczników w panelu. */
+export function pluralize(count: number, one: string, few: string, many: string): string {
+  if (count === 1) return one;
+  if (count % 100 >= 12 && count % 100 <= 14) return many;
+  const last = count % 10;
+  if (last >= 2 && last <= 4) return few;
+  return many;
+}
+
 export function labelFrom<T extends readonly { value: string; label: string }[]>(
   items: T,
   value: string | null | undefined,

@@ -1,13 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { CarFront, MessageCircle, Plus, UserRound } from "lucide-react";
+import { CarFront, Heart, MessageCircle, Plus, UserRound } from "lucide-react";
 import { usePathname } from "next/navigation";
-import { SwapIcon } from "@/components/ui/service-icon";
 
 const items = [
   { href: "/samochody", label: "Szukaj", icon: CarFront, match: ["/samochody"] },
-  { href: "/zamiana", label: "Zamiana", icon: SwapIcon, match: ["/zamiana"] },
+  { href: "/panel/ulubione", label: "Ulubione", icon: Heart, match: ["/panel/ulubione"] },
   { href: "/wystaw", label: "Dodaj", icon: Plus, match: ["/wystaw"], primary: true },
   { href: "/panel/wiadomosci", label: "Czaty", icon: MessageCircle, match: ["/panel/wiadomosci"] },
   { href: "/panel", label: "Konto", icon: UserRound, match: ["/panel", "/logowanie"] },

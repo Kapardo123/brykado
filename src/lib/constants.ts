@@ -734,6 +734,28 @@ export const POLISH_CITIES: Record<string, { lat: number; lng: number }> = {
   "Zielona Góra": { lat: 51.9356, lng: 15.5062 },
 };
 
+/** Województwo dla każdego miasta z listy — region wyliczamy, nie pytamy o niego. */
+export const CITY_REGIONS: Record<string, string> = {
+  Warszawa: "mazowieckie",
+  Kraków: "małopolskie",
+  Łódź: "łódzkie",
+  Wrocław: "dolnośląskie",
+  Poznań: "wielkopolskie",
+  Gdańsk: "pomorskie",
+  Szczecin: "zachodniopomorskie",
+  Bydgoszcz: "kujawsko-pomorskie",
+  Lublin: "lubelskie",
+  Katowice: "śląskie",
+  Białystok: "podlaskie",
+  Gdynia: "pomorskie",
+  Toruń: "kujawsko-pomorskie",
+  Rzeszów: "podkarpackie",
+  Kielce: "świętokrzyskie",
+  Olsztyn: "warmińsko-mazurskie",
+  Opole: "opolskie",
+  "Zielona Góra": "lubuskie",
+};
+
 export const PROOF_CATEGORIES = {
   front: { label: "Przód", stage: "Nadwozie", kind: "image", required: true },
   rear: { label: "Tył", stage: "Nadwozie", kind: "image", required: true },

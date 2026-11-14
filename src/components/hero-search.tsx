@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowRight,
   CalendarDays,
@@ -47,9 +47,11 @@ export function SearchCombobox({
 }: ComboboxProps) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const [placement, setPlacement] = useState<"top" | "bottom">("bottom");
   const rootRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const filterRef = useRef<HTMLInputElement>(null);
+  const popoverRef = useRef<HTMLDivElement>(null);
   const baseId = useId();
   const listboxId = `${baseId}-listbox`;
 
@@ -66,6 +68,31 @@ export function SearchCombobox({
 
     document.addEventListener("pointerdown", handleOutside);
     return () => document.removeEventListener("pointerdown", handleOutside);
+  }, [open]);
+
+  useLayoutEffect(() => {
+    if (!open) return;
+
+    const updatePlacement = () => {
+      const field = rootRef.current;
+      const popover = popoverRef.current;
+      if (!field || !popover) return;
+
+      const rect = field.getBoundingClientRect();
+      const spaceBelow = window.innerHeight - rect.bottom;
+      const spaceAbove = rect.top;
+      const needed = popover.getBoundingClientRect().height + 16;
+      setPlacement(spaceBelow < needed && spaceAbove > spaceBelow ? "top" : "bottom");
+    };
+
+    updatePlacement();
+    window.addEventListener("resize", updatePlacement);
+    window.addEventListener("scroll", updatePlacement, true);
+
+    return () => {
+      window.removeEventListener("resize", updatePlacement);
+      window.removeEventListener("scroll", updatePlacement, true);
+    };
   }, [open]);
 
   const filtered = useMemo(() => {
@@ -113,7 +140,7 @@ export function SearchCombobox({
       </button>
       <input type="hidden" name={name} value={value} />
       {open ? (
-        <div className="hero-search-popover">
+        <div ref={popoverRef} className={`hero-search-popover${placement === "top" ? " is-top" : ""}`}>
           <input
             ref={filterRef}
             type="search"

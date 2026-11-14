@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { requireUser, getUserBusiness } from "@/lib/auth";
 import { getCatalogFacets } from "@/lib/queries/listings";
 import { ListingCreator } from "@/components/creator/listing-creator";
+import "../styles/panel-v2.css";
 
 export const metadata: Metadata = {
   title: "Wystaw pojazd",
@@ -19,12 +20,6 @@ export default async function CreateListingPage() {
       <div className="creator-page">
         <ListingCreator
           brands={facets.catalogBrands.map(({ id, category, name }) => ({ id, category, name }))}
-          models={facets.catalogModels.map(({ id, brand_id, name, body_type }) => ({
-            id,
-            brand_id,
-            name,
-            body_type,
-          }))}
           hasBusiness={Boolean(business)}
           hasPhone={Boolean(user.phone)}
         />

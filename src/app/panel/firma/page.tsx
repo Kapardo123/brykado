@@ -41,7 +41,7 @@ export default async function BusinessPage({
     return (
       <>
         <div className="panel-page-head">
-          <div><h1>Profil firmy</h1><p>Zbuduj wiarygodny profil dla komisu lub salonu.</p></div>
+          <div><h1>Profil firmy</h1><p>Uzupełnij nazwę, adres i telefon firmy. Kupujący zobaczą je przy ogłoszeniach.</p></div>
         </div>
         <CreateBusinessForm defaultEmail={user.email} defaultCity={user.city || ""} />
       </>

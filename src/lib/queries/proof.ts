@@ -165,3 +165,23 @@ export function listProofsForAdmin(): Array<ProofChecklist & {
      ORDER BY pc.updated_at DESC`,
   );
 }
+
+export function countProofsAwaitingUser(userId: number): number {
+  return (
+    get<{ count: number }>(
+      getDb(),
+      `SELECT COUNT(*) AS count
+       FROM proof_checklists pc
+       JOIN vehicle_listings l ON l.id = pc.listing_id
+       WHERE l.seller_id = ?
+         AND l.status IN ('active', 'draft')
+         AND pc.completeness > 0
+         AND pc.completeness < 100
+         AND (
+           EXISTS (SELECT 1 FROM proof_media pm WHERE pm.checklist_id = pc.id)
+           OR EXISTS (SELECT 1 FROM proof_documents pd WHERE pd.checklist_id = pc.id)
+         )`,
+      [userId],
+    )?.count ?? 0
+  );
+}

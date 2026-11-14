@@ -1,5 +1,5 @@
 import { MESSAGES } from "@/lib/messages";
-import { ALL_FEATURES, type VehicleCategory } from "@/lib/constants";
+import { ALL_FEATURES, CITY_REGIONS, type VehicleCategory } from "@/lib/constants";
 import { CREATOR_CATEGORY_CONFIG } from "@/lib/creator-categories";
 
 export interface CreatorValues {
@@ -85,7 +85,7 @@ export const CREATOR_STEPS: readonly CreatorStepMeta[] = [
   {
     short: "Stan i historia",
     rail: "Stan, historia, wyposażenie",
-    title: "Opowiedz o stanie pojazdu",
+    title: "Opowiedz o stanie technicznym",
     description: "Wpisz tylko to, czego jesteś pewien. Niepewne informacje możesz pominąć.",
   },
   {
@@ -142,13 +142,13 @@ export function emptyCreatorValues(): CreatorValues {
     widthMm: "",
     heightMm: "",
     color: "",
-    countryOrigin: "Polska",
+    countryOrigin: "",
     firstRegistration: "",
     vin: "",
     condition: "",
     accidentFreeDeclared: "",
     serviceHistory: "",
-    registeredInPl: true,
+    registeredInPl: false,
     vatInvoice: "",
     financingAvailable: false,
     city: "",
@@ -378,7 +378,7 @@ export function buildCreatorPayload(values: CreatorValues, mediaIds: number[]) {
     vatInvoice: values.vatInvoice || null,
     financingAvailable: values.financingAvailable,
     city: values.city.trim(),
-    region: values.region || null,
+    region: CITY_REGIONS[values.city] ?? (values.region || null),
     price: numberOrNull(values.price) || 0,
     description: values.description.trim(),
     equipment: values.equipment.filter((item) =>

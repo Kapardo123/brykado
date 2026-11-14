@@ -8,7 +8,7 @@ import { getDb } from "@/lib/db";
 import { get, nowIso, run } from "@/lib/db/helpers";
 import { consumeRateLimit } from "@/lib/security/rate-limit";
 import { getClientIp } from "@/lib/security/request";
-import { listingInputSchema } from "@/lib/validation/listing";
+import { schemaForStatus, type ListingInput } from "@/lib/validation/listing";
 import {
   changeListingStatus,
   cloneListing,
@@ -18,6 +18,34 @@ import {
 } from "@/lib/services/listings";
 import { deleteStoredUploadIfUnreferenced } from "@/lib/uploads";
 import type { ActionState } from "@/lib/action-types";
+
+/**
+ * Zapis wersji roboczej aktywnego ogłoszenia nie może go zdegradować do draftu.
+ * „Zapisz zmiany" ma zachować status, a ukrywanie oferty jest osobną akcją w panelu.
+ */
+function resolveRequestedStatus(
+  db: ReturnType<typeof getDb>,
+  userId: number,
+  listingId: number | undefined,
+  payload: unknown,
+): { status: "draft" | "active"; error?: string } {
+  const raw =
+    typeof payload === "object" && payload !== null
+      ? (payload as { status?: unknown }).status
+      : undefined;
+  const requested = raw === "draft" ? "draft" : "active";
+  if (!listingId) return { status: requested };
+  const existing = get<{ seller_id: number; status: string }>(
+    db,
+    "SELECT seller_id, status FROM vehicle_listings WHERE id = ?",
+    [listingId],
+  );
+  if (!existing || existing.seller_id !== userId) {
+    return { status: requested, error: "Nie masz uprawnień do edycji tego ogłoszenia." };
+  }
+  if (requested === "draft" && existing.status === "active") return { status: "active" };
+  return { status: requested };
+}
 
 function zodFieldErrors(error: z.ZodError): Record<string, string> {
   const fields: Record<string, string> = {};
@@ -33,16 +61,22 @@ export async function saveListingAction(payload: {
   data: unknown;
 }): Promise<ActionState> {
   const user = await requireUser("/wystaw");
-  const parsed = listingInputSchema.safeParse(payload.data);
+  const db = getDb();
+  let listingId = payload.listingId;
+  const resolved = resolveRequestedStatus(db, user.id, listingId, payload.data);
+  if (resolved.error) return { error: resolved.error };
+
+  const requested = (payload.data as { status?: unknown } | null)?.status === "active" ? "active" : "draft";
+  const parsed = schemaForStatus(requested).safeParse(payload.data);
   if (!parsed.success) {
     return {
       error: "Popraw błędy w formularzu.",
       fieldErrors: zodFieldErrors(parsed.error),
     };
   }
+  const data = parsed.data as ListingInput;
+  data.status = resolved.status;
 
-  const db = getDb();
-  let listingId = payload.listingId;
   if (!listingId) {
     const rate = consumeRateLimit("listing-create", String(user.id), 30, 24 * 60 * 60);
     if (!rate.allowed) {
@@ -52,19 +86,11 @@ export async function saveListingAction(payload: {
 
   let savedFiles: string[] = [];
   if (listingId) {
-    const existing = get<{ seller_id: number }>(
-      db,
-      "SELECT seller_id FROM vehicle_listings WHERE id = ?",
-      [listingId],
-    );
-    if (!existing || existing.seller_id !== user.id) {
-      return { error: "Nie masz uprawnień do edycji tego ogłoszenia." };
-    }
-    const result = updateListing(db, user.id, listingId, parsed.data);
+    const result = updateListing(db, user.id, listingId, data);
     if (!result.ok) return { error: result.error };
     savedFiles = result.data.filesToDelete;
   } else {
-    const result = createListing(db, user.id, parsed.data);
+    const result = createListing(db, user.id, data);
     if (!result.ok) return { error: result.error };
     listingId = result.data.listingId;
   }
@@ -80,7 +106,7 @@ export async function saveListingAction(payload: {
   revalidatePath(`/panel/ogloszenia/${listingId}/edytuj`);
   revalidatePath("/panel/proof");
 
-  if (parsed.data.status === "draft") {
+  if (data.status === "draft") {
     redirect(`/panel/ogloszenia/${listingId}/edytuj?zapisano=1`);
   }
   redirect("/panel/ogloszenia?zapisano=1");
@@ -369,33 +395,31 @@ export async function saveCreatorAction(payload: {
   data: unknown;
 }): Promise<CreatorSaveResult> {
   const user = await requireUser("/wystaw");
-  const parsed = listingInputSchema.safeParse(payload.data);
+  const db = getDb();
+  let listingId = payload.listingId;
+  const resolved = resolveRequestedStatus(db, user.id, listingId, payload.data);
+  if (resolved.error) return { error: resolved.error };
+
+  const requested = (payload.data as { status?: unknown } | null)?.status === "active" ? "active" : "draft";
+  const parsed = schemaForStatus(requested).safeParse(payload.data);
   if (!parsed.success) {
     return {
       error: "Uzupełnij wymagane dane.",
       fieldErrors: zodFieldErrors(parsed.error),
     };
   }
+  const data = parsed.data as ListingInput;
+  data.status = resolved.status;
 
-  const db = getDb();
-  let listingId = payload.listingId;
   let result: Awaited<ReturnType<typeof createListing>>;
   if (!listingId) {
     const rate = consumeRateLimit("listing-create", String(user.id), 30, 24 * 60 * 60);
     if (!rate.allowed) {
       return { error: "Dzienny limit tworzenia ogłoszeń został osiągnięty. Spróbuj jutro." };
     }
-    result = createListing(db, user.id, parsed.data);
+    result = createListing(db, user.id, data);
   } else {
-    const existing = get<{ seller_id: number }>(
-      db,
-      "SELECT seller_id FROM vehicle_listings WHERE id = ?",
-      [listingId],
-    );
-    if (!existing || existing.seller_id !== user.id) {
-      return { error: "Nie masz uprawnień do edycji tego ogłoszenia." };
-    }
-    result = updateListing(db, user.id, listingId, parsed.data);
+    result = updateListing(db, user.id, listingId, data);
   }
 
   if (!result.ok) return { error: result.error };
@@ -413,7 +437,7 @@ export async function saveCreatorAction(payload: {
   revalidatePath("/panel/proof");
 
   return {
-    success: parsed.data.status === "draft" ? "Wersja robocza zapisana na koncie." : "Ogłoszenie opublikowane.",
+    success: data.status === "draft" ? "Wersja robocza zapisana na koncie." : "Ogłoszenie opublikowane.",
     listingId,
     slug: result.data.slug,
     status: result.data.status,

@@ -1,4 +1,55 @@
-/* ---------- Home hero ---------- */
+/* CTA domykające listę najnowszych ofert */
+.home-latest-more {
+  display: flex;
+  justify-content: center;
+  padding-top: 28px;
+}
+
+.home-latest-more-button {
+  display: inline-flex;
+  min-height: 52px;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  padding: 0 24px;
+  border: 1px solid rgba(104, 255, 142, 0.38);
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(104, 255, 142, 0.14), rgba(104, 255, 142, 0.045));
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 750;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  transition: border-color 0.18s ease, background 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.home-latest-more-button svg {
+  color: var(--mint);
+  transition: transform 0.18s ease;
+}
+
+.home-latest-more-button:hover {
+  transform: translateY(-2px);
+  border-color: var(--mint);
+  background: linear-gradient(135deg, rgba(104, 255, 142, 0.2), rgba(104, 255, 142, 0.08));
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.24), 0 0 24px rgba(104, 255, 142, 0.08);
+}
+
+.home-latest-more-button:hover svg {
+  transform: translateX(3px);
+}
+
+@media (max-width: 620px) {
+  .home-latest-more {
+    padding-top: 20px;
+  }
+
+  .home-latest-more-button {
+    width: 100%;
+    min-height: 50px;
+  }
+}
+
+
 .hero {
   position: relative;
   overflow: hidden;
@@ -47,7 +98,7 @@
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.06);
   color: rgba(255, 255, 255, 0.76);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 650;
   letter-spacing: 0.02em;
   backdrop-filter: blur(8px);
@@ -62,15 +113,15 @@
 }
 
 .hero h1 {
-  max-width: 1000px;
+  max-width: 880px;
   color: #fff;
-  font-size: clamp(42px, 6.3vw, 82px);
+  font-size: clamp(38px, 4vw, 62px);
   font-weight: 800;
-  letter-spacing: -0.062em;
-  line-height: 0.98;
+  letter-spacing: -0.042em;
+  line-height: 1.02;
 }
 
-.hero h1 span {
+.hero h1 .hero-accent {
   color: var(--mint);
   font-style: normal;
 }
@@ -97,7 +148,7 @@
   gap: 10px;
   margin-top: 22px;
   color: rgba(255, 255, 255, 0.58);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
 }
 
@@ -117,7 +168,7 @@
   max-width: 230px;
   padding-bottom: 18px;
   color: rgba(255, 255, 255, 0.6);
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.6;
 }
 
@@ -126,7 +177,7 @@
   margin-bottom: 14px;
   color: var(--mint);
   font-family: var(--font-display);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 800;
   letter-spacing: 0.16em;
 }
@@ -179,7 +230,7 @@
   align-items: center;
   gap: 5px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 650;
 }
 
@@ -195,7 +246,7 @@
 }
 
 .hero-search-grid .field label {
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 700;
   color: var(--muted);
   letter-spacing: 0.02em;
@@ -205,7 +256,7 @@
 .hero-search-grid .select {
   min-height: 43px;
   border-color: #dde5e8;
-  font-size: 12.5px;
+  font-size: 13px;
 }
 
 [data-theme="dark"] .hero-search-grid .input,
@@ -214,7 +265,7 @@
 }
 
 .hero-search-grid .input::placeholder {
-  font-size: 11.5px;
+  font-size: 13px;
 }
 
 .hero-search-submit {
@@ -229,7 +280,7 @@
   gap: 18px;
   margin: 10px 2px 0;
   color: #65777d;
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 600;
 }
 
@@ -285,7 +336,7 @@
 
 .home-stats-inner span {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .home-stats-inner .home-stats-free {
@@ -295,7 +346,7 @@
   padding-right: 0;
   border-right: 0;
   color: var(--success);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 650;
 }
 
@@ -397,7 +448,7 @@
 
 .feature-marketing-kicker {
   color: rgba(255, 255, 255, 0.42);
-  font-size: 9px;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -431,7 +482,7 @@
   max-width: 320px;
   margin-top: 11px;
   color: rgba(255, 255, 255, 0.52);
-  font-size: 11.5px;
+  font-size: 13px;
   line-height: 1.6;
 }
 
@@ -441,7 +492,7 @@
   gap: 7px;
   margin-top: 16px;
   color: var(--mint);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
 }
 
@@ -474,7 +525,7 @@
   justify-content: space-between;
   gap: 16px;
   color: rgba(255, 255, 255, 0.58);
-  font-size: 9px;
+  font-size: 13px;
 }
 
 .art-line span:last-child {
@@ -504,7 +555,7 @@
   padding-top: 11px;
   border-top: 1px dashed rgba(255, 255, 255, 0.15);
   color: rgba(255, 255, 255, 0.8);
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .art-counter svg {
@@ -545,7 +596,7 @@
 
 .proof-ring small {
   color: rgba(255, 255, 255, 0.42);
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .proof-art-list {
@@ -553,7 +604,7 @@
   flex-direction: column;
   gap: 6px;
   color: rgba(255, 255, 255, 0.7);
-  font-size: 9.5px;
+  font-size: 13px;
 }
 
 .proof-art-list span {
@@ -591,18 +642,18 @@
 
 .swap-car-label {
   color: rgba(255, 255, 255, 0.35);
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .swap-car strong {
   margin-top: 12px;
   color: #fff;
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .swap-car small {
   color: rgba(255, 255, 255, 0.54);
-  font-size: 9px;
+  font-size: 13px;
 }
 
 .swap-connector {
@@ -611,7 +662,7 @@
   align-items: center;
   gap: 4px;
   color: #f4b66d;
-  font-size: 8px;
+  font-size: 13px;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -650,7 +701,7 @@
 
 .free-pillars span {
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: 13px;
 }
 
 /* ---------- Car cards ---------- */
@@ -739,7 +790,7 @@
   border: 1px solid rgba(255, 255, 255, 0.45);
   background: rgba(255, 255, 255, 0.93);
   color: var(--text);
-  font-size: 9px;
+  font-size: 13px;
   backdrop-filter: blur(6px);
 }
 
@@ -805,7 +856,7 @@
   border-radius: 6px;
   background: rgba(8, 18, 23, 0.66);
   color: #fff;
-  font-size: 9px;
+  font-size: 13px;
   font-weight: 650;
   backdrop-filter: blur(8px);
 }
@@ -821,13 +872,13 @@
   gap: 8px;
   margin-bottom: 7px;
   color: var(--muted);
-  font-size: 9.5px;
+  font-size: 13px;
 }
 
 .car-card-kicker .badge {
   min-height: 19px;
   padding: 2px 6px;
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .car-card-title {
@@ -848,7 +899,7 @@
   overflow: hidden;
   margin-top: 3px;
   color: var(--muted);
-  font-size: 10.5px;
+  font-size: 13px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -859,7 +910,7 @@
   gap: 5px 9px;
   margin-top: 10px;
   color: var(--muted);
-  font-size: 9.5px;
+  font-size: 13px;
 }
 
 .car-card-specs span {
@@ -891,7 +942,7 @@
 
 .car-card-deal-note {
   color: var(--success);
-  font-size: 8.5px;
+  font-size: 13px;
   font-weight: 650;
 }
 
@@ -904,7 +955,7 @@
   padding-top: 10px;
   border-top: 1px solid var(--border);
   color: var(--muted);
-  font-size: 9.5px;
+  font-size: 13px;
 }
 
 .car-card-seller {
@@ -934,7 +985,7 @@
   overflow: hidden;
   margin-top: 9px;
   color: var(--muted-2);
-  font-size: 9px;
+  font-size: 13px;
   line-height: 1.4;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -953,7 +1004,7 @@
 
 .favorite-error {
   color: var(--danger);
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .spin {
@@ -1005,7 +1056,7 @@
   gap: 9px;
   margin: 20px 0 24px;
   color: var(--text);
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 550;
 }
 
@@ -1105,12 +1156,12 @@
 
 .swap-mini-card span {
   color: rgba(255, 255, 255, 0.7);
-  font-size: 9px;
+  font-size: 13px;
 }
 
 .swap-mini-card strong {
   color: #fff;
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .swap-mini-card > svg {
@@ -1122,7 +1173,7 @@
   border: 1px dashed rgba(255, 255, 255, 0.16);
   border-radius: 12px;
   color: rgba(255, 255, 255, 0.5);
-  font-size: 11px;
+  font-size: 13px;
   text-align: center;
 }
 
@@ -1163,7 +1214,7 @@
   background: var(--navy);
   color: var(--mint);
   font-family: var(--font-display);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 800;
   letter-spacing: -0.03em;
 }
@@ -1180,7 +1231,7 @@
 
 .brand-card strong {
   overflow: hidden;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1188,7 +1239,7 @@
 
 .brand-card div span {
   color: var(--muted);
-  font-size: 9.5px;
+  font-size: 13px;
 }
 
 .brand-card > svg {
@@ -1230,7 +1281,7 @@
 .category-number {
   color: var(--mint-strong);
   font-family: var(--font-display);
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 800;
   letter-spacing: 0.05em;
 }
@@ -1249,7 +1300,7 @@
   gap: 4px;
   margin-top: 5px;
   color: var(--muted);
-  font-size: 9px;
+  font-size: 13px;
 }
 
 /* ---------- Why ---------- */
@@ -1294,7 +1345,7 @@
 .why-card p {
   margin-top: 7px;
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: 13px;
   line-height: 1.6;
 }
 
@@ -1351,7 +1402,7 @@
   gap: 12px;
   padding-bottom: 12px;
   border-bottom: 1px solid var(--border);
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 650;
 }
 
@@ -1378,7 +1429,7 @@
 
 .dealer-preview-stats span {
   color: var(--muted);
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .dealer-preview-row {
@@ -1409,22 +1460,22 @@
   display: flex;
   flex: 1;
   flex-direction: column;
-  font-size: 9px;
+  font-size: 13px;
 }
 
 .dealer-preview-row div strong {
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .dealer-preview-row div span {
   color: var(--muted);
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .dealer-preview-row .badge {
   min-height: 19px;
   padding: 2px 5px;
-  font-size: 7.5px;
+  font-size: 13px;
 }
 
 /* ---------- FAQ ---------- */
@@ -1494,7 +1545,7 @@
   max-width: 680px;
   padding: 0 38px 19px 0;
   color: var(--muted);
-  font-size: 12.5px;
+  font-size: 13px;
   line-height: 1.7;
 }
 
@@ -1550,7 +1601,7 @@
   max-width: 580px;
   margin-top: 8px;
   color: rgba(11, 36, 27, 0.66);
-  font-size: 12.5px;
+  font-size: 13px;
 }
 
 .final-cta-actions {
@@ -1584,7 +1635,7 @@
   gap: 15px;
   margin-top: -20px;
   color: rgba(11, 36, 27, 0.58);
-  font-size: 9.5px;
+  font-size: 13px;
   font-weight: 650;
 }
 
@@ -1699,7 +1750,7 @@
   }
 
   .hero h1 {
-    font-size: clamp(38px, 9vw, 60px);
+    font-size: clamp(32px, 7.2vw, 52px);
   }
 
   .hero-search-grid {
@@ -1835,7 +1886,7 @@
   }
 
   .hero h1 {
-    font-size: clamp(34px, 10.2vw, 48px);
+    font-size: clamp(30px, 8.6vw, 40px);
   }
 
   .hero-sub {
@@ -1853,7 +1904,7 @@
 
   .hero-zero-line {
     gap: 6px 9px;
-    font-size: 9px;
+    font-size: 13px;
   }
 
   .hero-side-note {
@@ -1869,7 +1920,7 @@
   }
 
   .hero-search-all {
-    font-size: 9.5px;
+    font-size: 13px;
   }
 
   .home-stats-inner > div {
@@ -1888,7 +1939,7 @@
   }
 
   .home-stats-inner span {
-    font-size: 9px;
+    font-size: 13px;
   }
 
   .home-stats-inner .home-stats-free {
@@ -1979,7 +2030,7 @@
 
   .art-line,
   .proof-art-list {
-    font-size: 10px;
+    font-size: 13px;
   }
 
   .deal-art > strong {
@@ -2005,7 +2056,7 @@
   display: block;
   margin-bottom: 7px;
   color: rgba(255, 255, 255, 0.32);
-  font-size: 7px;
+  font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;

@@ -58,7 +58,7 @@ const faqItems = [
 export default async function HomePage() {
   const viewer = await getCurrentUser();
   const viewerId = viewer?.id ?? null;
-  const latest = getLatestListings(8, viewerId);
+  const latest = getLatestListings(5, viewerId);
   const featured = getFeaturedListings(3, viewerId);
   const heroCatalog = getHeroCatalog();
 
@@ -86,18 +86,19 @@ export default async function HomePage() {
         <div className="hero-glow" aria-hidden="true" />
         <div className="container hero-shell">
           <div className="hero-main">
-            <h1 className="hero-title" aria-label="Nowoczesny marketplace samochodowy">
-              <span>Nowoczesny</span>
-              <span>marketplace</span>
-              <span>samochodowy</span>
+            <h1 className="hero-title" aria-label="Kupuj, sprzedawaj i zamieniaj samochody">
+              <span>Kupuj, sprzedawaj</span>
+              <span>
+                i <span className="hero-accent">zamieniaj</span> samochody
+              </span>
             </h1>
             <svg className="hero-scribble" viewBox="0 0 310 24" fill="none" aria-hidden="true">
               <path d="M4 15.5c44-9 91-10 137-7 48 3 91 1 165-5" />
               <path d="M36 21c55-5 104-6 152-3" />
             </svg>
             <p className="hero-sub">
-              Kupuj, sprzedawaj, negocjuj, zamieniaj. Wszystko w jednym miejscu
-              — bez opłat za dodanie ogłoszenia.
+              Negocjacje ceny, dokumentacja stanu i zamiana auta
+              — bez opłat za ogłoszenie.
             </p>
           </div>
 
@@ -119,7 +120,7 @@ export default async function HomePage() {
             </div>
             <div className="car-grid car-grid-3">
               {featured.map((listing) => (
-                <ListingCard key={listing.id} listing={listing} />
+                <ListingCard key={listing.id} listing={listing} showFeaturedBadge={false} />
               ))}
             </div>
           </div>
@@ -153,6 +154,13 @@ export default async function HomePage() {
               secondaryAction={{ href: "/jak-to-dziala", label: "Jak to działa" }}
             />
           )}
+          {latest.length ? (
+            <div className="home-latest-more">
+              <Link href="/samochody?sort=najnowsze" className="home-latest-more-button">
+                Zobacz wszystkie ogłoszenia <ArrowRight size={17} />
+              </Link>
+            </div>
+          ) : null}
         </div>
       </section>
 

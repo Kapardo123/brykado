@@ -5,6 +5,7 @@ export function EmptyState({
   icon,
   title,
   description,
+  context,
   action,
   secondaryAction,
   compact = false,
@@ -12,6 +13,7 @@ export function EmptyState({
   icon?: ReactNode;
   title: string;
   description: string;
+  context?: ReactNode;
   action?: { href: string; label: string };
   secondaryAction?: { href: string; label: string };
   compact?: boolean;
@@ -21,6 +23,7 @@ export function EmptyState({
       {icon ? <div className="empty-state-icon">{icon}</div> : null}
       <h3>{title}</h3>
       <p>{description}</p>
+      {context ? <div className="empty-state-context">{context}</div> : null}
       {action || secondaryAction ? (
         <div className="empty-state-actions">
           {action ? (

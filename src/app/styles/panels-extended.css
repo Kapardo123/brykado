@@ -20,7 +20,7 @@
 
 .bulk-toolbar .checkbox-label {
   color: var(--muted);
-  font-size: 9.5px;
+  font-size: 13px;
 }
 
 .admin-inline-form,
@@ -38,7 +38,7 @@
   width: 160px;
   min-height: 33px;
   padding: 6px 8px;
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .admin-inline-form .admin-inline-note {
@@ -67,7 +67,7 @@
 
 .admin-warning p {
   color: color-mix(in srgb, var(--warning) 77%, var(--text));
-  font-size: 9.5px;
+  font-size: 13px;
   line-height: 1.55;
 }
 
@@ -110,7 +110,7 @@
 
 .deal-summary-card > span:last-child {
   color: var(--muted);
-  font-size: 8.5px;
+  font-size: 13px;
 }
 
 .deal-list {
@@ -173,7 +173,7 @@
   gap: 10px;
   margin-top: 5px;
   color: var(--muted);
-  font-size: 8.5px;
+  font-size: 13px;
 }
 
 .deal-list-meta span {
@@ -184,7 +184,7 @@
 
 .deal-list-meta strong {
   color: var(--text);
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .deal-list-side {
@@ -196,7 +196,7 @@
 }
 
 .deal-list-side .badge {
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .deal-detail-layout,
@@ -245,7 +245,7 @@
   max-width: 680px;
   margin-top: 4px;
   color: color-mix(in srgb, var(--success) 82%, var(--text));
-  font-size: 10.5px;
+  font-size: 13px;
   line-height: 1.55;
 }
 
@@ -273,18 +273,18 @@
 
 .deal-contact-box span {
   color: var(--success);
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .deal-contact-box strong {
   color: var(--text);
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .deal-contact-box a {
   margin-top: 1px;
   color: var(--success);
-  font-size: 9px;
+  font-size: 13px;
   font-weight: 650;
   text-decoration: underline;
   text-underline-offset: 2px;
@@ -335,7 +335,7 @@
   border-radius: 50%;
   background: var(--surface);
   color: var(--muted);
-  font-size: 8px;
+  font-size: 13px;
   font-weight: 700;
 }
 
@@ -377,12 +377,12 @@
 }
 
 .deal-offer-head strong {
-  font-size: 10.5px;
+  font-size: 13px;
 }
 
 .deal-offer-head span {
   color: var(--muted);
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .deal-offer-amount {
@@ -399,7 +399,7 @@
   border-left: 2px solid var(--border-strong);
   background: var(--surface-2);
   color: var(--muted);
-  font-size: 9.5px;
+  font-size: 13px;
   line-height: 1.5;
   white-space: pre-line;
 }
@@ -422,7 +422,7 @@
 
 .deal-response-buttons .btn {
   min-height: 38px;
-  font-size: 10.5px;
+  font-size: 13px;
 }
 
 .deal-response-form {
@@ -461,13 +461,13 @@
   align-items: center;
   gap: 5px;
   color: var(--text);
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 650;
 }
 
 .deal-waiting p {
   color: var(--muted);
-  font-size: 9.5px;
+  font-size: 13px;
   line-height: 1.5;
 }
 
@@ -483,14 +483,14 @@
 
 .deal-rules h3 {
   font-family: var(--font-body);
-  font-size: 11.5px;
+  font-size: 13px;
   font-weight: 750;
 }
 
 .deal-rules p {
   margin-top: 4px;
   color: var(--muted);
-  font-size: 9.5px;
+  font-size: 13px;
   line-height: 1.55;
 }
 
@@ -498,7 +498,7 @@
   display: inline-block;
   margin-top: 6px;
   color: var(--text);
-  font-size: 9.5px;
+  font-size: 13px;
   font-weight: 650;
   text-decoration: underline;
   text-underline-offset: 2px;
@@ -525,7 +525,7 @@
 
 .deal-listing-preview span {
   color: var(--muted);
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .deal-listing-preview strong {
@@ -536,7 +536,7 @@
 
 .deal-listing-preview small {
   color: var(--muted);
-  font-size: 8.5px;
+  font-size: 13px;
 }
 
 .deal-side-row {
@@ -554,12 +554,12 @@
 
 .deal-side-row span {
   color: var(--muted);
-  font-size: 8.5px;
+  font-size: 13px;
 }
 
 .deal-side-row strong {
   max-width: 60%;
-  font-size: 9.5px;
+  font-size: 13px;
   font-weight: 650;
   text-align: right;
 }
@@ -578,7 +578,7 @@
 }
 
 .deal-deadline p {
-  font-size: 9px;
+  font-size: 13px;
   line-height: 1.55;
 }
 
@@ -635,14 +635,14 @@
 .swap-proposal-car span {
   overflow: hidden;
   color: var(--muted);
-  font-size: 8px;
+  font-size: 13px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .swap-proposal-car strong {
   overflow: hidden;
-  font-size: 10.5px;
+  font-size: 13px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -650,7 +650,7 @@
 .swap-proposal-car small {
   overflow: hidden;
   color: var(--muted);
-  font-size: 8px;
+  font-size: 13px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -687,7 +687,7 @@
   gap: 5px;
   margin-top: 3px;
   color: var(--text);
-  font-size: 9.5px;
+  font-size: 13px;
   font-weight: 600;
 }
 
@@ -716,7 +716,7 @@
 
 .swap-compare-label {
   color: var(--muted);
-  font-size: 9px;
+  font-size: 13px;
   font-weight: 650;
 }
 
@@ -745,12 +745,12 @@
 }
 
 .swap-compare-card strong {
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .swap-compare-card span {
   color: var(--muted);
-  font-size: 8.5px;
+  font-size: 13px;
 }
 
 .swap-compare-price {
@@ -791,7 +791,7 @@
 }
 
 .swap-difference span {
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .swap-difference strong {
@@ -802,7 +802,7 @@
 
 .swap-difference small {
   color: var(--muted);
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .swap-cash-options {
@@ -824,7 +824,7 @@
   border: 1px solid var(--border);
   border-radius: 8px;
   color: var(--muted);
-  font-size: 9px;
+  font-size: 13px;
   cursor: pointer;
 }
 
@@ -852,7 +852,7 @@
 }
 
 .swap-create-note p {
-  font-size: 9px;
+  font-size: 13px;
   line-height: 1.55;
 }
 
@@ -887,14 +887,14 @@
 
 .swap-detail-car-body > strong {
   overflow: hidden;
-  font-size: 11px;
+  font-size: 13px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .swap-detail-car-body > span {
   color: var(--muted);
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .swap-detail-connector {
@@ -909,7 +909,7 @@
 
 .swap-detail-connector span {
   color: var(--muted);
-  font-size: 8px;
+  font-size: 13px;
   line-height: 1.35;
 }
 
@@ -931,7 +931,7 @@
 
 .swap-cash-summary span {
   color: var(--muted);
-  font-size: 8.5px;
+  font-size: 13px;
 }
 
 .swap-cash-summary strong {
@@ -942,7 +942,7 @@
 
 .swap-cash-summary small {
   color: var(--muted);
-  font-size: 8.5px;
+  font-size: 13px;
 }
 
 .swap-pref-summary {
@@ -958,12 +958,12 @@
 }
 
 .swap-pref-summary strong {
-  font-size: 9.5px;
+  font-size: 13px;
 }
 
 .swap-pref-summary span {
   color: var(--muted);
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .swap-selector {
@@ -985,7 +985,7 @@
   border-radius: 8px;
   background: var(--surface);
   color: var(--muted);
-  font-size: 9px;
+  font-size: 13px;
 }
 
 .swap-selector-item img {
@@ -1017,7 +1017,7 @@
 .swap-match-header p {
   margin-top: 3px;
   color: var(--muted);
-  font-size: 9px;
+  font-size: 13px;
 }
 
 .swap-match-explainer {
@@ -1036,7 +1036,7 @@
 }
 
 .swap-match-explainer p {
-  font-size: 9px;
+  font-size: 13px;
   line-height: 1.5;
 }
 
@@ -1073,7 +1073,7 @@
 
 .swap-match-score-block span {
   color: var(--muted);
-  font-size: 7.5px;
+  font-size: 13px;
 }
 
 .swap-match-compare {
@@ -1108,12 +1108,12 @@
 
 .swap-match-auto span {
   color: var(--muted);
-  font-size: 7px;
+  font-size: 13px;
 }
 
 .swap-match-auto strong {
   overflow: hidden;
-  font-size: 9.5px;
+  font-size: 13px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -1121,7 +1121,7 @@
 .swap-match-auto small {
   overflow: hidden;
   color: var(--muted);
-  font-size: 7.5px;
+  font-size: 13px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -1136,7 +1136,7 @@
   align-items: center;
   gap: 3px;
   color: var(--muted);
-  font-size: 7.5px;
+  font-size: 13px;
 }
 
 .swap-match-details {
@@ -1151,7 +1151,7 @@
   padding: 0;
   background: transparent;
   color: var(--text);
-  font-size: 9px;
+  font-size: 13px;
   font-weight: 600;
 }
 
@@ -1168,7 +1168,7 @@
   align-items: center;
   gap: 2px;
   padding: 2px 4px;
-  font-size: 6.5px;
+  font-size: 13px;
 }
 
 .swap-match-actions {
@@ -1180,7 +1180,7 @@
 .swap-match-actions .btn {
   min-height: 29px;
   padding-inline: 7px;
-  font-size: 7.5px;
+  font-size: 13px;
 }
 
 /* ===== Proof ===== */
@@ -1214,7 +1214,7 @@
   max-width: 700px;
   margin-top: 6px;
   color: var(--muted);
-  font-size: 10.5px;
+  font-size: 13px;
   line-height: 1.55;
 }
 
@@ -1240,7 +1240,7 @@
 
 .proof-overall-score span {
   color: var(--muted);
-  font-size: 8.5px;
+  font-size: 13px;
 }
 
 .proof-listing-grid {
@@ -1301,7 +1301,7 @@
 
 .proof-listing-score span {
   color: rgba(255, 255, 255, 0.55);
-  font-size: 6.5px;
+  font-size: 13px;
 }
 
 .proof-listing-badge {
@@ -1325,7 +1325,7 @@
   gap: 7px;
   margin-top: 8px;
   color: var(--muted);
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .proof-listing-stats span {
@@ -1346,7 +1346,7 @@
 
 .proof-listing-foot .btn {
   min-height: 28px;
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .proof-public-link {
@@ -1355,7 +1355,7 @@
   gap: 4px;
   margin-top: 7px;
   color: var(--info);
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .proof-public-link:hover {
@@ -1390,7 +1390,7 @@
 .proof-stage-callout p {
   margin-top: 4px;
   color: var(--muted);
-  font-size: 9.5px;
+  font-size: 13px;
 }
 
 .proof-stage-chips {
@@ -1408,7 +1408,7 @@
   border-radius: 5px;
   background: var(--surface-2);
   color: var(--muted);
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .proof-stage-chips svg {
@@ -1438,7 +1438,7 @@
   max-width: 600px;
   margin-top: 3px;
   color: var(--muted);
-  font-size: 9.5px;
+  font-size: 13px;
   line-height: 1.5;
 }
 
@@ -1466,13 +1466,13 @@
 }
 
 .proof-start-banner strong {
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .proof-start-banner p {
   margin-top: 2px;
   color: var(--muted);
-  font-size: 9px;
+  font-size: 13px;
   line-height: 1.5;
 }
 
@@ -1508,7 +1508,7 @@
 .proof-stage-number {
   color: var(--muted-2);
   font-family: var(--font-display);
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 800;
 }
 
@@ -1520,7 +1520,7 @@
   max-width: 660px;
   margin-top: 3px;
   color: var(--muted);
-  font-size: 9px;
+  font-size: 13px;
   line-height: 1.5;
 }
 
@@ -1556,12 +1556,12 @@
 }
 
 .proof-editor-head strong {
-  font-size: 10.5px;
+  font-size: 13px;
 }
 
 .proof-editor-head span:not(.proof-editor-count) {
   color: var(--muted);
-  font-size: 7.5px;
+  font-size: 13px;
 }
 
 .proof-editor-count {
@@ -1572,7 +1572,7 @@
   border-radius: 50%;
   background: var(--mint-soft);
   color: var(--success);
-  font-size: 8px;
+  font-size: 13px;
   font-weight: 700;
 }
 
@@ -1624,14 +1624,14 @@
 .proof-editor-item-info strong {
   width: 100%;
   overflow: hidden;
-  font-size: 7.5px;
+  font-size: 13px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .proof-editor-item-info > span {
   color: var(--muted);
-  font-size: 6.5px;
+  font-size: 13px;
 }
 
 .proof-editor-item-actions {
@@ -1665,7 +1665,7 @@
   align-items: center;
   gap: 4px;
   overflow: hidden;
-  font-size: 7.5px;
+  font-size: 13px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -1692,7 +1692,7 @@
   border-radius: 6px;
   background: var(--surface-2);
   color: var(--muted);
-  font-size: 8px;
+  font-size: 13px;
   font-weight: 650;
   cursor: pointer;
 }
@@ -1704,13 +1704,13 @@
 
 .proof-upload-hint {
   color: var(--muted-2);
-  font-size: 6.5px;
+  font-size: 13px;
   line-height: 1.35;
 }
 
 .proof-upload-error {
   color: var(--danger);
-  font-size: 7px;
+  font-size: 13px;
 }
 
 .proof-doc-fields {
@@ -1722,18 +1722,18 @@
 .proof-doc-fields .input {
   min-height: 30px;
   padding: 5px 7px;
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .proof-doc-fields .checkbox-label {
-  font-size: 7px;
+  font-size: 13px;
 }
 
 .proof-doc-hint {
   display: flex;
   gap: 4px;
   color: var(--muted);
-  font-size: 7px;
+  font-size: 13px;
   line-height: 1.4;
 }
 
@@ -1759,7 +1759,7 @@
 .damage-tool-head p {
   margin-top: 3px;
   color: var(--muted);
-  font-size: 9px;
+  font-size: 13px;
 }
 
 .damage-view-tabs {
@@ -1774,7 +1774,7 @@
   border-radius: 6px;
   background: var(--surface-2);
   color: var(--muted);
-  font-size: 8px;
+  font-size: 13px;
   cursor: pointer;
 }
 
@@ -1826,7 +1826,7 @@
 .damage-car-label {
   fill: var(--muted-2);
   font-family: var(--font-body);
-  font-size: 9px;
+  font-size: 13px;
   letter-spacing: 2px;
 }
 
@@ -1867,7 +1867,7 @@
   display: flex;
   justify-content: center;
   color: var(--muted);
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .damage-instruction span {
@@ -1894,19 +1894,19 @@
 }
 
 .damage-form-grid label {
-  font-size: 7.5px;
+  font-size: 13px;
 }
 
 .damage-form-grid .input,
 .damage-form-grid .select {
   min-height: 33px;
   padding: 5px 7px;
-  font-size: 8.5px;
+  font-size: 13px;
 }
 
 .damage-form-grid .btn {
   min-height: 33px;
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .damage-list-admin {
@@ -1918,7 +1918,7 @@
 .damage-list-admin h4 {
   margin-bottom: 6px;
   font-family: var(--font-body);
-  font-size: 9px;
+  font-size: 13px;
   font-weight: 750;
 }
 
@@ -1937,12 +1937,12 @@
 }
 
 .damage-list-admin-row strong {
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .damage-list-admin-row span {
   color: var(--muted);
-  font-size: 7px;
+  font-size: 13px;
 }
 
 .damage-severity-dot {
@@ -1987,13 +1987,13 @@
 }
 
 .proof-final-notes p {
-  font-size: 8.5px;
+  font-size: 13px;
   line-height: 1.5;
 }
 
 .proof-final-notes .btn {
   flex: 0 0 auto;
-  font-size: 9px;
+  font-size: 13px;
 }
 
 .proof-media-play {
@@ -2012,7 +2012,7 @@
   gap: 5px;
   margin-bottom: 12px;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .messages-layout {
@@ -2039,12 +2039,12 @@
 }
 
 .conversation-panel-head strong {
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .conversation-panel-head span {
   color: var(--muted);
-  font-size: 9px;
+  font-size: 13px;
 }
 
 .conversations-list {
@@ -2104,7 +2104,7 @@
 
 .conversation-info-top strong {
   overflow: hidden;
-  font-size: 9.5px;
+  font-size: 13px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -2112,13 +2112,13 @@
 .conversation-info-top span {
   flex: 0 0 auto;
   color: var(--muted-2);
-  font-size: 7px;
+  font-size: 13px;
 }
 
 .conversation-listing {
   overflow: hidden;
   color: var(--muted);
-  font-size: 7.5px;
+  font-size: 13px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -2126,7 +2126,7 @@
 .conversation-info p {
   overflow: hidden;
   color: var(--muted);
-  font-size: 8px;
+  font-size: 13px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -2141,7 +2141,7 @@
   border-radius: 999px;
   background: var(--mint);
   color: var(--graphite);
-  font-size: 8px;
+  font-size: 13px;
   font-weight: 800;
 }
 
@@ -2164,11 +2164,11 @@
 
 .conversation-list-empty strong {
   color: var(--text);
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .conversation-list-empty span {
-  font-size: 9px;
+  font-size: 13px;
   line-height: 1.5;
 }
 
@@ -2204,7 +2204,7 @@
   max-width: 330px;
   margin-top: 6px;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 13px;
   line-height: 1.55;
 }
 
@@ -2237,7 +2237,7 @@
   width: 36px;
   height: 36px;
   border-radius: 10px;
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .conversation-head-user div {
@@ -2246,12 +2246,12 @@
 }
 
 .conversation-head-user strong {
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .conversation-head-user span {
   color: var(--muted);
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .conversation-head-actions {
@@ -2288,7 +2288,7 @@
 
 .conversation-listing-bar a {
   overflow: hidden;
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 650;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -2304,7 +2304,7 @@
   gap: 5px;
   margin: 8px 15px 0;
   color: var(--muted);
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .message-thread-component {
@@ -2328,7 +2328,7 @@
 .message-date-sep {
   margin: 9px 0;
   color: var(--muted-2);
-  font-size: 7.5px;
+  font-size: 13px;
   text-align: center;
 }
 
@@ -2352,7 +2352,7 @@
   border-radius: 7px;
   background: var(--surface-3);
   color: var(--muted);
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .message-bubble-wrap {
@@ -2368,7 +2368,7 @@
 .message-sender-name {
   margin: 0 0 2px 3px;
   color: var(--muted);
-  font-size: 7px;
+  font-size: 13px;
 }
 
 .message-bubble {
@@ -2392,7 +2392,7 @@
 }
 
 .message-bubble p {
-  font-size: 10px;
+  font-size: 13px;
   line-height: 1.5;
   white-space: pre-line;
   overflow-wrap: anywhere;
@@ -2402,7 +2402,7 @@
   display: block;
   margin-bottom: 3px;
   color: var(--success);
-  font-size: 7px;
+  font-size: 13px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -2415,7 +2415,7 @@
 .message-time {
   margin: 2px 3px 0;
   color: var(--muted-2);
-  font-size: 6.5px;
+  font-size: 13px;
 }
 
 .message-thread-empty {
@@ -2423,7 +2423,7 @@
   min-height: 300px;
   place-items: center;
   color: var(--muted);
-  font-size: 9px;
+  font-size: 13px;
 }
 
 .message-composer {
@@ -2456,14 +2456,14 @@
   border: 0;
   background: transparent;
   color: var(--text);
-  font-size: 10px;
+  font-size: 13px;
   line-height: 1.45;
   outline: none;
 }
 
 .message-composer-hint {
   color: var(--muted-2);
-  font-size: 6.5px;
+  font-size: 13px;
 }
 
 .message-send-button {
@@ -2483,7 +2483,7 @@
   border-radius: 5px;
   background: var(--danger);
   color: #fff;
-  font-size: 7.5px;
+  font-size: 13px;
 }
 
 .message-blocked {
@@ -2503,11 +2503,11 @@
 }
 
 .message-blocked strong {
-  font-size: 9.5px;
+  font-size: 13px;
 }
 
 .message-blocked span {
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .conversation-footnote {
@@ -2517,7 +2517,7 @@
   padding: 8px 15px;
   border-top: 1px solid var(--border);
   color: var(--muted-2);
-  font-size: 7.5px;
+  font-size: 13px;
 }
 
 .conversation-footnote > span {
@@ -2581,12 +2581,12 @@
 }
 
 .settings-avatar-row strong {
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .settings-avatar-row span {
   color: var(--muted);
-  font-size: 9px;
+  font-size: 13px;
 }
 
 .settings-avatar-row > .badge {
@@ -2647,7 +2647,7 @@
   border: 0;
   background: transparent;
   color: var(--muted);
-  font-size: 7.5px;
+  font-size: 13px;
   text-align: left;
   cursor: pointer;
 }
@@ -2659,7 +2659,7 @@
 
 .image-uploader-error {
   color: var(--danger);
-  font-size: 7px;
+  font-size: 13px;
 }
 
 .settings-note {
@@ -2668,7 +2668,7 @@
   border-radius: 7px;
   background: var(--surface-2);
   color: var(--muted);
-  font-size: 8.5px;
+  font-size: 13px;
   line-height: 1.5;
 }
 
@@ -2696,12 +2696,12 @@
   align-items: center;
   gap: 4px;
   color: var(--muted);
-  font-size: 8.5px;
+  font-size: 13px;
 }
 
 .settings-side-row strong {
   overflow: hidden;
-  font-size: 8.5px;
+  font-size: 13px;
   font-weight: 650;
   text-align: right;
   text-overflow: ellipsis;
@@ -2734,7 +2734,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 9.5px;
+  font-size: 13px;
 }
 
 .notification-setting > span:first-child svg {
@@ -2769,12 +2769,12 @@
 }
 
 .blocked-user-row strong {
-  font-size: 9.5px;
+  font-size: 13px;
 }
 
 .blocked-user-row span {
   color: var(--muted);
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .business-summary {
@@ -2809,7 +2809,7 @@
   max-width: 550px;
   margin-top: 3px;
   color: var(--muted);
-  font-size: 9px;
+  font-size: 13px;
   line-height: 1.5;
 }
 
@@ -2819,7 +2819,7 @@
   gap: 10px;
   margin-top: 8px;
   color: var(--muted);
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .business-summary-meta span,
@@ -2850,7 +2850,7 @@
 
 .business-summary-stats span {
   color: var(--muted);
-  font-size: 7.5px;
+  font-size: 13px;
 }
 
 .business-columns {
@@ -2877,7 +2877,7 @@
   max-width: 620px;
   margin: 5px 0 20px;
   color: var(--muted);
-  font-size: 10.5px;
+  font-size: 13px;
   line-height: 1.6;
 }
 
@@ -2913,7 +2913,7 @@
 
 .stats-insight span {
   color: var(--muted);
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .stats-insight strong {
@@ -2924,7 +2924,7 @@
 
 .stats-insight small {
   color: var(--muted);
-  font-size: 7px;
+  font-size: 13px;
 }
 
 .performance-table-wrap {
@@ -2940,7 +2940,7 @@
 
 .performance-bar > span:first-child {
   width: 30px;
-  font-size: 9px;
+  font-size: 13px;
   text-align: right;
 }
 
@@ -3009,18 +3009,18 @@
 }
 
 .notification-card-main strong {
-  font-size: 10.5px;
+  font-size: 13px;
 }
 
 .notification-card-main p {
   color: var(--muted);
-  font-size: 9px;
+  font-size: 13px;
   line-height: 1.45;
 }
 
 .notification-card-main > span {
   color: var(--muted-2);
-  font-size: 7.5px;
+  font-size: 13px;
 }
 
 .notification-card-actions {
@@ -3031,7 +3031,7 @@
 
 .notification-card-actions .btn {
   min-height: 28px;
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .saved-search-card {
@@ -3064,13 +3064,13 @@
 }
 
 .saved-search-main strong {
-  font-size: 10.5px;
+  font-size: 13px;
 }
 
 .saved-search-main > span {
   overflow: hidden;
   color: var(--muted);
-  font-size: 8.5px;
+  font-size: 13px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -3080,7 +3080,7 @@
   align-items: center;
   gap: 3px;
   color: var(--muted-2);
-  font-size: 7.5px;
+  font-size: 13px;
 }
 
 .saved-search-actions {
@@ -3090,7 +3090,7 @@
 }
 
 .saved-search-actions .btn {
-  font-size: 8px;
+  font-size: 13px;
   min-height: 29px;
 }
 
@@ -3102,7 +3102,7 @@
 .admin-heading p {
   margin-top: 3px;
   color: var(--muted);
-  font-size: 9px;
+  font-size: 13px;
 }
 
 .admin-subnav {
@@ -3129,7 +3129,7 @@
   padding: 6px 8px;
   border-radius: 6px;
   color: var(--muted);
-  font-size: 8.5px;
+  font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -3189,14 +3189,14 @@
 }
 
 .admin-stat-card > span:not(.admin-stat-icon) {
-  font-size: 9px;
+  font-size: 13px;
   font-weight: 600;
 }
 
 .admin-stat-card > small {
   margin-top: 1px;
   color: var(--muted);
-  font-size: 7.5px;
+  font-size: 13px;
 }
 
 .admin-columns {
@@ -3234,7 +3234,7 @@
 
 .admin-event span {
   color: var(--muted);
-  font-size: 7px;
+  font-size: 13px;
 }
 
 .admin-event strong {
@@ -3277,12 +3277,12 @@
 
 .admin-bar > span:nth-child(2) {
   color: var(--muted-2);
-  font-size: 6px;
+  font-size: 13px;
 }
 
 .admin-bar strong {
   color: var(--text);
-  font-size: 7px;
+  font-size: 13px;
 }
 
 .admin-queue-row {
@@ -3292,7 +3292,7 @@
   padding: 11px 14px;
   border-bottom: 1px solid var(--border);
   color: var(--muted);
-  font-size: 9px;
+  font-size: 13px;
 }
 
 .admin-queue-row:last-child {
@@ -3349,14 +3349,14 @@
 }
 
 .admin-report-content strong {
-  font-size: 10.5px;
+  font-size: 13px;
 }
 
 .admin-report-content p {
   max-width: 780px;
   margin-top: 3px;
   color: var(--muted);
-  font-size: 9px;
+  font-size: 13px;
   line-height: 1.55;
 }
 
@@ -3374,7 +3374,7 @@
   align-items: center;
   gap: 3px;
   color: var(--muted);
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .admin-report-targets a:hover {
@@ -3400,7 +3400,7 @@
   padding: 9px 13px;
   border-top: 1px solid var(--border);
   color: var(--muted);
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .admin-user-cell {
@@ -3416,17 +3416,17 @@
 }
 
 .admin-user-cell strong {
-  font-size: 9.5px;
+  font-size: 13px;
 }
 
 .admin-user-cell span {
   color: var(--muted);
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .admin-user-cell small {
   color: var(--muted-2);
-  font-size: 7.5px;
+  font-size: 13px;
 }
 
 .admin-business-grid {
@@ -3455,18 +3455,18 @@
 }
 
 .admin-business-head strong {
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .admin-business-head span {
   color: var(--muted);
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .admin-business-card > p {
   margin-top: 9px;
   color: var(--muted);
-  font-size: 9px;
+  font-size: 13px;
   line-height: 1.5;
 }
 
@@ -3478,7 +3478,7 @@
   padding-top: 8px;
   border-top: 1px solid var(--border);
   color: var(--muted);
-  font-size: 7.5px;
+  font-size: 13px;
 }
 
 .admin-business-meta span {
@@ -3494,7 +3494,7 @@
   gap: 10px;
   margin-top: 7px;
   color: var(--muted);
-  font-size: 7.5px;
+  font-size: 13px;
 }
 
 .admin-business-owner strong {
@@ -3516,7 +3516,7 @@
 
 .admin-business-actions .btn {
   min-height: 30px;
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .admin-inline-note {
@@ -3541,7 +3541,7 @@
   align-items: center;
   gap: 6px;
   color: var(--warning);
-  font-size: 9px;
+  font-size: 13px;
 }
 
 .duplicate-card-head span {
@@ -3568,12 +3568,12 @@
 }
 
 .duplicate-item strong {
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .duplicate-item > span {
   color: var(--muted);
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .duplicate-item .cluster {
@@ -3582,7 +3582,7 @@
 
 .duplicate-item .btn {
   min-height: 27px;
-  font-size: 7.5px;
+  font-size: 13px;
 }
 
 .dictionary-forms {
@@ -3608,18 +3608,18 @@
 }
 
 .dictionary-form label {
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .dictionary-form .input,
 .dictionary-form .select {
   min-height: 35px;
-  font-size: 9px;
+  font-size: 13px;
 }
 
 .dictionary-form .btn {
   min-height: 35px;
-  font-size: 8px;
+  font-size: 13px;
   white-space: nowrap;
 }
 
@@ -3645,7 +3645,7 @@
   gap: 12px;
   padding: 10px 12px;
   list-style: none;
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 650;
   cursor: pointer;
 }
@@ -3656,7 +3656,7 @@
 
 .dictionary-brand summary span:last-child {
   color: var(--muted);
-  font-size: 8px;
+  font-size: 13px;
   font-weight: 400;
 }
 
@@ -3672,7 +3672,7 @@
   border-radius: 4px;
   background: var(--surface-2);
   color: var(--muted);
-  font-size: 7.5px;
+  font-size: 13px;
 }
 
 /* ===== Wizard ===== */
@@ -3700,17 +3700,17 @@
 
 .wizard-recovery strong {
   color: var(--info);
-  font-size: 9.5px;
+  font-size: 13px;
 }
 
 .wizard-recovery span {
   color: var(--muted);
-  font-size: 8.5px;
+  font-size: 13px;
 }
 
 .wizard-recovery .btn {
   min-height: 29px;
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .wizard-progress {
@@ -3725,7 +3725,7 @@
   border-radius: 7px;
   background: var(--surface-2);
   color: var(--muted);
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .wizard-progress-bar {
@@ -3766,7 +3766,7 @@
   border-radius: 50%;
   background: var(--surface);
   color: var(--muted);
-  font-size: 8px;
+  font-size: 13px;
   cursor: pointer;
 }
 
@@ -3812,7 +3812,7 @@
   max-width: 650px;
   margin-top: 5px;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 13px;
   line-height: 1.55;
 }
 
@@ -3836,17 +3836,17 @@
 }
 
 .wizard-fields .field label {
-  font-size: 9.5px;
+  font-size: 13px;
 }
 
 .wizard-fields .input,
 .wizard-fields .select {
   min-height: 41px;
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .wizard-fields .textarea {
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .wizard-help {
@@ -3866,7 +3866,7 @@
 }
 
 .wizard-help p {
-  font-size: 8.5px;
+  font-size: 13px;
   line-height: 1.5;
 }
 
@@ -3877,7 +3877,7 @@
 }
 
 .wizard-checkbox-grid .checkbox-label {
-  font-size: 9.5px;
+  font-size: 13px;
 }
 
 .wizard-actions {
@@ -3892,7 +3892,7 @@
 
 .wizard-actions .btn {
   min-height: 36px;
-  font-size: 9.5px;
+  font-size: 13px;
 }
 
 .wizard-actions-right {
@@ -3903,7 +3903,7 @@
 
 .wizard-local-status {
   color: var(--muted-2);
-  font-size: 7px;
+  font-size: 13px;
 }
 
 .wizard-pending-overlay {
@@ -3916,7 +3916,7 @@
   gap: 8px;
   background: rgba(255, 255, 255, 0.8);
   color: var(--text);
-  font-size: 9.5px;
+  font-size: 13px;
   backdrop-filter: blur(2px);
 }
 
@@ -3953,7 +3953,7 @@
 
 .wizard-quality-head span {
   color: var(--muted);
-  font-size: 8.5px;
+  font-size: 13px;
 }
 
 .wizard-quality-head strong {
@@ -3980,7 +3980,7 @@
 
 .wizard-quality p {
   color: var(--muted);
-  font-size: 7.5px;
+  font-size: 13px;
   line-height: 1.45;
 }
 
@@ -3992,7 +3992,7 @@
 
 .wizard-summary-label {
   color: var(--muted);
-  font-size: 7.5px;
+  font-size: 13px;
   text-transform: uppercase;
   letter-spacing: 0.06em;
 }
@@ -4006,7 +4006,7 @@
 
 .wizard-summary > span:not(.wizard-summary-label) {
   color: var(--muted);
-  font-size: 8.5px;
+  font-size: 13px;
 }
 
 .wizard-summary-price {
@@ -4034,11 +4034,11 @@
   border-radius: 4px;
   background: var(--surface-2);
   color: var(--muted);
-  font-size: 7px;
+  font-size: 13px;
 }
 
 .wizard-aside-save {
-  font-size: 8.5px;
+  font-size: 13px;
   min-height: 32px;
 }
 
@@ -4057,7 +4057,7 @@
   border-radius: 6px;
   background: transparent;
   color: var(--muted);
-  font-size: 8.5px;
+  font-size: 13px;
   text-align: left;
   cursor: pointer;
 }
@@ -4070,7 +4070,7 @@
   flex: 0 0 auto;
   border: 1px solid var(--border);
   border-radius: 50%;
-  font-size: 6.5px;
+  font-size: 13px;
 }
 
 .wizard-step-list button.active {
@@ -4103,7 +4103,7 @@
 }
 
 .wizard-help-aside p {
-  font-size: 7.5px;
+  font-size: 13px;
   line-height: 1.45;
 }
 
@@ -4113,7 +4113,7 @@
   gap: 4px;
   padding: 4px;
   color: var(--muted);
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .wizard-exit-link:hover {
@@ -4127,7 +4127,7 @@
   border: 0;
   background: transparent;
   color: var(--success);
-  font-size: 8.5px;
+  font-size: 13px;
   font-weight: 650;
   cursor: pointer;
 }
@@ -4144,7 +4144,7 @@
 .wizard-equipment > p {
   margin-top: 3px;
   color: var(--muted);
-  font-size: 9px;
+  font-size: 13px;
 }
 
 .equipment-editor-group {
@@ -4155,7 +4155,7 @@
   display: block;
   margin-bottom: 6px;
   color: var(--muted);
-  font-size: 8px;
+  font-size: 13px;
   font-weight: 750;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -4168,7 +4168,7 @@
 }
 
 .equipment-editor-items .checkbox-label {
-  font-size: 8.5px;
+  font-size: 13px;
 }
 
 .equipment-editor-items input {
@@ -4215,18 +4215,18 @@
 }
 
 .photo-dropzone strong {
-  font-size: 11.5px;
+  font-size: 13px;
 }
 
 .photo-dropzone > span:not(.photo-dropzone-icon):not(.btn) {
   color: var(--muted);
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .photo-dropzone .btn {
   margin-top: 8px;
   min-height: 31px;
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .photo-counter-row {
@@ -4236,7 +4236,7 @@
   gap: 12px;
   margin: 9px 2px;
   color: var(--muted);
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .photo-grid {
@@ -4270,7 +4270,7 @@
   border-radius: 4px;
   background: rgba(7, 16, 21, 0.7);
   color: #fff;
-  font-size: 7px;
+  font-size: 13px;
 }
 
 .photo-remove {
@@ -4329,11 +4329,11 @@
 
 .wizard-photo-empty strong {
   color: var(--text);
-  font-size: 10.5px;
+  font-size: 13px;
 }
 
 .wizard-photo-empty span {
-  font-size: 8.5px;
+  font-size: 13px;
 }
 
 .wizard-free-note,
@@ -4358,11 +4358,11 @@
 }
 
 .wizard-free-note strong {
-  font-size: 9px;
+  font-size: 13px;
 }
 
 .wizard-free-note span {
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .wizard-toggle-card {
@@ -4411,12 +4411,12 @@
 }
 
 .wizard-toggle-card strong {
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .wizard-toggle-card small {
   color: var(--muted);
-  font-size: 8.5px;
+  font-size: 13px;
   line-height: 1.45;
 }
 
@@ -4477,7 +4477,7 @@
   border-radius: 6px;
   background: var(--surface);
   color: var(--muted);
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .chip-checkbox input:checked + span {
@@ -4513,7 +4513,7 @@
 .proof-intro p {
   margin-top: 4px;
   color: var(--muted);
-  font-size: 9px;
+  font-size: 13px;
   line-height: 1.55;
 }
 
@@ -4534,18 +4534,18 @@
 
 .proof-stage-preview span {
   color: var(--muted-2);
-  font-size: 7px;
+  font-size: 13px;
   font-weight: 700;
 }
 
 .proof-stage-preview strong {
   margin-top: 12px;
-  font-size: 8.5px;
+  font-size: 13px;
 }
 
 .proof-stage-preview small {
   color: var(--muted);
-  font-size: 6.5px;
+  font-size: 13px;
   line-height: 1.3;
 }
 
@@ -4597,7 +4597,7 @@
 
 .wizard-preview-copy > p {
   color: var(--muted);
-  font-size: 8.5px;
+  font-size: 13px;
 }
 
 .wizard-preview-price {
@@ -4614,7 +4614,7 @@
 .wizard-preview-summary > p {
   margin-top: 4px;
   color: var(--muted);
-  font-size: 9px;
+  font-size: 13px;
   line-height: 1.55;
 }
 
@@ -4630,7 +4630,7 @@
   align-items: center;
   gap: 5px;
   color: var(--muted);
-  font-size: 8.5px;
+  font-size: 13px;
 }
 
 .wizard-summary-list svg {
@@ -4918,7 +4918,7 @@
   }
 
   .wizard-progress {
-    font-size: 7px;
+    font-size: 13px;
   }
 
   .photo-grid {

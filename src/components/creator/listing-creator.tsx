@@ -3,48 +3,45 @@
 import { MESSAGES } from "@/lib/messages";
 import Link from "next/link";
 import { type DragEvent, useCallback, useEffect, useRef, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
   ArrowRight,
-  Bike,
-  BusFront,
   Camera,
   CarFront,
   Check,
   ChevronLeft,
   ChevronRight,
   CircleDollarSign,
-  Construction,
-  Container,
   Eye,
+  ExternalLink,
   Gauge,
   Info,
   Loader2,
   MapPin,
   Save,
   Share2,
-  Sparkles,
+  PenLine,
+  SlidersHorizontal,
+  Zap,
   Star,
   Tag,
-  Tractor,
   Trash2,
-  Truck,
   UploadCloud,
   X,
 } from "lucide-react";
 import { Logo } from "@/components/logo";
+import { VehicleTypeIcon } from "@/components/vehicle-type-icon";
 import { SearchableSelect } from "@/components/creator/searchable-select";
 import { DealIcon, ProofIcon, SwapIcon } from "@/components/ui/service-icon";
 import { CABIN_TYPES, CATEGORY_BODY_TYPES, CATEGORY_DRIVE_TYPES, CATEGORY_FEATURES, CATEGORY_FUEL_TYPES, CATEGORY_LABEL, CATEGORY_TRANSMISSIONS, COLORS, COUNTRIES, EURO_STANDARDS, POLISH_CITIES, SERVICE_HISTORY, VEHICLE_CATEGORIES, VEHICLE_CONDITIONS, type VehicleCategory, ACCEPTED_IMAGE_MIME } from "@/lib/constants";
 import { CREATOR_CATEGORY_CONFIG } from "@/lib/creator-categories";
 import { saveCreatorAction } from "@/lib/actions/listings";
-import { formatPrice } from "@/lib/format";
+import { formatPrice, pluralize } from "@/lib/format";
 import type { ActionState } from "@/lib/action-types";
 import {
   CREATOR_STEPS,
   buildCreatorPayload,
-  creatorQualityScore,
-  creatorReadiness,
   creatorStepForFieldErrors,
   emptyCreatorValues,
   firstInvalidCreatorStep,
@@ -52,11 +49,22 @@ import {
   type CreatorValues,
 } from "@/lib/creator-data";
 
+interface InitialListing {
+  id: number;
+  values: CreatorValues;
+  media: UploadedMedia[];
+  status: string;
+  slug?: string | null;
+}
+
 interface Props {
   brands: Array<{ id: number; category: string; name: string }>;
-  models: Array<{ id: number; brand_id: number; name: string; body_type?: string | null }>;
+  models?: Array<{ id: number; brand_id: number; name: string; body_type?: string | null }>;
   hasBusiness: boolean;
   hasPhone: boolean;
+  mode?: "create" | "edit";
+  initial?: InitialListing;
+  initialNotice?: string;
 }
 
 interface LocalDraft {
@@ -75,18 +83,7 @@ interface UploadedMedia {
   kind: "image";
 }
 
-const STEP_ICONS = [CarFront, Gauge, Info, Camera, Tag, Sparkles, Check] as const;
-
-const CATEGORY_ICONS = {
-  car: CarFront,
-  van: Truck,
-  motorcycle: Bike,
-  truck: Truck,
-  bus: BusFront,
-  trailer: Container,
-  agricultural: Tractor,
-  construction: Construction,
-} as const;
+const STEP_ICONS = [CarFront, Gauge, Info, Camera, Tag, SlidersHorizontal, Check] as const;
 
 const CATEGORY_HINTS: Record<VehicleCategory, string> = {
   car: "Osobowe, SUV, kombi",
@@ -128,13 +125,23 @@ function ChoiceChips({
   );
 }
 
-export function ListingCreator({ brands, models, hasBusiness, hasPhone }: Props) {
-  const [values, setValues] = useState<CreatorValues>(emptyCreatorValues());
+export function ListingCreator({
+  brands,
+  hasBusiness,
+  hasPhone,
+  mode = "create",
+  initial,
+  initialNotice,
+}: Props) {
+  const editing = mode === "edit" && Boolean(initial);
+  const [values, setValues] = useState<CreatorValues>(() => initial?.values ?? emptyCreatorValues());
   const [step, setStep] = useState(0);
-  const [maxVisited, setMaxVisited] = useState(0);
+  const [maxVisited, setMaxVisited] = useState(() =>
+    editing ? CREATOR_STEPS.length - 1 : 0,
+  );
   const [errors, setErrors] = useState<ActionState>({});
   const [stepError, setStepError] = useState("");
-  const [uploadedMedia, setUploadedMedia] = useState<UploadedMedia[]>([]);
+  const [uploadedMedia, setUploadedMedia] = useState<UploadedMedia[]>(() => initial?.media ?? []);
   const [uploading, setUploading] = useState("");
   const [dragging, setDragging] = useState(false);
   const [pending, startTransition] = useTransition();
@@ -146,10 +153,15 @@ export function ListingCreator({ brands, models, hasBusiness, hasPhone }: Props)
   const [equipmentQuery, setEquipmentQuery] = useState("");
   const [accountSavedAt, setAccountSavedAt] = useState<string | null>(null);
   const [autosaveState, setAutosaveState] = useState<"idle" | "saving" | "error">("idle");
-  const [serverListingId, setServerListingId] = useState<number | undefined>();
+  const [serverListingId, setServerListingId] = useState<number | undefined>(() => initial?.id);
   const [published, setPublished] = useState<{ listingId?: number; slug?: string; status?: string } | null>(null);
   const [shareNote, setShareNote] = useState("");
-  const [saveNotice, setSaveNotice] = useState("");
+  const [saveNotice, setSaveNotice] = useState(initialNotice ?? "");
+  const [pendingCategory, setPendingCategory] = useState<VehicleCategory | null>(null);
+  const [descriptionFromTemplate, setDescriptionFromTemplate] = useState(false);
+  const [modelOptions, setModelOptions] = useState<NonNullable<Props["models"]>>([]);
+  const [modelsLoadedFor, setModelsLoadedFor] = useState<number | null>(null);
+  const router = useRouter();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const mainRef = useRef<HTMLElement>(null);
   const hydratedRef = useRef(false);
@@ -169,9 +181,9 @@ export function ListingCreator({ brands, models, hasBusiness, hasPhone }: Props)
   const selectedBrand = brands.find(
     (item) => item.category === category && item.name === values.brand,
   );
-  const modelSuggestions = selectedBrand
-    ? models.filter((item) => item.brand_id === selectedBrand.id)
-    : [];
+  const selectedBrandId = selectedBrand?.id;
+  const modelSuggestions = selectedBrandId ? modelOptions : [];
+  const modelsLoading = Boolean(selectedBrandId && modelsLoadedFor !== selectedBrandId);
   const isElectric = values.fuel === "elektryczny";
   const canAccountSave = Boolean(values.brand.trim() && values.model.trim() && values.year);
   const previewImage = uploadedMedia[0]?.url || null;
@@ -199,9 +211,6 @@ export function ListingCreator({ brands, models, hasBusiness, hasPhone }: Props)
     categoryTransmissions.find((item) => item.value === values.transmission)?.label || "Skrzynia do uzupełnienia";
   const photoWord = photoCount === 1 ? "zdjęcie" : photoCount < 5 ? "zdjęcia" : "zdjęć";
   const progress = Math.round(((step + 1) / CREATOR_STEPS.length) * 100);
-  const qualityScore = creatorQualityScore(values, photoCount);
-  const readiness = creatorReadiness(values, photoCount);
-  const readinessCount = readiness.filter((item) => item.done).length;
   const filteredEquipmentGroups = categoryFeatures.map((group) => ({
     ...group,
     items: group.items.filter((item) => item.toLocaleLowerCase("pl").includes(equipmentQuery.trim().toLocaleLowerCase("pl"))),
@@ -227,6 +236,7 @@ export function ListingCreator({ brands, models, hasBusiness, hasPhone }: Props)
   useEffect(() => {
     if (hydratedRef.current) return;
     hydratedRef.current = true;
+    if (editing) return;
     const timer = window.setTimeout(() => {
       try {
         const raw = window.localStorage.getItem(storageKey);
@@ -236,9 +246,32 @@ export function ListingCreator({ brands, models, hasBusiness, hasPhone }: Props)
       }
     }, 0);
     return () => window.clearTimeout(timer);
-  }, []);
+  }, [editing]);
 
   useEffect(() => {
+    if (!selectedBrandId) return;
+    let cancelled = false;
+    fetch(`/api/catalog/models?brandId=${selectedBrandId}`)
+      .then((response) => (response.ok ? response.json() : { items: [] }))
+      .then((data: { items?: NonNullable<Props["models"]> }) => {
+        if (!cancelled) {
+          setModelOptions(Array.isArray(data.items) ? data.items : []);
+          setModelsLoadedFor(selectedBrandId);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setModelOptions([]);
+          setModelsLoadedFor(selectedBrandId);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedBrandId]);
+
+  useEffect(() => {
+    if (editing) return;
     if (!hydratedRef.current) return;
     const timer = window.setTimeout(() => {
       try {
@@ -260,7 +293,7 @@ export function ListingCreator({ brands, models, hasBusiness, hasPhone }: Props)
       }
     }, 500);
     return () => window.clearTimeout(timer);
-  }, [values, uploadedMedia, serverListingId, step, maxVisited, proofEnabled, proofChoice]);
+  }, [values, uploadedMedia, serverListingId, step, maxVisited, proofEnabled, proofChoice, editing]);
 
   useEffect(() => {
     if (!previewOpen) return;
@@ -303,19 +336,24 @@ export function ListingCreator({ brands, models, hasBusiness, hasPhone }: Props)
   }, [previewOpen]);
 
   function update<K extends keyof CreatorValues>(key: K, value: CreatorValues[K]) {
+    document
+      .querySelectorAll<HTMLElement>(".creator-card [aria-invalid='true']")
+      .forEach((element) => {
+        element.removeAttribute("aria-invalid");
+        element.removeAttribute("aria-describedby");
+      });
     setValues((previous) => ({ ...previous, [key]: value }));
     setStepError("");
     setSaveNotice("");
     setErrors({});
+    setAutosaveState("idle");
     setAccountSavedAt(null);
+    if ((key as string) === "description") setDescriptionFromTemplate(false);
   }
 
   function updateBrand(brand: string) {
     setValues((previous) => {
-      const nextBrand = brands.find(
-        (item) => item.category === (previous.category || "car") && item.name === brand,
-      );
-      const keepModel = nextBrand && models.some((model) => model.brand_id === nextBrand.id && model.name === previous.model);
+      const keepModel = brand === previous.brand && Boolean(previous.model);
       return { ...previous, brand, model: keepModel ? previous.model : "" };
     });
     setStepError("");
@@ -335,7 +373,7 @@ export function ListingCreator({ brands, models, hasBusiness, hasPhone }: Props)
       return {
         ...previous,
         model: modelName,
-        bodyType: suggestedBodyType || previous.bodyType,
+        bodyType: previous.bodyType || suggestedBodyType,
       };
     });
     setStepError("");
@@ -344,7 +382,40 @@ export function ListingCreator({ brands, models, hasBusiness, hasPhone }: Props)
     setAccountSavedAt(null);
   }
 
-  function updateCategory(nextCategory: VehicleCategory) {
+  function categoryLosses(next: VehicleCategory): string[] {
+    const losses: string[] = [];
+    if (values.brand && !brands.some((brand) => brand.category === next && brand.name === values.brand)) {
+      losses.push("marka");
+    }
+    if (values.model && losses.includes("marka")) losses.push("model");
+    if (values.fuel && next !== "trailer" && !CATEGORY_FUEL_TYPES[next].some((item) => item.value === values.fuel)) {
+      losses.push("paliwo");
+    }
+    if (values.transmission && next !== "trailer" && !CATEGORY_TRANSMISSIONS[next].some((item) => item.value === values.transmission)) {
+      losses.push("skrzynia biegów");
+    }
+    if (values.bodyType && !CATEGORY_BODY_TYPES[next].some((item) => item.value === values.bodyType)) {
+      losses.push("typ nadwozia");
+    }
+    if (values.drive && !CATEGORY_DRIVE_TYPES[next].some((item) => item.value === values.drive)) {
+      losses.push("napęd");
+    }
+    if (values.mileage && !CREATOR_CATEGORY_CONFIG[next].showMileage) losses.push("przebieg");
+    if (values.operatingHours && !CREATOR_CATEGORY_CONFIG[next].showOperatingHours) losses.push("motogodziny");
+    if (values.equipment.length) losses.push("wyposażenie");
+    return Array.from(new Set(losses));
+  }
+
+  function requestCategory(next: VehicleCategory) {
+    if (next === category) return;
+    if (!categoryLosses(next).length) {
+      applyCategory(next);
+      return;
+    }
+    setPendingCategory(next);
+  }
+
+  function applyCategory(nextCategory: VehicleCategory) {
     setValues((previous) => {
       const currentCategory = (previous.category || "car") as VehicleCategory;
       const nextBrand = brands.find(
@@ -405,6 +476,12 @@ export function ListingCreator({ brands, models, hasBusiness, hasPhone }: Props)
         heightMm: currentCategory === nextCategory ? previous.heightMm : "",
         engineCc: nextCategory === "trailer" ? "" : previous.engineCc,
         powerHp: nextCategory === "trailer" ? "" : previous.powerHp,
+        generation: CREATOR_CATEGORY_CONFIG[nextCategory].showGenerationVersion
+          ? previous.generation
+          : "",
+        version: CREATOR_CATEGORY_CONFIG[nextCategory].showGenerationVersion
+          ? previous.version
+          : "",
         equipment: previous.equipment.filter((item) => allowedFeatures.has(item)),
       };
     });
@@ -449,18 +526,24 @@ export function ListingCreator({ brands, models, hasBusiness, hasPhone }: Props)
       setStepError("Możesz dodać maksymalnie 16 zdjęć.");
       return;
     }
+    const rejected: string[] = [];
     const accepted = Array.from(files).slice(0, available).filter((file) => {
       if (!file.type.startsWith("image/")) {
-        setStepError("Dozwolone są tylko zdjęcia JPG, PNG, WebP lub AVIF.");
+        rejected.push(`${file.name} — zły format`);
         return false;
       }
       if (file.size > 12 * 1024 * 1024) {
-        setStepError("Pojedyncze zdjęcie może mieć maksymalnie 12 MB.");
+        rejected.push(`${file.name} — ponad 12 MB`);
         return false;
       }
       return true;
     });
-    if (!accepted.length) return;
+    if (!accepted.length) {
+      setStepError(
+        `Nie dodano plików: ${rejected.slice(0, 3).join(", ")}${rejected.length > 3 ? "…" : ""}.`,
+      );
+      return;
+    }
     setStepError("");
     setDragging(false);
     const uploaded: UploadedMedia[] = [];
@@ -483,6 +566,11 @@ export function ListingCreator({ brands, models, hasBusiness, hasPhone }: Props)
       setStepError(error instanceof Error ? error.message : MESSAGES.photoUploadFailed);
     } finally {
       setUploading("");
+      if (rejected.length) {
+        setStepError(
+          `Dodano ${uploaded.length} ${pluralize(uploaded.length, "zdjęcie", "zdjęcia", "zdjęć")}. Odrzucono ${rejected.length}: ${rejected.slice(0, 3).join(", ")}${rejected.length > 3 ? "…" : ""}.`,
+        );
+      }
     }
   }
 
@@ -559,6 +647,12 @@ export function ListingCreator({ brands, models, hasBusiness, hasPhone }: Props)
     return () => window.clearTimeout(timer);
   }, [canAccountSave, persistDraft, published, pending, uploading]);
 
+  useEffect(() => {
+    if (published?.listingId && proofChoice === "now") {
+      router.push(`/panel/proof/${published.listingId}`);
+    }
+  }, [published, proofChoice, router]);
+
   function scrollToStep() {
     window.requestAnimationFrame(() => {
       const target = mainRef.current;
@@ -573,10 +667,43 @@ export function ListingCreator({ brands, models, hasBusiness, hasPhone }: Props)
     });
   }
 
+  function errorFieldId(message: string): string {
+    if (message.includes("mark") || message.includes("model")) return "creator-brand";
+    if (message.includes("rocznik") || message.includes("rok")) return "creator-year";
+    if (message.includes("przebieg")) return "creator-mileage";
+    if (message.includes("motogodzin")) return "creator-hours";
+    if (message.includes("kraj")) return "creator-country";
+    if (message.includes("opis")) return "creator-description";
+    if (message.includes("cen")) return "creator-price";
+    if (message.includes("miejscowość")) return "creator-city";
+    return "";
+  }
+
+  function focusError(message: string) {
+    window.requestAnimationFrame(() => {
+      const alert = document.querySelector<HTMLElement>(".creator-alert.alert-error");
+      alert?.scrollIntoView({ behavior: "smooth", block: "center" });
+      const id = errorFieldId(message);
+      const byId = id ? document.getElementById(id) : null;
+      const chips = message.includes("paliwa") || message.includes("skrzynię") || message.includes("nadwozia") || message.includes("pojazdu");
+      const target =
+        byId ??
+        (chips
+          ? document.querySelector<HTMLElement>(".creator-field-block .creator-chips button")
+          : message.includes("zdjęcie")
+            ? document.querySelector<HTMLElement>(".creator-dropzone")
+            : document.querySelector<HTMLElement>("#creator-brand"));
+      target?.focus({ preventScroll: true });
+      target?.setAttribute("aria-invalid", "true");
+      target?.setAttribute("aria-describedby", "creator-step-error");
+    });
+  }
+
   function goNext() {
     const error = validateCreatorStep(values, step, photoCount);
     if (error) {
       setStepError(error);
+      focusError(error);
       return;
     }
     const next = Math.min(step + 1, CREATOR_STEPS.length - 1);
@@ -610,8 +737,10 @@ export function ListingCreator({ brands, models, hasBusiness, hasPhone }: Props)
     }
     const invalid = firstInvalidCreatorStep(values, photoCount);
     if (invalid !== null) {
+      const message = validateCreatorStep(values, invalid, photoCount);
       setStep(invalid);
-      setStepError(validateCreatorStep(values, invalid, photoCount));
+      setStepError(message);
+      focusError(message);
       return;
     }
     setErrors({});
@@ -627,8 +756,14 @@ export function ListingCreator({ brands, models, hasBusiness, hasPhone }: Props)
           setStepError(result.error);
           const target = creatorStepForFieldErrors(result.fieldErrors || {});
           if (target !== null) setStep(target);
+          focusError(result.error);
         } else {
           window.localStorage.removeItem(storageKey);
+          if (editing) {
+            router.push("/panel/ogloszenia?zapisano=1");
+            router.refresh();
+            return;
+          }
           setPublished({ listingId: result.listingId, slug: result.slug, status: result.status });
         }
       } catch (error) {
@@ -640,8 +775,15 @@ export function ListingCreator({ brands, models, hasBusiness, hasPhone }: Props)
   }
 
   function generateDescription() {
+    if (!values.brand.trim() || !values.model.trim() || !values.year) {
+      setStepError("Uzupełnij markę, model i rok, żeby przygotować szkic.");
+      return;
+    }
+    if (values.description.trim() && !window.confirm("Zastąpić obecny opis nowym szkicem z danych?")) {
+      return;
+    }
     const pieces = [
-      `${values.year || "Rocznik do uzupełnienia"} ${values.brand || "Marka"} ${values.model || "model"}${values.version ? `, wersja ${values.version}` : ""}.`,
+      `${values.year} ${values.brand} ${values.model}${values.version ? `, wersja ${values.version}` : ""}.`,
       creatorConfig.showMileage && values.mileage
         ? `Przebieg: ${Number(values.mileage).toLocaleString("pl-PL")} km.`
         : "",
@@ -659,11 +801,12 @@ export function ListingCreator({ brands, models, hasBusiness, hasPhone }: Props)
       values.payloadKg ? `${creatorConfig.payloadLabel}: ${values.payloadKg} kg.` : "",
       values.axles ? `Liczba osi: ${values.axles}.` : "",
       values.euroStandard ? `Norma Euro: ${values.euroStandard}.` : "",
-      values.condition ? `Stan pojazdu: ${VEHICLE_CONDITIONS.find((item) => item.value === values.condition)?.label || values.condition}.` : "",
+      values.condition ? `${creatorConfig.conditionLabel}: ${VEHICLE_CONDITIONS.find((item) => item.value === values.condition)?.label || values.condition}.` : "",
       values.equipment.length ? `Wyposażenie: ${values.equipment.slice(0, 8).join(", ")}.` : "",
-      "Zapraszam do kontaktu i oględzin. Opis przygotowany na podstawie podanych danych — sprawdź go przed publikacją.",
+      "Zapraszam do kontaktu i oględzin.",
     ];
-    update("description", pieces.filter(Boolean).join(" "));
+    update("description", pieces.filter(Boolean).join(" ").slice(0, 12_000));
+    setDescriptionFromTemplate(true);
   }
 
   async function sharePublished() {
@@ -685,7 +828,7 @@ export function ListingCreator({ brands, models, hasBusiness, hasPhone }: Props)
     return (
       <div className="creator creator-v4 creator-success-page">
         <div className="creator-success-top">
-          <Logo href="/panel" />
+          <Logo href="/" />
           <Link href="/panel/ogloszenia" className="creator-topbar-back">
             Moje ogłoszenia <ArrowRight size={13} />
           </Link>
@@ -697,7 +840,7 @@ export function ListingCreator({ brands, models, hasBusiness, hasPhone }: Props)
           <p>Pojazd został opublikowany za 0 zł. Nie pobieramy prowizji od sprzedaży.</p>
           <div className="creator-success-listing">
             {previewImage ? (
-              <img src={previewImage} alt="" />
+              <img src={previewImage} alt={title} />
             ) : (
               <span className="creator-success-placeholder"><Camera size={24} /></span>
             )}
@@ -741,7 +884,25 @@ export function ListingCreator({ brands, models, hasBusiness, hasPhone }: Props)
   }
 
   const CurrentIcon = STEP_ICONS[step] ?? CarFront;
-  const currentStep = CREATOR_STEPS[step];
+  const currentStep = editing
+    ? {
+        ...CREATOR_STEPS[step],
+        ...(step === 0
+          ? {
+              title: "Dane pojazdu",
+              description: "Zmień kategorię, markę lub model. Pozostałe dane są już zapisane.",
+            }
+          : {}),
+        ...(step === CREATOR_STEPS.length - 1
+          ? {
+              rail: "Sprawdź i zapisz",
+              title: "Sprawdź zmiany przed zapisem",
+              description:
+                "Zapis zachowa obecny status ogłoszenia. Publikacja i edycja są bezpłatne.",
+            }
+          : {}),
+      }
+    : CREATOR_STEPS[step];
 
   const previewCard = (
     <div className="creator-preview-card">
@@ -751,7 +912,7 @@ export function ListingCreator({ brands, models, hasBusiness, hasPhone }: Props)
       </div>
       <div className="creator-preview-media">
         {previewImage ? (
-          <img src={previewImage} alt="" />
+          <img src={previewImage} alt={title} />
         ) : (
           <span className="creator-preview-placeholder"><Camera size={24} /></span>
         )}
@@ -759,7 +920,7 @@ export function ListingCreator({ brands, models, hasBusiness, hasPhone }: Props)
       <div className="creator-preview-copy">
         <span className="creator-preview-kicker">{CATEGORY_LABEL[category]} · {values.year || "Rocznik"}{values.bodyType ? ` · ${categoryBodyTypes.find((item) => item.value === values.bodyType)?.label}` : ""}</span>
         <h3>{title}</h3>
-        <p>{subtitle || "Wersja i szczegóły pojawią się tutaj"}</p>
+        <p>{subtitle || (creatorConfig.showGenerationVersion ? "Wersja i szczegóły pojawią się tutaj" : "Dane techniczne pojazdu")}</p>
         <div className="creator-preview-meta">
           <span>{usageText}</span>
           {creatorConfig.showFuel && values.fuel ? <span>{fuelLabel}</span> : null}
@@ -767,7 +928,7 @@ export function ListingCreator({ brands, models, hasBusiness, hasPhone }: Props)
         </div>
         <strong className="creator-preview-price">{values.price ? formatPrice(Number(values.price)) : "Cena do uzupełnienia"}</strong>
         <div className="creator-preview-tags">
-          {isElectric ? <span className="electric"><Sparkles size={10} /> Elektryczny</span> : null}
+          {isElectric ? <span className="electric"><Zap size={10} /> Elektryczny</span> : null}
           {values.dealEnabled ? <span className="deal"><DealIcon size={10} /> Deal</span> : null}
           {proofEnabled ? <span className="proof"><ProofIcon size={10} /> Proof</span> : null}
           {values.swapEnabled ? <span className="swap"><SwapIcon size={10} /> Swap</span> : null}
@@ -786,16 +947,26 @@ export function ListingCreator({ brands, models, hasBusiness, hasPhone }: Props)
       <header className="creator-topbar">
         <div className="creator-topbar-inner">
           <div className="creator-topbar-left">
-            <Logo href="/panel" />
+            <Logo href="/" />
             <Link href="/panel/ogloszenia" className="creator-topbar-back" aria-label="Wróć do panelu">
               <ArrowLeft size={15} /> <span>Panel</span>
             </Link>
           </div>
           <div className="creator-topbar-center">
-            <span>Krok {step + 1} z {CREATOR_STEPS.length} · {progress}%</span>
+            <span>{editing ? `Edycja · krok ${step + 1} z ${CREATOR_STEPS.length}` : `Krok ${step + 1} z ${CREATOR_STEPS.length} · ${progress}%`}</span>
             <strong>{currentStep.short}</strong>
           </div>
           <div className="creator-topbar-right">
+            {editing && initial?.slug && initial.status === "active" ? (
+              <a
+                className="creator-preview-button creator-topbar-public"
+                href={`/samochody/${initial.slug}`}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <ExternalLink size={15} /> <span>Ogłoszenie</span>
+              </a>
+            ) : null}
             <span className="creator-save-state"><span className="creator-save-dot" />{saveLabel}</span>
             <button
               ref={previewTriggerRef}
@@ -832,6 +1003,7 @@ export function ListingCreator({ brands, models, hasBusiness, hasPhone }: Props)
             );
           })}
         </nav>
+        <span className="creator-progress-more" aria-hidden="true">przewiń kroki →</span>
       </header>
 
       {localDraftFound ? (
@@ -859,8 +1031,21 @@ export function ListingCreator({ brands, models, hasBusiness, hasPhone }: Props)
               </div>
             </div>
 
+            <div className="pv2-mobile-summary">
+              {previewImage ? (
+                <img src={previewImage} alt={title} />
+              ) : (
+                <span className="pv2-mobile-summary-ph"><Camera size={18} /></span>
+              )}
+              <div>
+                <strong>{title}</strong>
+                <span>{[usageText, values.city || "Lokalizacja"].filter(Boolean).join(" · ")}</span>
+                <small>{values.price ? formatPrice(Number(values.price)) : "Cena do uzupełnienia"}</small>
+              </div>
+            </div>
+
             {saveNotice ? <div className="alert alert-success creator-alert">{saveNotice}</div> : null}
-            {stepError ? <div className="alert alert-error creator-alert">{stepError}</div> : null}
+            {stepError ? <div id="creator-step-error" className="alert alert-error creator-alert" role="alert" aria-live="assertive">{stepError}</div> : null}
             {errors.error && errors.error !== stepError ? <div className="alert alert-error creator-alert">{errors.error}</div> : null}
 
             <div className="creator-card-body">
@@ -875,16 +1060,15 @@ export function ListingCreator({ brands, models, hasBusiness, hasPhone }: Props)
                     </div>
                     <div className="creator-category-options">
                       {VEHICLE_CATEGORIES.map((item) => {
-                        const CategoryIcon = CATEGORY_ICONS[item.value as VehicleCategory] ?? CarFront;
                         return (
                           <button
                             key={item.value}
                             type="button"
                             className={category === item.value ? "active" : ""}
                             aria-pressed={category === item.value}
-                            onClick={() => updateCategory(item.value)}
+                            onClick={() => requestCategory(item.value)}
                           >
-                            <span className="creator-category-icon"><CategoryIcon size={20} /></span>
+                            <span className="creator-category-icon"><VehicleTypeIcon category={item.value as VehicleCategory} /></span>
                             <span className="creator-category-copy">
                               <strong>{item.label}</strong>
                               <small>{CATEGORY_HINTS[item.value as VehicleCategory]}</small>
@@ -901,6 +1085,7 @@ export function ListingCreator({ brands, models, hasBusiness, hasPhone }: Props)
                       label="Marka *"
                       value={values.brand}
                       onChange={updateBrand}
+                      required
                       options={brands
                         .filter((brand) => brand.category === category)
                         .map((brand) => ({ value: brand.name, label: brand.name }))}
@@ -912,24 +1097,43 @@ export function ListingCreator({ brands, models, hasBusiness, hasPhone }: Props)
                       label="Model *"
                       value={values.model}
                       onChange={updateModel}
+                      loading={modelsLoading}
+                      required
                       options={modelSuggestions.map((model) => ({ value: model.name, label: model.name }))}
                       placeholder={values.brand ? "Wybierz model" : "Najpierw wybierz markę"}
                       disabled={!values.brand}
                       error={fieldError("model")}
                     />
-                    <div className="field">
-                      <label htmlFor="creator-generation">Generacja</label>
-                      <input id="creator-generation" className="input" value={values.generation} onChange={(event) => update("generation", event.target.value)} placeholder="np. G20" />
-                    </div>
-                    <div className="field">
-                      <label htmlFor="creator-version">Wersja</label>
-                      <input id="creator-version" className="input" value={values.version} onChange={(event) => update("version", event.target.value)} placeholder="np. 320d xDrive M Sport" />
-                    </div>
+                    {creatorConfig.showGenerationVersion ? (
+                      <>
+                        <div className="field">
+                          <label htmlFor="creator-generation">Generacja</label>
+                          <input
+                            id="creator-generation"
+                            className="input"
+                            value={values.generation}
+                            onChange={(event) => update("generation", event.target.value)}
+                            placeholder={creatorConfig.generationPlaceholder}
+                          />
+                        </div>
+                        <div className="field">
+                          <label htmlFor="creator-version">Wersja</label>
+                          <input
+                            id="creator-version"
+                            className="input"
+                            value={values.version}
+                            onChange={(event) => update("version", event.target.value)}
+                            placeholder={creatorConfig.versionPlaceholder}
+                          />
+                        </div>
+                      </>
+                    ) : null}
                     <div className="field">
                       <label htmlFor="creator-year">Rok produkcji *</label>
                       <input
                         id="creator-year"
                         type="number"
+                        required
                         min="1900"
                         max={new Date().getFullYear() + 1}
                         className="input"
@@ -944,7 +1148,7 @@ export function ListingCreator({ brands, models, hasBusiness, hasPhone }: Props)
                   </div>
                   <div className="creator-tip">
                     <Info size={16} />
-                    <span>Markę, model i rok znajdziesz w dowodzie rejestracyjnym. Te dane pomagają kupującym filtrować ogłoszenia.</span>
+                    <span>{creatorConfig.identityHint}</span>
                   </div>
                 </div>
               ) : null}
@@ -959,7 +1163,7 @@ export function ListingCreator({ brands, models, hasBusiness, hasPhone }: Props)
                     {creatorConfig.showMileage ? (
                       <div className="field">
                         <label htmlFor="creator-mileage">{creatorConfig.mileageLabel}</label>
-                        <input id="creator-mileage" type="number" min="0" className="input" value={values.mileage} onChange={(event) => update("mileage", event.target.value)} placeholder="np. 120000" />
+                        <input id="creator-mileage" type="number" min="0" required className="input" value={values.mileage} onChange={(event) => update("mileage", event.target.value)} placeholder="np. 120000" />
                         <span className="field-hint">{formattedMileage}</span>
                       </div>
                     ) : null}
@@ -978,7 +1182,7 @@ export function ListingCreator({ brands, models, hasBusiness, hasPhone }: Props)
                         </div>
                         <div className="field">
                           <label htmlFor="creator-engine">Pojemność (cm³)</label>
-                          <input id="creator-engine" type="number" min="0" className="input" value={values.engineCc} onChange={(event) => update("engineCc", event.target.value)} placeholder="np. 1998" />
+                          <input id="creator-engine" type="number" min="0" className="input" value={values.engineCc} onChange={(event) => update("engineCc", event.target.value)} placeholder={creatorConfig.enginePlaceholder} />
                         </div>
                       </>
                     ) : null}
@@ -995,13 +1199,13 @@ export function ListingCreator({ brands, models, hasBusiness, hasPhone }: Props)
                       {creatorConfig.showGrossWeight ? (
                         <div className="field">
                           <label htmlFor="creator-gross-weight">{creatorConfig.grossWeightLabel}</label>
-                          <input id="creator-gross-weight" type="number" min="0" className="input" value={values.grossWeightKg} onChange={(event) => update("grossWeightKg", event.target.value)} placeholder="np. 18000" />
+                          <input id="creator-gross-weight" type="number" min="0" className="input" value={values.grossWeightKg} onChange={(event) => update("grossWeightKg", event.target.value)} placeholder={creatorConfig.grossWeightPlaceholder} />
                         </div>
                       ) : null}
                       {creatorConfig.showPayload ? (
                         <div className="field">
                           <label htmlFor="creator-payload">{creatorConfig.payloadLabel}</label>
-                          <input id="creator-payload" type="number" min="0" className="input" value={values.payloadKg} onChange={(event) => update("payloadKg", event.target.value)} placeholder="np. 12000" />
+                          <input id="creator-payload" type="number" min="0" className="input" value={values.payloadKg} onChange={(event) => update("payloadKg", event.target.value)} placeholder={creatorConfig.payloadPlaceholder} />
                         </div>
                       ) : null}
                       {creatorConfig.showAxles ? (
@@ -1125,23 +1329,25 @@ export function ListingCreator({ brands, models, hasBusiness, hasPhone }: Props)
                       <input id="creator-registration" type="month" className="input" value={values.firstRegistration} onChange={(event) => update("firstRegistration", event.target.value)} />
                     </div>
                     <div className="field">
-                      <label htmlFor="creator-vin">VIN</label>
+                      <label htmlFor="creator-vin">{creatorConfig.vinLabel}</label>
                       <input
                         id="creator-vin"
                         className="input"
-                        maxLength={17}
+                        maxLength={creatorConfig.vinMaxLength}
                         autoComplete="off"
                         spellCheck={false}
                         value={values.vin}
                         onChange={(event) => update("vin", event.target.value.toUpperCase())}
-                        placeholder="np. WBA5E51020G123456"
+                        placeholder={creatorConfig.vinPlaceholder}
                         aria-invalid={Boolean(fieldError("vin"))}
                         aria-describedby={fieldError("vin") ? "creator-vin-error" : undefined}
                       />
                       {fieldError("vin") ? (
                         <span className="creator-field-error" id="creator-vin-error">{fieldError("vin")}</span>
                       ) : (
-                        <span className="field-hint">Nieobowiązkowy. 17 znaków, widoczny tylko w szczegółach ogłoszenia.</span>
+                        <span className="field-hint">
+                          {values.vin.length}/{creatorConfig.vinMaxLength} znaków. {creatorConfig.vinHint}
+                        </span>
                       )}
                     </div>
                     <div className="field">
@@ -1163,7 +1369,7 @@ export function ListingCreator({ brands, models, hasBusiness, hasPhone }: Props)
                     </div>
                   </div>
                   <div className="creator-field-block">
-                    <label>Stan pojazdu *</label>
+                    <label>{creatorConfig.conditionLabel} *</label>
                     <ChoiceChips options={VEHICLE_CONDITIONS} value={values.condition} onChange={(value) => update("condition", value)} label="Stan pojazdu" />
                   </div>
                   <div className="creator-field-block">
@@ -1223,7 +1429,7 @@ export function ListingCreator({ brands, models, hasBusiness, hasPhone }: Props)
                     <div className="creator-photo-grid">
                       {uploadedMedia.map((item, index) => (
                         <div className="creator-photo" key={item.id}>
-                          <img src={item.url} alt="" />
+                          <img src={item.url} alt={`${title} — zdjęcie ${index + 1}`} />
                           {index === 0 ? <span className="creator-photo-main"><Star size={10} /> Główne</span> : <span className="creator-photo-index">{index + 1}</span>}
                           <button type="button" className="creator-photo-remove" onClick={() => removeMedia(item.id)} aria-label="Usuń zdjęcie"><Trash2 size={13} /></button>
                           <div className="creator-photo-move">
@@ -1243,7 +1449,7 @@ export function ListingCreator({ brands, models, hasBusiness, hasPhone }: Props)
                         <span>Napisz, co warto wiedzieć o pojeździe. Minimum 30 znaków.</span>
                       </div>
                       <button type="button" className="creator-ai-button" onClick={generateDescription}>
-                        <Sparkles size={13} /> Przygotuj szkic z danych
+                        <PenLine size={13} /> Przygotuj szkic z danych
                       </button>
                     </div>
                     <textarea
@@ -1251,14 +1457,23 @@ export function ListingCreator({ brands, models, hasBusiness, hasPhone }: Props)
                       className="input creator-textarea"
                       value={values.description}
                       onChange={(event) => update("description", event.target.value)}
-                      placeholder="np. Zadbane auto, serwisowane regularnie, druga ręka w kraju. Bezwypadkowe, opony całoroczne…"
+                      maxLength={12000}
+                      required
+                      placeholder={creatorConfig.descriptionPlaceholder}
                       aria-invalid={Boolean(fieldError("description"))}
-                      aria-describedby={fieldError("description") ? "creator-description-error" : undefined}
+                      aria-describedby={fieldError("description") ? "creator-description-error" : "creator-description-hint"}
                     />
                     {fieldError("description") ? <span className="creator-field-error" id="creator-description-error">{fieldError("description")}</span> : null}
-                    <div className="creator-description-foot">
-                      <span>{values.description.length} znaków</span>
-                      <span>To szablon z wpisanych danych — sprawdź go przed publikacją.</span>
+                    <div className="creator-description-foot" id="creator-description-hint">
+                      <span>
+                        {values.description.length} znaków
+                        {values.description.length < 30 ? ` · jeszcze ${30 - values.description.length} do minimum` : ""}
+                      </span>
+                      <span>
+                        {descriptionFromTemplate
+                          ? "Szkic z podanych danych — sprawdź i popraw przed publikacją."
+                          : "Opis widzą kupujący. Minimum 30 znaków."}
+                      </span>
                     </div>
                   </div>
                   <div className="creator-tip">
@@ -1277,6 +1492,7 @@ export function ListingCreator({ brands, models, hasBusiness, hasPhone }: Props)
                         <input
                           id="creator-price"
                           type="number"
+                          required
                           min="0"
                           className="input"
                           value={values.price}
@@ -1295,14 +1511,11 @@ export function ListingCreator({ brands, models, hasBusiness, hasPhone }: Props)
                       label="Miejscowość *"
                       value={values.city}
                       onChange={(value) => update("city", value)}
+                      required
                       options={Object.keys(POLISH_CITIES).map((city) => ({ value: city, label: city }))}
                       placeholder="Zacznij pisać nazwę miasta"
                       error={fieldError("city")}
                     />
-                    <div className="field">
-                      <label htmlFor="creator-region">Region / województwo</label>
-                      <input id="creator-region" className="input" value={values.region} onChange={(event) => update("region", event.target.value)} placeholder="np. mazowieckie" />
-                    </div>
                   </div>
                   <div className="creator-tip">
                     <MapPin size={16} />
@@ -1378,12 +1591,12 @@ export function ListingCreator({ brands, models, hasBusiness, hasPhone }: Props)
                         <div className="creator-form-grid">
                           <div className="field">
                             <label htmlFor="creator-swap-brands">Interesujące marki</label>
-                            <input id="creator-swap-brands" className="input" value={values.swapBrands} onChange={(event) => update("swapBrands", event.target.value)} placeholder="np. BMW, Audi" />
+                            <input id="creator-swap-brands" className="input" value={values.swapBrands} onChange={(event) => update("swapBrands", event.target.value)} placeholder={creatorConfig.swapBrandsPlaceholder} />
                             <span className="field-hint">Oddziel przecinkami.</span>
                           </div>
                           <div className="field">
                             <label htmlFor="creator-swap-models">Interesujące modele</label>
-                            <input id="creator-swap-models" className="input" value={values.swapModels} onChange={(event) => update("swapModels", event.target.value)} placeholder="np. 320d, A4" />
+                            <input id="creator-swap-models" className="input" value={values.swapModels} onChange={(event) => update("swapModels", event.target.value)} placeholder={creatorConfig.swapModelsPlaceholder} />
                             <span className="field-hint">Oddziel przecinkami.</span>
                           </div>
                         </div>
@@ -1420,10 +1633,12 @@ export function ListingCreator({ brands, models, hasBusiness, hasPhone }: Props)
                               <label htmlFor="creator-swap-year-max">Rok do</label>
                               <input id="creator-swap-year-max" type="number" min="1900" className="input" value={values.swapYearMax} onChange={(event) => update("swapYearMax", event.target.value)} placeholder="np. 2022" />
                             </div>
-                            <div className="field">
-                              <label htmlFor="creator-swap-mileage">Maks. przebieg (km)</label>
-                              <input id="creator-swap-mileage" type="number" min="0" className="input" value={values.swapMaxMileage} onChange={(event) => update("swapMaxMileage", event.target.value)} placeholder="np. 180000" />
-                            </div>
+                            {creatorConfig.showMileage ? (
+                              <div className="field">
+                                <label htmlFor="creator-swap-mileage">Maks. przebieg (km)</label>
+                                <input id="creator-swap-mileage" type="number" min="0" className="input" value={values.swapMaxMileage} onChange={(event) => update("swapMaxMileage", event.target.value)} placeholder="np. 180000" />
+                              </div>
+                            ) : null}
                             <div className="field">
                               <label htmlFor="creator-swap-target-min">Wartość od (zł)</label>
                               <input id="creator-swap-target-min" type="number" min="0" className="input" value={values.swapTargetMin} onChange={(event) => update("swapTargetMin", event.target.value)} placeholder="np. 60000" />
@@ -1501,7 +1716,7 @@ export function ListingCreator({ brands, models, hasBusiness, hasPhone }: Props)
                 <div className="creator-summary-step">
                   <div className="creator-summary-hero">
                     {previewImage ? (
-                      <img src={previewImage} alt="" />
+                      <img src={previewImage} alt={title} />
                     ) : (
                       <span className="creator-summary-placeholder"><Camera size={22} /></span>
                     )}
@@ -1562,41 +1777,6 @@ export function ListingCreator({ brands, models, hasBusiness, hasPhone }: Props)
             </div>
           </div>
         </section>
-
-        <aside className="creator-preview" aria-label="Jakość i podgląd ogłoszenia">
-          <div className="creator-quality">
-            <div className="creator-quality-head">
-              <div className="creator-quality-copy">
-                <span>Jakość ogłoszenia</span>
-                <strong>{qualityScore >= 80 ? "Świetnie" : qualityScore >= 50 ? "Dobry start" : "W toku"}</strong>
-              </div>
-              <div
-                className="creator-quality-ring"
-                aria-label={`Jakość ogłoszenia: ${qualityScore}%`}
-                style={{
-                  background: `conic-gradient(var(--panel-accent) ${qualityScore}%, rgba(255, 255, 255, 0.08) 0)`,
-                }}
-              >
-                <span>{qualityScore}%</span>
-              </div>
-            </div>
-            <p>Wypełnij brakujące informacje, aby zwiększyć szansę na kontakt kupującego.</p>
-          </div>
-          <div className="creator-readiness-card">
-            <div className="creator-readiness-head">
-              <strong>Gotowość do publikacji</strong>
-              <span>{readinessCount}/{readiness.length}</span>
-            </div>
-            {readiness.map((item) => (
-              <span key={item.label} className={item.done ? "done" : ""}>
-                {item.done ? <Check size={11} /> : <span className="creator-check-dot" />}
-                {item.label}
-              </span>
-            ))}
-          </div>
-          {previewCard}
-          <p className="creator-preview-note">Podgląd pokazuje wyłącznie dane wpisane w kreatorze. Ogłoszenie w katalogu może wyglądać nieco inaczej.</p>
-        </aside>
       </div>
 
       <div className="creator-mini-footer">
@@ -1621,14 +1801,14 @@ export function ListingCreator({ brands, models, hasBusiness, hasPhone }: Props)
             </button>
             <button type="button" className="btn btn-outline" onClick={() => submit("draft")} disabled={pending || Boolean(uploading)}>
               <Save size={15} />
-              <span className="creator-save-label">Zapisz wersję roboczą</span>
+              <span className="creator-save-label">{editing ? "Zapisz teraz" : "Zapisz wersję roboczą"}</span>
               <span className="creator-save-short">Zapisz</span>
             </button>
             {step === CREATOR_STEPS.length - 1 ? (
               <button type="button" className="btn btn-primary" onClick={() => submit("active")} disabled={pending || Boolean(uploading)}>
                 {pending ? <Loader2 size={15} className="spin" /> : <Check size={15} />}
-                <span className="creator-publish-label">Opublikuj ogłoszenie</span>
-                <span className="creator-publish-short">Opublikuj</span>
+                <span className="creator-publish-label">{editing ? "Zapisz zmiany" : "Opublikuj ogłoszenie"}</span>
+                <span className="creator-publish-short">{editing ? "Zapisz" : "Opublikuj"}</span>
               </button>
             ) : (
               <button type="button" className="btn btn-primary" onClick={goNext} disabled={pending || Boolean(uploading)}>
@@ -1638,6 +1818,38 @@ export function ListingCreator({ brands, models, hasBusiness, hasPhone }: Props)
           </div>
         </div>
       </div>
+
+      {pendingCategory ? (
+        <div className="pv2-confirm-backdrop" role="presentation" onClick={() => setPendingCategory(null)}>
+          <div
+            className="pv2-confirm"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="pv2-category-confirm-title"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <h2 id="pv2-category-confirm-title">Zmienić kategorię na „{CATEGORY_LABEL[pendingCategory]}”?</h2>
+            <p>
+              Te dane nie pasują do nowej kategorii i zostaną usunięte: {categoryLosses(pendingCategory).join(", ")}.
+            </p>
+            <div className="pv2-confirm-actions">
+              <button type="button" className="btn btn-outline" onClick={() => setPendingCategory(null)}>
+                Zostaw obecną
+              </button>
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => {
+                  applyCategory(pendingCategory);
+                  setPendingCategory(null);
+                }}
+              >
+                Zmień kategorię
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
 
       {previewOpen ? (
         <div className="creator-preview-overlay" onClick={() => setPreviewOpen(false)} role="presentation">

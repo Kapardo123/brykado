@@ -259,7 +259,7 @@ export default async function ListingPage({ params }: { params: Promise<PagePara
   });
   if (listing.vin) {
     historyItems.push({
-      label: "VIN",
+      label: category === "agricultural" || category === "construction" ? "Numer seryjny" : "VIN",
       value: listing.vin,
       source: "declared",
     });

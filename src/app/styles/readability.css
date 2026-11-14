@@ -4,7 +4,7 @@
 }
 
 .car-card-kicker {
-  font-size: 10.5px;
+  font-size: 13px;
 }
 
 .car-card-title {
@@ -13,13 +13,13 @@
 
 .car-card-subtitle {
   margin-top: 4px;
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .car-card-specs {
   gap: 6px 11px;
   margin-top: 11px;
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .car-card-specs svg {
@@ -32,20 +32,20 @@
 }
 
 .car-card-deal-note {
-  font-size: 9.5px;
+  font-size: 13px;
 }
 
 .car-card-foot {
-  font-size: 10.5px;
+  font-size: 13px;
 }
 
 .car-card-desc {
-  font-size: 10.5px;
+  font-size: 13px;
   line-height: 1.5;
 }
 
 .car-card-badges .badge {
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .car-card-badges {
@@ -53,78 +53,78 @@
 }
 
 .car-card-photo-count {
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .filter-search input {
-  font-size: 12.5px;
+  font-size: 13px;
 }
 
 .filter-title {
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .buy-switch strong {
-  font-size: 11.5px;
+  font-size: 13px;
 }
 
 .buy-switch small {
-  font-size: 9.5px;
+  font-size: 13px;
 }
 
 .filter-fields .field > label {
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .filter-fields .input,
 .filter-fields .select {
   min-height: 41px;
-  font-size: 12.5px;
+  font-size: 13px;
 }
 
 .filter-checkboxes .checkbox-label,
 .feature-filter-items .checkbox-label {
-  font-size: 11.5px;
+  font-size: 13px;
 }
 
 .filter-details > summary {
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .feature-filter h4 {
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .feature-filter-group > summary {
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .filters-actions .btn {
-  font-size: 12.5px;
+  font-size: 13px;
 }
 
 .filter-chip {
-  font-size: 10.5px;
+  font-size: 13px;
 }
 
 .filter-chip-clear {
-  font-size: 10.5px;
+  font-size: 13px;
 }
 
 .sort-control {
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .sort-control .select {
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .listing-head-meta {
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .listing-price-note {
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .listing-head-subtitle {
@@ -136,23 +136,23 @@
 }
 
 .contact-seller-info span {
-  font-size: 10.5px;
+  font-size: 13px;
 }
 
 .contact-card-price span {
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .contact-deal-hint {
-  font-size: 10.5px;
+  font-size: 13px;
 }
 
 .contact-safe {
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .listing-report-link {
-  font-size: 9.5px;
+  font-size: 13px;
 }
 
 .detail-description {
@@ -160,87 +160,87 @@
 }
 
 .spec-item span {
-  font-size: 10.5px;
+  font-size: 13px;
 }
 
 .spec-item strong {
-  font-size: 12.5px;
+  font-size: 13px;
 }
 
 .equipment-list span {
-  font-size: 10.5px;
+  font-size: 13px;
 }
 
 .history-card span {
-  font-size: 10.5px;
+  font-size: 13px;
 }
 
 .history-card strong {
-  font-size: 12.5px;
+  font-size: 13px;
 }
 
 .seller-card > p {
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .seller-meta-list span {
-  font-size: 10.5px;
+  font-size: 13px;
 }
 
 .proof-public-head p {
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .proof-disclaimer {
-  font-size: 10.5px;
+  font-size: 13px;
 }
 
 .proof-stage span {
-  font-size: 9px;
+  font-size: 13px;
 }
 
 .proof-stage strong {
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .proof-category-card span {
-  font-size: 8.5px;
+  font-size: 13px;
 }
 
 .proof-category-card strong {
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .proof-damage-item {
-  font-size: 10.5px;
+  font-size: 13px;
 }
 
 .proof-damage-item strong {
-  font-size: 10.5px;
+  font-size: 13px;
 }
 
 .proof-document-link {
-  font-size: 10.5px;
+  font-size: 13px;
 }
 
 .catalog-note {
-  font-size: 10.5px;
+  font-size: 13px;
 }
 
 .catalog-note .link-arrow {
-  font-size: 10.5px;
+  font-size: 13px;
 }
 
 .panel-nav a {
-  font-size: 11.5px;
+  font-size: 13px;
 }
 
 .panel-user strong {
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .panel-user span:not(.user-avatar) {
-  font-size: 9.5px;
+  font-size: 13px;
 }
 
 .panel-page-head p {
@@ -248,48 +248,48 @@
 }
 
 .panel-tab {
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .stat-card-head {
-  font-size: 10.5px;
+  font-size: 13px;
 }
 
 .stat-card > small {
-  font-size: 9.5px;
+  font-size: 13px;
 }
 
 .panel-card-head p {
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .panel-list-main strong {
-  font-size: 11.5px;
+  font-size: 13px;
 }
 
 .panel-list-main span,
 .panel-list-main small {
-  font-size: 9.5px;
+  font-size: 13px;
 }
 
 .panel-list-meta strong {
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .panel-list-meta span {
-  font-size: 9px;
+  font-size: 13px;
 }
 
 .quick-action-card strong {
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .quick-action-card small {
-  font-size: 9px;
+  font-size: 13px;
 }
 
 .panel-empty {
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .panel-empty strong {
@@ -297,16 +297,16 @@
 }
 
 .panel-cta-banner p {
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .dashboard-hero p {
-  font-size: 12.5px;
+  font-size: 13px;
 }
 
 .detail-section .alert,
 .panel-card .alert {
-  font-size: 11.5px;
+  font-size: 13px;
 }
 
 .messages-layout {
@@ -318,63 +318,63 @@
 }
 
 .conversation-info-top strong {
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .conversation-info-top span {
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .conversation-listing {
-  font-size: 9px;
+  font-size: 13px;
 }
 
 .conversation-info p {
-  font-size: 9.5px;
+  font-size: 13px;
 }
 
 .conversation-panel-head strong {
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .conversation-head-user strong {
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .conversation-head-user span {
-  font-size: 9.5px;
+  font-size: 13px;
 }
 
 .conversation-listing-bar a {
-  font-size: 11.5px;
+  font-size: 13px;
 }
 
 .message-bubble p {
-  font-size: 11.5px;
+  font-size: 13px;
 }
 
 .message-sender-name {
-  font-size: 8.5px;
+  font-size: 13px;
 }
 
 .message-time {
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .message-composer-input textarea {
-  font-size: 11.5px;
+  font-size: 13px;
 }
 
 .message-composer-hint {
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .conversation-footnote {
-  font-size: 8.5px;
+  font-size: 13px;
 }
 
 .message-date-sep {
-  font-size: 8.5px;
+  font-size: 13px;
 }
 
 .deal-list-main > strong {
@@ -382,117 +382,117 @@
 }
 
 .deal-list-meta {
-  font-size: 9.5px;
+  font-size: 13px;
 }
 
 .deal-summary-card > span:last-child {
-  font-size: 9.5px;
+  font-size: 13px;
 }
 
 .deal-offer-head strong {
-  font-size: 11.5px;
+  font-size: 13px;
 }
 
 .deal-offer-head span {
-  font-size: 9px;
+  font-size: 13px;
 }
 
 .deal-offer-message {
-  font-size: 10.5px;
+  font-size: 13px;
 }
 
 .deal-agreement p {
-  font-size: 11.5px;
+  font-size: 13px;
 }
 
 .deal-rules p,
 .deal-rules h3 {
-  font-size: 10.5px;
+  font-size: 13px;
 }
 
 .deal-side-row span {
-  font-size: 9.5px;
+  font-size: 13px;
 }
 
 .deal-side-row strong {
-  font-size: 10.5px;
+  font-size: 13px;
 }
 
 .swap-proposal-card .badge,
 .swap-match-card .badge {
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .swap-proposal-car span,
 .swap-proposal-car small {
-  font-size: 9px;
+  font-size: 13px;
 }
 
 .swap-proposal-car strong {
-  font-size: 11.5px;
+  font-size: 13px;
 }
 
 .swap-proposal-cash {
-  font-size: 10.5px;
+  font-size: 13px;
 }
 
 .swap-match-auto strong {
-  font-size: 10.5px;
+  font-size: 13px;
 }
 
 .swap-match-auto span,
 .swap-match-auto small {
-  font-size: 8.5px;
+  font-size: 13px;
 }
 
 .swap-match-details .swap-match-cash {
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .swap-selector-item {
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .swap-compare-card strong {
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .swap-cash-option {
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .proof-builder-summary p,
 .proof-hero-panel p {
-  font-size: 10.5px;
+  font-size: 13px;
 }
 
 .proof-editor-head strong {
-  font-size: 11.5px;
+  font-size: 13px;
 }
 
 .proof-editor-head span:not(.proof-editor-count) {
-  font-size: 8.5px;
+  font-size: 13px;
 }
 
 .proof-upload-button {
-  font-size: 9px;
+  font-size: 13px;
 }
 
 .proof-upload-hint {
-  font-size: 7.5px;
+  font-size: 13px;
 }
 
 .proof-editor-doc-row > a {
-  font-size: 8.5px;
+  font-size: 13px;
 }
 
 .proof-builder-stage-head p {
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .damage-tool-head p,
 .damage-instruction {
-  font-size: 9.5px;
+  font-size: 13px;
 }
 
 .proof-listing-body h3 {
@@ -500,112 +500,112 @@
 }
 
 .proof-listing-stats {
-  font-size: 9px;
+  font-size: 13px;
 }
 
 .wizard-fields .field label {
-  font-size: 10.5px;
+  font-size: 13px;
 }
 
 .wizard-fields .input,
 .wizard-fields .select {
-  font-size: 12.5px;
+  font-size: 13px;
 }
 
 .wizard-fields .textarea {
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .wizard-help p {
-  font-size: 9.5px;
+  font-size: 13px;
 }
 
 .wizard-card-head p {
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .wizard-local-status {
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .wizard-step-list button {
-  font-size: 9.5px;
+  font-size: 13px;
 }
 
 .wizard-step-list button > span {
-  font-size: 7px;
+  font-size: 13px;
 }
 
 .wizard-quality p,
 .wizard-help-aside p {
-  font-size: 8.5px;
+  font-size: 13px;
 }
 
 .wizard-summary-label {
-  font-size: 8.5px;
+  font-size: 13px;
 }
 
 .wizard-summary > span:not(.wizard-summary-label) {
-  font-size: 9.5px;
+  font-size: 13px;
 }
 
 .wizard-summary-tags span {
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .photo-counter-row {
-  font-size: 9px;
+  font-size: 13px;
 }
 
 .photo-dropzone strong {
-  font-size: 12.5px;
+  font-size: 13px;
 }
 
 .photo-dropzone > span:not(.photo-dropzone-icon):not(.btn) {
-  font-size: 9px;
+  font-size: 13px;
 }
 
 .settings-side-row span,
 .settings-side-row strong {
-  font-size: 9.5px;
+  font-size: 13px;
 }
 
 .notification-card-main strong {
-  font-size: 11.5px;
+  font-size: 13px;
 }
 
 .notification-card-main p {
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .saved-search-main strong {
-  font-size: 11.5px;
+  font-size: 13px;
 }
 
 .saved-search-main > span {
-  font-size: 9.5px;
+  font-size: 13px;
 }
 
 .settings-note {
-  font-size: 9.5px;
+  font-size: 13px;
 }
 
 .admin-table .tiny,
 .admin-stat-card > small,
 .admin-table .small {
-  font-size: 9px;
+  font-size: 13px;
 }
 
 .admin-stat-card > span:not(.admin-stat-icon) {
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .dictionary-brand summary {
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .admin-subnav a {
-  font-size: 9.5px;
+  font-size: 13px;
 }
 
 @media (max-width: 900px) {

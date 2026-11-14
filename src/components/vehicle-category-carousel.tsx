@@ -2,32 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import {
-  Bike,
-  Bus,
-  Car,
-  Caravan,
-  ChevronLeft,
-  ChevronRight,
-  Forklift,
-  LayoutGrid,
-  Tractor,
-  Truck,
-  Van,
-  type LucideIcon,
-} from "lucide-react";
-import { VEHICLE_CATEGORIES } from "@/lib/constants";
-
-const CATEGORY_ICONS: Record<string, LucideIcon> = {
-  car: Car,
-  van: Van,
-  motorcycle: Bike,
-  truck: Truck,
-  bus: Bus,
-  trailer: Caravan,
-  agricultural: Tractor,
-  construction: Forklift,
-};
+import { ChevronLeft, ChevronRight, LayoutGrid } from "lucide-react";
+import { VehicleTypeIcon } from "@/components/vehicle-type-icon";
+import { VEHICLE_CATEGORIES, type VehicleCategory } from "@/lib/constants";
 
 export interface VehicleCategoryItem {
   value: string;
@@ -109,13 +86,16 @@ export function VehicleCategoryCarousel({ value, onChange, items }: Props) {
       </div>
       <div className="hero-category-track" ref={trackRef} role="group" aria-label="Rodzaj pojazdu">
         {tiles.map((item) => {
-          const Icon = item.value ? CATEGORY_ICONS[item.value] ?? Car : LayoutGrid;
           const active = value === item.value;
           const className = `hero-category-tile${active ? " is-active" : ""}`;
           const content = (
             <>
               <span className="hero-category-icon">
-                <Icon size={22} aria-hidden="true" />
+                {item.value ? (
+                  <VehicleTypeIcon category={item.value as VehicleCategory} />
+                ) : (
+                  <LayoutGrid size={22} aria-hidden="true" />
+                )}
               </span>
               <span className="hero-category-name">
                 {item.label}

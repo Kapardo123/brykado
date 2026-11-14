@@ -11,6 +11,8 @@ export function SearchableSelect({
   options,
   placeholder,
   disabled = false,
+  required = false,
+  loading = false,
   error,
 }: {
   id: string;
@@ -20,16 +22,19 @@ export function SearchableSelect({
   options: Array<{ value: string; label: string }>;
   placeholder: string;
   disabled?: boolean;
+  required?: boolean;
+  loading?: boolean;
   error?: string;
 }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
   const rootRef = useRef<HTMLDivElement>(null);
-  const selected = options.find((option) => option.value === value)?.label || "";
+  const selected = options.find((option) => option.value === value)?.label || value;
   const filtered = options.filter((option) =>
     option.label.toLocaleLowerCase("pl").includes(query.trim().toLocaleLowerCase("pl")),
   );
+  const visible = filtered.slice(0, 80);
 
   function choose(option: { value: string; label: string }) {
     onChange(option.value);
@@ -50,9 +55,11 @@ export function SearchableSelect({
           aria-autocomplete="list"
           aria-invalid={Boolean(error)}
           aria-describedby={error ? `${id}-error` : undefined}
-          aria-activedescendant={open && filtered[activeIndex] ? `${id}-option-${activeIndex}` : undefined}
+          aria-activedescendant={open && visible[activeIndex] ? `${id}-option-${activeIndex}` : undefined}
           autoComplete="off"
           disabled={disabled}
+          required={required}
+          aria-required={required || undefined}
           value={open ? query : selected}
           placeholder={placeholder}
           onFocus={() => {
@@ -69,13 +76,13 @@ export function SearchableSelect({
             if (event.key === "ArrowDown") {
               event.preventDefault();
               setOpen(true);
-              setActiveIndex((index) => Math.min(filtered.length - 1, index + 1));
+              setActiveIndex((index) => Math.min(visible.length - 1, index + 1));
             } else if (event.key === "ArrowUp") {
               event.preventDefault();
               setActiveIndex((index) => Math.max(0, index - 1));
-            } else if (event.key === "Enter" && open && filtered[activeIndex]) {
+            } else if (event.key === "Enter" && open && visible[activeIndex]) {
               event.preventDefault();
-              choose(filtered[activeIndex]);
+              choose(visible[activeIndex]);
             } else if (event.key === "Escape") {
               setOpen(false);
               setQuery("");
@@ -91,7 +98,7 @@ export function SearchableSelect({
         <ChevronDown size={15} className={`creator-searchable-chevron${open ? " open" : ""}`} aria-hidden="true" />
         {open ? (
           <div className="creator-searchable-list" id={`${id}-options`} role="listbox">
-            {filtered.length ? filtered.map((option, index) => (
+            {visible.length ? visible.map((option, index) => (
               <button
                 key={option.value}
                 type="button"
@@ -107,7 +114,16 @@ export function SearchableSelect({
                 <span>{option.label}</span>
                 {option.value === value ? <Check size={12} /> : null}
               </button>
-            )) : <div className="creator-searchable-empty">Brak wyników dla „{query}”.</div>}
+            )) : (
+              <div className="creator-searchable-empty">
+                {loading ? "Ładowanie listy…" : `Brak wyników dla „${query}”.`}
+              </div>
+            )}
+            {filtered.length > visible.length ? (
+              <div className="creator-searchable-empty">
+                Zawęź wyszukiwanie — {filtered.length} wyników.
+              </div>
+            ) : null}
           </div>
         ) : null}
       </div>
