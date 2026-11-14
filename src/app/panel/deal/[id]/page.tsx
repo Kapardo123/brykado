@@ -6,7 +6,6 @@ import {
   CheckCircle2,
   Clock3,
   ExternalLink,
-  HandCoins,
   Info,
   MessageCircle,
   Phone,
@@ -26,6 +25,7 @@ import {
   Timeline,
   TimelineItem,
   VehicleThumb,
+  ServiceBadge,
 } from "@/components/panel/service-ui";
 import { DEAL_STATUS_LABELS } from "@/lib/constants";
 import { DEAL_TONE } from "@/lib/status";
@@ -90,6 +90,7 @@ export default async function DealDetailPage({
     <ServicePage tone="deal">
       <ServiceHeader
         back={{ href: "/panel/deal", label: "Wszystkie negocjacje" }}
+        icon={<ServiceBadge tone="deal" size={52} />}
         eyebrow={`Brykado Deal · ${negotiation.public_id}`}
         title={`${listing.brand} ${listing.model}`}
         meta={
@@ -227,7 +228,7 @@ export default async function DealDetailPage({
         <aside className="svc-detail-side">
           <ServiceSection flush>
             <Link href={`/samochody/${listing.slug}`} className="svc-vehicle">
-              <VehicleThumb src={listing.primary_image} fallback={<HandCoins size={22} />} />
+              <VehicleThumb src={listing.primary_image} />
               <div>
                 <strong>{listing.brand} {listing.model}</strong>
                 <span>{listing.year} · {listing.location_city}</span>

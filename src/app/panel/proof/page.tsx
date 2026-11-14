@@ -6,7 +6,7 @@ import { requireUser } from "@/lib/auth";
 import { getUserListings } from "@/lib/queries/listings";
 import { getProofOverview } from "@/lib/queries/proof";
 import { Badge } from "@/components/ui/badge";
-import { ProofIcon } from "@/components/ui/service-icon";
+
 import {
   ProgressBar,
   ServiceEmpty,
@@ -83,8 +83,7 @@ export default async function ProofCenterPage() {
   return (
     <ServicePage tone="proof">
       <ServiceHeader
-        icon={<ProofIcon size={26} />}
-        eyebrow="Brykado Proof"
+        brand="proof"
         title="Dokumentacja stanu aut"
         description="Zdjęcia, filmy i zaznaczone wady uporządkowane w pięciu etapach. Kupujący widzą, co dokładnie pokazałeś — to nie jest certyfikacja techniczna."
         actions={
@@ -98,18 +97,15 @@ export default async function ProofCenterPage() {
         <ServiceStats
           items={[
             {
-              icon: <Camera size={18} />,
               value: incomplete.length,
               label: pluralize(incomplete.length, "auto do uzupełnienia", "auta do uzupełnienia", "aut do uzupełnienia"),
               highlight: incomplete.length > 0,
             },
             {
-              icon: <Check size={18} />,
               value: complete.length,
               label: pluralize(complete.length, "kompletna dokumentacja", "kompletne dokumentacje", "kompletnych dokumentacji"),
             },
             {
-              icon: <ProofIcon size={18} />,
               value: listings.length,
               label: pluralize(listings.length, "pojazd w panelu", "pojazdy w panelu", "pojazdów w panelu"),
             },
@@ -119,7 +115,7 @@ export default async function ProofCenterPage() {
 
       {target && nextStage ? (
         <section className="svc-next" aria-labelledby="proof-next-title">
-          <VehicleThumb src={target.listing.primary_image} fallback={<ProofIcon size={22} />} />
+          <VehicleThumb src={target.listing.primary_image} />
           <div className="svc-next-copy">
             <span className="svc-eyebrow">Następny krok · {target.listing.brand} {target.listing.model}</span>
             <h2 id="proof-next-title">
@@ -157,7 +153,7 @@ export default async function ProofCenterPage() {
               return (
                 <li key={listing.id} className={`svc-proof-card${done ? " is-done" : ""}`}>
                   <div className="svc-proof-card-head">
-                    <VehicleThumb src={listing.primary_image} fallback={<ProofIcon size={20} />} />
+                    <VehicleThumb src={listing.primary_image} />
                     <div>
                       <h3>
                         <Link href={`/panel/proof/${listing.id}`}>{listing.brand} {listing.model}</Link>
@@ -204,7 +200,7 @@ export default async function ProofCenterPage() {
         </>
       ) : (
         <ServiceEmpty
-          icon={<Camera size={24} />}
+          tone="proof"
           title="Nie masz jeszcze auta do udokumentowania"
           description="Dodaj ogłoszenie, a potem wróć tutaj. Dokumentacja jest opcjonalna i nie blokuje publikacji."
           actions={<Link href="/wystaw" className="btn btn-primary btn-sm">Dodaj samochód</Link>}

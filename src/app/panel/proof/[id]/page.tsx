@@ -32,7 +32,7 @@ import {
   toggleProofVisibilityAction,
 } from "@/lib/actions/proof";
 import { formatDate, pluralize } from "@/lib/format";
-import { ProgressBar, ServiceHeader, ServiceNotice, ServicePage } from "@/components/panel/service-ui";
+import { ProgressBar, ServiceHeader, ServiceNotice, ServicePage, ServiceBadge } from "@/components/panel/service-ui";
 
 export const metadata: Metadata = {
   title: "Kreator Brykado Proof",
@@ -88,6 +88,7 @@ export default async function ProofBuilderPage({
     <ServicePage tone="proof">
       <ServiceHeader
         back={{ href: "/panel/proof", label: "Wszystkie auta" }}
+        icon={<ServiceBadge tone="proof" size={52} />}
         eyebrow="Brykado Proof · dokumentacja"
         title={`${listing.brand} ${listing.model}`}
         meta={

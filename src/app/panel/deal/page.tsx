@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, Clock3, HandCoins, Inbox, Settings2 } from "lucide-react";
+import { ArrowRight, Clock3, HandCoins, Settings2 } from "lucide-react";
 import { requireUser } from "@/lib/auth";
 import { getDealsForUser } from "@/lib/queries/deal";
 import { Badge } from "@/components/ui/badge";
-import { DealIcon } from "@/components/ui/service-icon";
+
 import {
   ServiceEmpty,
   ServiceHeader,
@@ -59,8 +59,7 @@ export default async function DealCenterPage({
   return (
     <ServicePage tone="deal">
       <ServiceHeader
-        icon={<DealIcon size={26} />}
-        eyebrow="Brykado Deal"
+        brand="deal"
         title="Negocjacje cen"
         description="Propozycje cenowe od kupujących i Twoje oferty w jednym miejscu. Każda zmiana zostaje w historii widocznej dla obu stron."
         actions={
@@ -78,19 +77,16 @@ export default async function DealCenterPage({
       <ServiceStats
         items={[
           {
-            icon: <Inbox size={18} />,
             value: waitingForYou.length,
             label: "do Twojej odpowiedzi",
             href: waitingForYou.length ? (incoming.some(needsReply) ? "/panel/deal?zakladka=incoming" : "/panel/deal?zakladka=outgoing") : undefined,
             highlight: waitingForYou.length > 0,
           },
           {
-            icon: <HandCoins size={18} />,
             value: activeDeals.length,
             label: pluralize(activeDeals.length, "aktywna negocjacja", "aktywne negocjacje", "aktywnych negocjacji"),
           },
           {
-            icon: <CheckCircle2 size={18} />,
             value: accepted.length,
             label: pluralize(accepted.length, "porozumienie", "porozumienia", "porozumień"),
             href: accepted.length ? "/panel/deal?zakladka=closed" : undefined,
@@ -131,7 +127,7 @@ export default async function DealCenterPage({
             const diff = priceDiff(deal.current_offer_amount, deal.listing_price);
             return (
               <li key={deal.id} className={`svc-row${reply ? " needs-action" : ""}`}>
-                <VehicleThumb src={deal.listing_image} fallback={<HandCoins size={20} />} />
+                <VehicleThumb src={deal.listing_image} />
                 <div className="svc-row-main">
                   <div className="svc-row-tags">
                     <Badge tone={reply ? "warning" : dealTone(deal.status)}>{statusLabel}</Badge>
@@ -167,7 +163,7 @@ export default async function DealCenterPage({
         </ul>
       ) : (
         <ServiceEmpty
-          icon={<HandCoins size={24} />}
+          tone="deal"
           title={
             tab === "closed"
               ? "Brak zakończonych negocjacji"

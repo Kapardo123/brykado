@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeftRight, ArrowRight, Check, Info, MapPin, Settings2, Sparkles, Wallet } from "lucide-react";
+import { ArrowLeftRight, ArrowRight, Check, Info, MapPin, Settings2, Wallet } from "lucide-react";
 import { requireUser } from "@/lib/auth";
 import { getMySwapListings, getSwapMatchesForListing } from "@/lib/queries/swap";
-import { SwapIcon } from "@/components/ui/service-icon";
+
 import {
   ServiceEmpty,
   ServiceHeader,
   ServiceNotice,
   ServicePage,
   VehicleThumb,
+  ServiceBadge,
 } from "@/components/panel/service-ui";
 import { formatMileage, formatPrice, pluralize } from "@/lib/format";
 
@@ -41,7 +42,7 @@ export default async function SwapMatchesPage({
     <ServicePage tone="swap">
       <ServiceHeader
         back={{ href: "/panel/swap", label: "Wszystkie zamiany" }}
-        icon={<Sparkles size={24} />}
+        icon={<ServiceBadge tone="swap" size={52} />}
         eyebrow="Brykado Swap"
         title="Dopasowania"
         description="Auta, których właściciele mogą być zainteresowani Twoim — porównujemy preferencje obu stron, ceny, dopłatę i odległość."
@@ -54,7 +55,7 @@ export default async function SwapMatchesPage({
 
       {!myListings.length ? (
         <ServiceEmpty
-          icon={<ArrowLeftRight size={24} />}
+          tone="swap"
           title="Nie masz auta dostępnego na zamianę"
           description="Włącz opcję Brykado Swap w ogłoszeniu i określ, czego szukasz. Wtedy pokażemy pasujące auta."
           actions={
@@ -74,7 +75,7 @@ export default async function SwapMatchesPage({
                 className={`svc-picker-item${selected?.id === listing.id ? " is-active" : ""}`}
                 aria-current={selected?.id === listing.id ? "true" : undefined}
               >
-                <VehicleThumb src={listing.primary_image} fallback={<SwapIcon size={16} />} />
+                <VehicleThumb src={listing.primary_image} />
                 <span>
                   <strong>{listing.brand} {listing.model}</strong>
                   <small>{listing.year} · {formatPrice(listing.price)}</small>
@@ -107,7 +108,7 @@ export default async function SwapMatchesPage({
                 return (
                   <li key={match.listing.id} className="svc-match">
                     <Link href={`/samochody/${match.listing.slug}`} className="svc-match-media">
-                      <VehicleThumb src={match.listing.primary_image} fallback={<SwapIcon size={24} />} />
+                      <VehicleThumb src={match.listing.primary_image} />
                       <span className="svc-score" style={{ "--score": match.score } as React.CSSProperties}>
                         <strong>{match.score}%</strong>
                         <small>{scoreLevel(match.score)}</small>
@@ -142,7 +143,7 @@ export default async function SwapMatchesPage({
             </ul>
           ) : (
             <ServiceEmpty
-              icon={<Sparkles size={24} />}
+              tone="swap"
               title="Brak dopasowań przy obecnych preferencjach"
               description="Poszerz zakres roczników, budżet lub odległość albo zaznacz „Rozważę każdą ciekawą propozycję” w ustawieniach zamiany."
               actions={

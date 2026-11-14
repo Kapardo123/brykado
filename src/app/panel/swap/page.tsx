@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeftRight, ArrowRight, Clock3, Inbox, Plus, Sparkles, Wallet } from "lucide-react";
+import { ArrowLeftRight, ArrowRight, Clock3, Plus, Sparkles, Wallet } from "lucide-react";
 import { requireUser } from "@/lib/auth";
 import { getMySwapListings, getSwapProposalsForUser, getSwapMatchesForUser } from "@/lib/queries/swap";
 import { Badge } from "@/components/ui/badge";
-import { SwapIcon } from "@/components/ui/service-icon";
+
 import {
   ServiceEmpty,
   ServiceHeader,
@@ -54,8 +54,7 @@ export default async function SwapCenterPage({
   return (
     <ServicePage tone="swap">
       <ServiceHeader
-        icon={<SwapIcon size={26} />}
-        eyebrow="Brykado Swap"
+        brand="swap"
         title="Zamiany aut"
         description="Propozycje zamiany z dopłatą lub bez. Porównaj oba auta, ustal kto dopłaca i dogadaj szczegóły w wiadomościach."
         actions={
@@ -73,7 +72,6 @@ export default async function SwapCenterPage({
       <ServiceStats
         items={[
           {
-            icon: <Inbox size={18} />,
             value: pendingResponse.length,
             label: "do Twojej odpowiedzi",
             highlight: pendingResponse.length > 0,
@@ -82,12 +80,10 @@ export default async function SwapCenterPage({
               : undefined,
           },
           {
-            icon: <ArrowLeftRight size={18} />,
             value: active.length,
             label: pluralize(active.length, "aktywna propozycja", "aktywne propozycje", "aktywnych propozycji"),
           },
           {
-            icon: <Sparkles size={18} />,
             value: matches,
             label: pluralize(matches, "dopasowanie dla Twoich aut", "dopasowania dla Twoich aut", "dopasowań dla Twoich aut"),
             href: "/panel/swap/dopasowania",
@@ -150,7 +146,7 @@ export default async function SwapCenterPage({
               <li key={proposal.id} className={`svc-row svc-row-swap${reply ? " needs-action" : ""}`}>
                 <div className="svc-pair">
                   <div className="svc-pair-car">
-                    <VehicleThumb src={mine.image} fallback={<SwapIcon size={18} />} />
+                    <VehicleThumb src={mine.image} />
                     <div>
                       <span>Twoje</span>
                       <strong>{mine.brand} {mine.model}</strong>
@@ -159,7 +155,7 @@ export default async function SwapCenterPage({
                   </div>
                   <span className="svc-pair-arrow" aria-label="w zamian za"><ArrowLeftRight size={15} /></span>
                   <div className="svc-pair-car">
-                    <VehicleThumb src={other.image} fallback={<SwapIcon size={18} />} />
+                    <VehicleThumb src={other.image} />
                     <div>
                       <span>{otherName}</span>
                       <strong>{other.brand} {other.model}</strong>
@@ -189,7 +185,7 @@ export default async function SwapCenterPage({
         </ul>
       ) : (
         <ServiceEmpty
-          icon={<ArrowLeftRight size={24} />}
+          tone="swap"
           title={
             tab === "closed"
               ? "Brak zakończonych zamian"

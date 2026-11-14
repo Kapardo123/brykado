@@ -11,6 +11,7 @@ import { getUserStats } from "@/lib/queries/user";
 import { getProofOverview } from "@/lib/queries/proof";
 import { Badge } from "@/components/ui/badge";
 import { DealIcon, ProofIcon, SwapIcon } from "@/components/ui/service-icon";
+import { SERVICE_ART } from "@/components/panel/service-ui";
 import { LISTING_STATUS_META } from "@/lib/status";
 import { formatPrice, formatRelative, pluralize, truncate } from "@/lib/format";
 
@@ -246,8 +247,8 @@ export default async function DashboardPage({
           </div>
         </div>
         <div className="pv3-service-grid">
-          <Link href="/panel/deal" className="pv3-service-card tone-deal">
-            <span className="pv3-service-icon"><DealIcon size={20} /></span>
+          <Link href="/panel/deal" className="pv3-service-card has-badge tone-deal">
+            <img src={SERVICE_ART.deal.badge} alt="" width={64} height={64} className="pv3-service-badge" />
             <div className="pv3-service-copy">
               <strong>Brykado Deal</strong>
               <span>Negocjuj cenę i odpowiadaj na kontroferty.</span>
@@ -255,8 +256,8 @@ export default async function DashboardPage({
             <span className={`pv3-service-status${dealsAwaiting.length ? " has-alert" : ""}`}>{dealStatus}</span>
             <ArrowRight size={16} className="pv3-service-arrow" />
           </Link>
-          <Link href="/panel/swap" className="pv3-service-card tone-swap">
-            <span className="pv3-service-icon"><SwapIcon size={20} /></span>
+          <Link href="/panel/swap" className="pv3-service-card has-badge tone-swap">
+            <img src={SERVICE_ART.swap.badge} alt="" width={64} height={64} className="pv3-service-badge" />
             <div className="pv3-service-copy">
               <strong>Brykado Swap</strong>
               <span>Zarządzaj propozycjami zamiany i dopłatami.</span>
@@ -264,8 +265,8 @@ export default async function DashboardPage({
             <span className={`pv3-service-status${incomingSwaps.length ? " has-alert" : ""}`}>{swapStatus}</span>
             <ArrowRight size={16} className="pv3-service-arrow" />
           </Link>
-          <Link href="/panel/proof" className="pv3-service-card tone-proof">
-            <span className="pv3-service-icon"><ProofIcon size={20} /></span>
+          <Link href="/panel/proof" className="pv3-service-card has-badge tone-proof">
+            <img src={SERVICE_ART.proof.badge} alt="" width={64} height={64} className="pv3-service-badge" />
             <div className="pv3-service-copy">
               <strong>Brykado Proof</strong>
               <span>Uzupełniaj zdjęcia, dokumenty i zgłoszone wady.</span>

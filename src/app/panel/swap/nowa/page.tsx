@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeftRight, Info } from "lucide-react";
+
 import { requireUser } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 import { get } from "@/lib/db/helpers";
 import { getMySwapListings } from "@/lib/queries/swap";
 import { SwapProposalForm } from "@/components/swap/swap-proposal-form";
-import { ServiceEmpty, ServiceHeader, ServicePage, ServiceSection } from "@/components/panel/service-ui";
+import { ServiceEmpty, ServiceHeader, ServicePage, ServiceSection, ServiceBadge } from "@/components/panel/service-ui";
 import type { Listing } from "@/lib/types";
 
 export const metadata: Metadata = {
@@ -39,7 +39,7 @@ export default async function NewSwapPage({
     return (
       <ServicePage tone="swap">
         <ServiceEmpty
-          icon={own ? <Info size={24} /> : <ArrowLeftRight size={24} />}
+          tone="swap"
           title={own ? "To Twoje ogłoszenie" : "Ta zamiana nie jest już dostępna"}
           description={
             own
@@ -61,6 +61,7 @@ export default async function NewSwapPage({
     <ServicePage tone="swap">
       <ServiceHeader
         back={{ href: "/panel/swap", label: "Wszystkie zamiany" }}
+        icon={<ServiceBadge tone="swap" size={52} />}
         eyebrow="Brykado Swap · nowa propozycja"
         title={`Zamiana na ${target.brand} ${target.model}`}
         description="Wybierz swoje auto, ustal dopłatę i wyślij propozycję. Druga strona może ją przyjąć, odrzucić albo zaproponować inną dopłatę."

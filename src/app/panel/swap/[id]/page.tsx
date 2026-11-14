@@ -18,7 +18,7 @@ import { requireUser } from "@/lib/auth";
 import { getSwapDetails } from "@/lib/queries/swap";
 import { SwapActions } from "@/components/panel/swap-actions";
 import { Badge } from "@/components/ui/badge";
-import { SwapIcon } from "@/components/ui/service-icon";
+
 import {
   KeyValueList,
   ServiceHeader,
@@ -28,6 +28,7 @@ import {
   Timeline,
   TimelineItem,
   VehicleThumb,
+  ServiceBadge,
 } from "@/components/panel/service-ui";
 import { SWAP_STATUS_LABELS, BODY_LABEL } from "@/lib/constants";
 import { SWAP_TONE } from "@/lib/status";
@@ -95,7 +96,7 @@ export default async function SwapDetailPage({
     const body = listing.body_type ? BODY_LABEL[listing.body_type] : null;
     return (
       <Link href={`/samochody/${listing.slug}`} className="svc-compare-car">
-        <VehicleThumb src={listing.primary_image} fallback={<SwapIcon size={22} />} />
+        <VehicleThumb src={listing.primary_image} />
         <div>
           <span>{label}</span>
           <strong>{listing.brand} {listing.model}</strong>
@@ -110,6 +111,7 @@ export default async function SwapDetailPage({
     <ServicePage tone="swap">
       <ServiceHeader
         back={{ href: "/panel/swap", label: "Wszystkie zamiany" }}
+        icon={<ServiceBadge tone="swap" size={52} />}
         eyebrow={`Brykado Swap · propozycja #${proposal.id}`}
         title={<>{myListing.brand} {myListing.model} <span className="svc-title-sep">↔</span> {otherListing.brand} {otherListing.model}</>}
         meta={

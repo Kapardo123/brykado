@@ -9,11 +9,25 @@ import { ArrowLeft } from "lucide-react";
 
 export type ServiceTone = "deal" | "swap" | "proof";
 
+/** Grafiki marki z zestawu loha (public/brand/services). */
+export const SERVICE_ART: Record<ServiceTone, { name: string; logo: string; badge: string }> = {
+  deal: { name: "Brykado Deal", logo: "/brand/services/deal-logo.webp", badge: "/brand/services/deal-badge.webp" },
+  swap: { name: "Brykado Swap", logo: "/brand/services/swap-logo.webp", badge: "/brand/services/swap-badge.webp" },
+  proof: { name: "Brykado Proof", logo: "/brand/services/proof-logo.webp", badge: "/brand/services/proof-badge.webp" },
+};
+
+export const BRAND_MARK = "/brand/services/brykado-mark.webp";
+
+export function ServiceBadge({ tone, size = 48 }: { tone: ServiceTone; size?: number }) {
+  return <img src={SERVICE_ART[tone].badge} alt="" width={size} height={size} className="svc-badge-img" />;
+}
+
 export function ServicePage({ tone, children }: { tone: ServiceTone; children: ReactNode }) {
   return <div className={`svc svc-${tone}`}>{children}</div>;
 }
 
 export function ServiceHeader({
+  brand,
   icon,
   eyebrow,
   title,
@@ -22,8 +36,10 @@ export function ServiceHeader({
   actions,
   back,
 }: {
+  /** Strona główna modułu: zamiast ikony i nadtytułu pokazuje logotyp usługi. */
+  brand?: ServiceTone;
   icon?: ReactNode;
-  eyebrow: string;
+  eyebrow?: string;
   title: ReactNode;
   description?: ReactNode;
   meta?: ReactNode;
@@ -38,9 +54,19 @@ export function ServiceHeader({
         </Link>
       ) : null}
       <div className="svc-header-row">
-        {icon ? <span className="svc-header-icon">{icon}</span> : null}
+        {icon && !brand ? <span className="svc-header-icon">{icon}</span> : null}
         <div className="svc-header-copy">
-          <span className="svc-eyebrow">{eyebrow}</span>
+          {brand ? (
+            <img
+              src={SERVICE_ART[brand].logo}
+              alt={SERVICE_ART[brand].name}
+              className="svc-header-logo"
+              width={177}
+              height={56}
+            />
+          ) : eyebrow ? (
+            <span className="svc-eyebrow">{eyebrow}</span>
+          ) : null}
           <h1>{title}</h1>
           {description ? <p>{description}</p> : null}
           {meta ? <div className="svc-header-meta">{meta}</div> : null}
@@ -54,14 +80,13 @@ export function ServiceHeader({
 export function ServiceStats({
   items,
 }: {
-  items: Array<{ icon: ReactNode; value: number | string; label: string; href?: string; highlight?: boolean }>;
+  items: Array<{ value: number | string; label: string; href?: string; highlight?: boolean }>;
 }) {
   return (
     <div className="svc-stats">
       {items.map((item) => {
         const content = (
           <>
-            <span className="svc-stat-icon">{item.icon}</span>
             <span className="svc-stat-copy">
               <strong>{item.value}</strong>
               <span>{item.label}</span>
@@ -240,24 +265,27 @@ export function ProgressBar({ value, label }: { value: number; label?: string })
   );
 }
 
-export function VehicleThumb({ src, fallback }: { src?: string | null; fallback: ReactNode }) {
+export function VehicleThumb({ src }: { src?: string | null }) {
   return src ? (
     <img src={src} alt="" className="svc-thumb" loading="lazy" />
   ) : (
     <span className="svc-thumb svc-thumb-empty" aria-hidden="true">
-      {fallback}
+      <img src={BRAND_MARK} alt="" />
     </span>
   );
 }
 
 export function ServiceEmpty({
+  tone,
   icon,
   title,
   description,
   actions,
   hint,
 }: {
-  icon: ReactNode;
+  /** Gdy podany, zamiast ikony pokazuje odznakę usługi. */
+  tone?: ServiceTone;
+  icon?: ReactNode;
   title: string;
   description: string;
   actions?: ReactNode;
@@ -265,7 +293,11 @@ export function ServiceEmpty({
 }) {
   return (
     <div className="svc-empty">
-      <span className="svc-empty-icon">{icon}</span>
+      {tone ? (
+        <img src={SERVICE_ART[tone].badge} alt="" width={88} height={88} className="svc-empty-badge" />
+      ) : icon ? (
+        <span className="svc-empty-icon">{icon}</span>
+      ) : null}
       <h3>{title}</h3>
       <p>{description}</p>
       {actions ? <div className="svc-empty-actions">{actions}</div> : null}
