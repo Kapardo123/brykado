@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeftRight, ArrowLeft, Info } from "lucide-react";
+import { ArrowLeftRight, Info } from "lucide-react";
 import { requireUser } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 import { get } from "@/lib/db/helpers";
 import { getMySwapListings } from "@/lib/queries/swap";
 import { SwapProposalForm } from "@/components/swap/swap-proposal-form";
-import { EmptyState } from "@/components/ui/empty-state";
-import { Badge } from "@/components/ui/badge";
+import { ServiceEmpty, ServiceHeader, ServicePage, ServiceSection } from "@/components/panel/service-ui";
 import type { Listing } from "@/lib/types";
 
 export const metadata: Metadata = {
@@ -35,70 +34,59 @@ export default async function NewSwapPage({
       )
     : undefined;
 
-  if (!target || target.status !== "active" || target.swap_available !== 1) {
+  if (!target || target.status !== "active" || target.swap_available !== 1 || target.seller_id === user.id) {
+    const own = Boolean(target && target.seller_id === user.id);
     return (
-      <EmptyState
-        icon={<ArrowLeftRight size={24} />}
-        title="Ta zamiana nie jest już dostępna"
-        description="Ogłoszenie nie istnieje, nie jest aktywne lub jego właściciel wyłączył możliwość zamiany. Sprawdź inne samochody."
-        context={
-          <div className="pv2-empty-context">
-            <span>Masz {myListings.length} aut z włączoną zamianą.</span>
-          </div>
-        }
-        action={{ href: "/zamiana", label: "Przeglądaj zamiany" }}
-      />
-    );
-  }
-  if (target.seller_id === user.id) {
-    return (
-      <EmptyState
-        icon={<Info size={24} />}
-        title="To Twoje ogłoszenie"
-        description="Nie możesz zaproponować zamiany samemu sobie. Wybierz samochód innego użytkownika."
-        action={{ href: "/zamiana", label: "Znajdź auto na zamianę" }}
-      />
+      <ServicePage tone="swap">
+        <ServiceEmpty
+          icon={own ? <Info size={24} /> : <ArrowLeftRight size={24} />}
+          title={own ? "To Twoje ogłoszenie" : "Ta zamiana nie jest już dostępna"}
+          description={
+            own
+              ? "Nie możesz zaproponować zamiany samemu sobie. Wybierz samochód innego użytkownika."
+              : "Ogłoszenie nie istnieje, nie jest aktywne albo właściciel wyłączył możliwość zamiany."
+          }
+          actions={
+            <>
+              <Link href="/zamiana" className="btn btn-primary btn-sm">Przeglądaj auta na zamianę</Link>
+              <Link href="/panel/swap/dopasowania" className="btn btn-ghost btn-sm">Twoje dopasowania</Link>
+            </>
+          }
+        />
+      </ServicePage>
     );
   }
 
   return (
-    <>
-      <div className="panel-page-head">
-        <div>
-          <Link href="/panel/swap" className="link-arrow" style={{ marginBottom: 8 }}>
-            <ArrowLeft size={13} /> Centrum zamian
-          </Link>
-          <h1>Zaproponuj zamianę</h1>
-          <p>Wybierz swój samochód, ustal dopłatę i wyślij propozycję. Druga strona może przyjąć warunki, odrzucić je lub odpowiedzieć kontrpropozycją.</p>
-        </div>
-        <div className="panel-page-actions">
-          <Badge tone="swap"><ArrowLeftRight size={12} /> Brykado Swap</Badge>
-        </div>
-      </div>
-      <div className="panel-card">
-        <div className="panel-card-body">
-          <SwapProposalForm
-            target={{
-              id: target.id,
-              slug: target.slug,
-              brand: target.brand,
-              model: target.model,
-              year: target.year,
-              price: target.price,
-              primary_image: target.primary_image,
-            }}
-            myListings={myListings.map((listing) => ({
-              id: listing.id,
-              brand: listing.brand,
-              model: listing.model,
-              year: listing.year,
-              price: listing.price,
-              primary_image: listing.primary_image,
-            }))}
-            initialMyListingId={Number.isInteger(initialMyId) ? initialMyId : undefined}
-          />
-        </div>
-      </div>
-    </>
+    <ServicePage tone="swap">
+      <ServiceHeader
+        back={{ href: "/panel/swap", label: "Wszystkie zamiany" }}
+        eyebrow="Brykado Swap · nowa propozycja"
+        title={`Zamiana na ${target.brand} ${target.model}`}
+        description="Wybierz swoje auto, ustal dopłatę i wyślij propozycję. Druga strona może ją przyjąć, odrzucić albo zaproponować inną dopłatę."
+      />
+      <ServiceSection>
+        <SwapProposalForm
+          target={{
+            id: target.id,
+            slug: target.slug,
+            brand: target.brand,
+            model: target.model,
+            year: target.year,
+            price: target.price,
+            primary_image: target.primary_image,
+          }}
+          myListings={myListings.map((listing) => ({
+            id: listing.id,
+            brand: listing.brand,
+            model: listing.model,
+            year: listing.year,
+            price: listing.price,
+            primary_image: listing.primary_image,
+          }))}
+          initialMyListingId={Number.isInteger(initialMyId) ? initialMyId : undefined}
+        />
+      </ServiceSection>
+    </ServicePage>
   );
 }

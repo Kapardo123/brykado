@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useActionState, useState } from "react";
-import { ArrowLeftRight, ArrowRight, Check, HandCoins, Info, Loader2, Plus, Wallet } from "lucide-react";
+import { ArrowLeftRight, Check, Info, Loader2, Plus, Wallet } from "lucide-react";
 import { createSwapProposalAction } from "@/lib/actions/swap";
 import { emptyActionState } from "@/lib/action-types";
 import { formatPrice } from "@/lib/format";
@@ -43,171 +43,174 @@ export function SwapProposalForm({
 
   if (!myListings.length) {
     return (
-      <div className="empty-state">
-        <div className="empty-state-icon"><ArrowLeftRight size={22} /></div>
+      <div className="svc-empty">
+        <span className="svc-empty-icon"><ArrowLeftRight size={22} /></span>
         <h3>Najpierw włącz zamianę w swoim ogłoszeniu</h3>
         <p>
-          Aby zaproponować zamianę, potrzebujesz aktywnego ogłoszenia z włączoną
-          opcją Brykado Swap. Możesz to zrobić w edycji ogłoszenia.
+          Aby zaproponować zamianę, potrzebujesz aktywnego ogłoszenia z włączoną opcją Brykado Swap.
+          Włączysz ją w edycji ogłoszenia.
         </p>
-        <div className="empty-state-actions">
-          <Link href="/panel/ogloszenia" className="btn btn-primary">Przejdź do ogłoszeń</Link>
-          <Link href="/wystaw" className="btn btn-outline"><Plus size={14} /> Dodaj auto</Link>
+        <div className="svc-empty-actions">
+          <Link href="/panel/ogloszenia" className="btn btn-primary btn-sm">Przejdź do ogłoszeń</Link>
+          <Link href="/wystaw" className="btn btn-ghost btn-sm"><Plus size={14} /> Dodaj auto</Link>
         </div>
       </div>
     );
   }
 
+  const options: Array<{ value: typeof direction; label: string }> = [
+    { value: "none", label: "Bez dopłaty" },
+    { value: "initiator_pays", label: "Ja dopłacam" },
+    { value: "receiver_pays", label: "Druga strona dopłaca" },
+  ];
+
   return (
-    <form action={action} className="swap-create-form">
+    <form action={action} className="svc-form">
       <input type="hidden" name="initiatorListingId" value={myId} />
       <input type="hidden" name="receiverListingId" value={target.id} />
       <input type="hidden" name="cashDirection" value={direction} />
       {state.error ? <div className="alert alert-error"><Info size={16} /> {state.error}</div> : null}
 
-      <div className="swap-compare">
-        <div className="swap-compare-car">
-          <span className="swap-compare-label">Twój samochód</span>
-          <select
-            className="select"
-            value={myId}
-            onChange={(event) => {
-              setMyId(event.target.value);
-              const nextMine = myListings.find((item) => String(item.id) === event.target.value);
-              if (nextMine) {
-                const nextDifference = target.price - nextMine.price;
-                setDirection(nextDifference > 0 ? "initiator_pays" : nextDifference < 0 ? "receiver_pays" : "none");
-                setAmount("");
-              }
-            }}
-            aria-label="Wybierz swój samochód"
-          >
-            {myListings.map((listing) => (
-              <option key={listing.id} value={listing.id}>
-                {listing.brand} {listing.model} · {formatPrice(listing.price)}
-              </option>
-            ))}
-          </select>
-          {mine ? (
-            <div className="swap-compare-card">
-              {mine.primary_image ? (
-                <img src={mine.primary_image} alt="" />
-              ) : null}
+      <div className="svc-step">
+        <span className="svc-step-num">1</span>
+        <div className="svc-step-body">
+          <h3>Wybierz auto, które oddajesz</h3>
+          {myListings.length > 1 ? (
+            <select
+              className="select"
+              value={myId}
+              onChange={(event) => {
+                setMyId(event.target.value);
+                const nextMine = myListings.find((item) => String(item.id) === event.target.value);
+                if (nextMine) {
+                  const nextDifference = target.price - nextMine.price;
+                  setDirection(nextDifference > 0 ? "initiator_pays" : nextDifference < 0 ? "receiver_pays" : "none");
+                  setAmount("");
+                }
+              }}
+              aria-label="Wybierz swój samochód"
+            >
+              {myListings.map((listing) => (
+                <option key={listing.id} value={listing.id}>
+                  {listing.brand} {listing.model} · {listing.year} · {formatPrice(listing.price)}
+                </option>
+              ))}
+            </select>
+          ) : null}
+          <div className="svc-compare svc-compare-compact">
+            {mine ? (
+              <div className="svc-compare-car">
+                {mine.primary_image ? <img src={mine.primary_image} alt="" className="svc-thumb" /> : <span className="svc-thumb svc-thumb-empty" />}
+                <div>
+                  <span>Oddajesz</span>
+                  <strong>{mine.brand} {mine.model}</strong>
+                  <small>{mine.year}</small>
+                  <em>{formatPrice(mine.price)}</em>
+                </div>
+              </div>
+            ) : null}
+            <div className="svc-compare-mid"><span className="svc-compare-icon"><ArrowLeftRight size={18} /></span></div>
+            <div className="svc-compare-car">
+              {target.primary_image ? <img src={target.primary_image} alt="" className="svc-thumb" /> : <span className="svc-thumb svc-thumb-empty" />}
               <div>
-                <strong>{mine.brand} {mine.model}</strong>
-                <span>{mine.year}</span>
-                <strong className="swap-compare-price">{formatPrice(mine.price)}</strong>
+                <span>Otrzymujesz</span>
+                <strong>{target.brand} {target.model}</strong>
+                <small>{target.year}</small>
+                <em>{formatPrice(target.price)}</em>
               </div>
             </div>
-          ) : null}
+          </div>
+          <p className="svc-step-hint">
+            <Wallet size={14} />
+            {difference === 0
+              ? "Ceny ofertowe obu aut są równe."
+              : difference > 0
+                ? `Auto drugiej strony jest droższe o ${formatPrice(difference)}.`
+                : `Twoje auto jest droższe o ${formatPrice(Math.abs(difference))}.`}
+          </p>
         </div>
-        <div className="swap-compare-arrow"><ArrowLeftRight size={20} /></div>
-        <div className="swap-compare-car">
-          <span className="swap-compare-label">Samochód drugiej strony</span>
-          <div className="swap-compare-card">
-            {target.primary_image ? (
-              <img src={target.primary_image} alt="" />
-            ) : null}
-            <div>
-              <strong>{target.brand} {target.model}</strong>
-              <span>{target.year}</span>
-              <strong className="swap-compare-price">{formatPrice(target.price)}</strong>
+      </div>
+
+      <div className="svc-step">
+        <span className="svc-step-num">2</span>
+        <div className="svc-step-body">
+          <h3>Ustal dopłatę</h3>
+          <div className="svc-segmented" role="radiogroup" aria-label="Kto dopłaca">
+            {options.map((option) => (
+              <label key={option.value} className={direction === option.value ? "is-active" : ""}>
+                <input
+                  type="radio"
+                  name="swap-direction-ui"
+                  checked={direction === option.value}
+                  onChange={() => {
+                    setDirection(option.value);
+                    if (option.value === "none") setAmount("");
+                  }}
+                />
+                {option.label}
+              </label>
+            ))}
+          </div>
+          {direction !== "none" ? (
+            <div className="field">
+              <label htmlFor="swap-cash-amount">Kwota dopłaty</label>
+              <div className="input-group">
+                <input
+                  id="swap-cash-amount"
+                  name="cashAmount"
+                  type="number"
+                  inputMode="numeric"
+                  min="1"
+                  step="1"
+                  required
+                  className="input"
+                  value={amount}
+                  onChange={(event) => setAmount(event.target.value)}
+                  placeholder="np. 15000"
+                />
+                <span className="input-suffix">zł</span>
+              </div>
+              {difference !== 0 ? (
+                <div className="svc-presets">
+                  <button type="button" onClick={() => setAmount(String(Math.max(1, Math.abs(difference))))}>
+                    Różnica cen: {formatPrice(Math.abs(difference))}
+                  </button>
+                </div>
+              ) : null}
             </div>
-          </div>
+          ) : (
+            <input type="hidden" name="cashAmount" value="0" />
+          )}
         </div>
       </div>
 
-      <div className="swap-difference">
-        <Wallet size={17} />
-        <div>
-          <span>Różnica wartości deklarowanych</span>
-          <strong>{difference === 0 ? "Brak różnicy" : formatPrice(Math.abs(difference))}</strong>
-          <small>
-            {difference > 0
-              ? "Drugi samochód ma wyższą cenę ofertową."
-              : difference < 0
-                ? "Twój samochód ma wyższą cenę ofertową."
-                : "Ceny ofertowe są równe."}
-          </small>
+      <div className="svc-step">
+        <span className="svc-step-num">3</span>
+        <div className="svc-step-body">
+          <h3>Dodaj wiadomość <span className="svc-optional">opcjonalnie</span></h3>
+          <textarea
+            id="swap-message"
+            name="message"
+            className="textarea"
+            rows={4}
+            maxLength={1500}
+            aria-label="Wiadomość do drugiej strony"
+            placeholder="Opisz swoje auto, zaproponuj termin oględzin…"
+          />
         </div>
       </div>
 
-      <div className="swap-cash-options">
-        <span className="field-label">Propozycja dopłaty</span>
-        <label className={`swap-cash-option${direction === "none" ? " active" : ""}`}>
-          <input type="radio" checked={direction === "none"} onChange={() => { setDirection("none"); setAmount(""); }} />
-          <span>Bez dopłaty</span>
-        </label>
-        <label className={`swap-cash-option${direction === "initiator_pays" ? " active" : ""}`}>
-          <input type="radio" checked={direction === "initiator_pays"} onChange={() => setDirection("initiator_pays")} />
-          <span>Ja dopłacam do zamiany</span>
-        </label>
-        <label className={`swap-cash-option${direction === "receiver_pays" ? " active" : ""}`}>
-          <input type="radio" checked={direction === "receiver_pays"} onChange={() => setDirection("receiver_pays")} />
-          <span>Druga strona dopłaca mnie</span>
-        </label>
-      </div>
-
-      {direction !== "none" ? (
-        <div className="field">
-          <label htmlFor="swap-cash-amount">Proponowana dopłata</label>
-          <div className="input-group">
-            <input
-              id="swap-cash-amount"
-              name="cashAmount"
-              type="number"
-              min="1"
-              step="1"
-              required
-              className="input"
-              value={amount}
-              onChange={(event) => setAmount(event.target.value)}
-              placeholder="np. 15000"
-            />
-            <span className="input-suffix">zł</span>
-          </div>
-          <button
-            type="button"
-            className="link-arrow"
-            style={{ marginTop: 4, width: "fit-content" }}
-            onClick={() => setAmount(String(Math.max(1, Math.abs(difference))))}
-          >
-            Użyj różnicy cen: {formatPrice(Math.abs(difference))} <ArrowRight size={13} />
+      <div className="svc-form-foot">
+        <p>
+          <Check size={13} /> Druga strona zobaczy dane obu ogłoszeń. Dopłata to propozycja, nie wycena — akceptacja nie przenosi własności.
+        </p>
+        <div className="svc-actions-row">
+          <Link href={target.slug ? `/samochody/${target.slug}` : "/zamiana"} className="btn btn-ghost">Anuluj</Link>
+          <button type="submit" className="btn btn-primary" disabled={pending || !myId}>
+            {pending ? <Loader2 size={16} className="spin" /> : <ArrowLeftRight size={16} />} Wyślij propozycję
           </button>
         </div>
-      ) : (
-        <input type="hidden" name="cashAmount" value="0" />
-      )}
-
-      <div className="field">
-        <label htmlFor="swap-message">Wiadomość do drugiej strony</label>
-        <textarea
-          id="swap-message"
-          name="message"
-          className="textarea"
-          rows={4}
-          maxLength={1500}
-          placeholder="Opisz propozycję i zaproponuj termin obejrzenia samochodów…"
-        />
       </div>
-
-      <div className="swap-create-note">
-        <Info size={16} />
-        <p>
-          Propozycja zostanie wysłana jako warunki wstępne. Dopłata jest propozycją stron,
-          nie automatyczną wyceną rynkową. Akceptacja nie przenosi własności pojazdów.
-        </p>
-      </div>
-
-      <div className="form-actions">
-        <Link href={target.slug ? `/samochody/${target.slug}` : "/zamiana"} className="btn btn-ghost">Anuluj</Link>
-        <button type="submit" className="btn btn-primary" disabled={pending || !myId}>
-          {pending ? <Loader2 size={16} className="spin" /> : <HandCoins size={16} />} Wyślij propozycję zamiany
-        </button>
-      </div>
-      <p className="tiny muted" style={{ display: "flex", alignItems: "center", gap: 5 }}>
-        <Check size={12} /> Zgadzasz się na udostępnienie danych obu ogłoszeń drugiej stronie w ramach tej propozycji.
-      </p>
     </form>
   );
 }

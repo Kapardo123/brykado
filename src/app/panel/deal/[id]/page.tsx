@@ -2,14 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
-  ArrowRight,
-  CalendarClock,
   Check,
+  CheckCircle2,
   Clock3,
   ExternalLink,
   HandCoins,
   Info,
   MessageCircle,
+  Phone,
   ShieldCheck,
   X,
 } from "lucide-react";
@@ -17,6 +17,16 @@ import { requireUser } from "@/lib/auth";
 import { getDealDetails } from "@/lib/queries/deal";
 import { DealActions } from "@/components/panel/deal-actions";
 import { Badge } from "@/components/ui/badge";
+import {
+  KeyValueList,
+  ServiceHeader,
+  ServiceNotice,
+  ServicePage,
+  ServiceSection,
+  Timeline,
+  TimelineItem,
+  VehicleThumb,
+} from "@/components/panel/service-ui";
 import { DEAL_STATUS_LABELS } from "@/lib/constants";
 import { DEAL_TONE } from "@/lib/status";
 import { formatDateTime, formatPrice, formatRelative } from "@/lib/format";
@@ -24,6 +34,14 @@ import { formatDateTime, formatPrice, formatRelative } from "@/lib/format";
 export const metadata: Metadata = {
   title: "Szczegóły negocjacji",
   robots: { index: false, follow: false },
+};
+
+const OFFER_STATUS: Record<string, { label: string; tone: "mint" | "warning" | "danger" | "neutral" }> = {
+  accepted: { label: "Zaakceptowana", tone: "mint" },
+  pending: { label: "Oczekuje na odpowiedź", tone: "warning" },
+  rejected: { label: "Odrzucona", tone: "danger" },
+  superseded: { label: "Zastąpiona nową", tone: "neutral" },
+  expired: { label: "Wygasła", tone: "neutral" },
 };
 
 function dealTone(status: string) {
@@ -50,135 +68,119 @@ export default async function DealDetailPage({
   const latestPending = [...offers].reverse().find((offer) => offer.status === "pending") || null;
   const isAccepted = ["accepted", "closed"].includes(negotiation.status);
   const isActive = ["sent", "viewed", "countered"].includes(negotiation.status);
-  const contactsReleased = isAccepted;
+  const canRespond = Boolean(isActive && latestPending && latestPending.sender_id !== user.id);
+  const statusLabel = DEAL_STATUS_LABELS[negotiation.status] || negotiation.status;
+  const current = negotiation.current_offer_amount ?? 0;
+  const diff = current - listing.price;
+  const diffPct = listing.price ? Math.round((diff / listing.price) * 100) : 0;
+  const phoneHref = otherParty.phone ? `tel:${otherParty.phone.replace(/\s/g, "")}` : null;
+
+  const actionTitle = negotiation.status === "accepted"
+    ? "Porozumienie osiągnięte"
+    : canRespond
+      ? "Twoja odpowiedź"
+      : "Czekasz na drugą stronę";
+  const actionDescription = negotiation.status === "accepted"
+    ? "Umówcie oględziny. Gdy ustalicie dalsze kroki, zamknij negocjację."
+    : canRespond
+      ? `${otherParty.display_name} proponuje ${formatPrice(latestPending?.amount)}. Zaakceptuj, odrzuć albo zaproponuj własną kwotę.`
+      : "Twoja propozycja jest zapisana. Dostaniesz powiadomienie, gdy pojawi się odpowiedź.";
 
   return (
-    <>
-      <div className="panel-page-head">
-        <div>
-          <div className="cluster">
-            <Badge tone={dealTone(negotiation.status)}>
-              {DEAL_STATUS_LABELS[negotiation.status] || negotiation.status}
+    <ServicePage tone="deal">
+      <ServiceHeader
+        back={{ href: "/panel/deal", label: "Wszystkie negocjacje" }}
+        eyebrow={`Brykado Deal · ${negotiation.public_id}`}
+        title={`${listing.brand} ${listing.model}`}
+        meta={
+          <>
+            <Badge tone={canRespond ? "warning" : dealTone(negotiation.status)}>
+              {canRespond ? "Czeka na Twoją odpowiedź" : statusLabel}
             </Badge>
-            <span className="tiny muted">Negocjacja {negotiation.public_id}</span>
-            {isActive ? (
-              <span className="tiny muted"><Clock3 size={11} /> ważna do {formatDateTime(negotiation.expires_at)}</span>
-            ) : null}
-          </div>
-          <h1>Negocjacja: {listing.brand} {listing.model}</h1>
-          <p>
-            {iAmSeller ? "Otrzymana propozycja" : "Twoja propozycja"} · rozmówca: {otherParty.display_name}
-          </p>
-        </div>
-        <div className="panel-page-actions">
-          <Link href={`/panel/wiadomosci/${negotiation.conversation_id}`} className="btn btn-outline">
-            <MessageCircle size={14} /> Wiadomości
-          </Link>
-          <Link href={`/samochody/${listing.slug}`} className="btn btn-outline">
-            <ExternalLink size={14} /> Ogłoszenie
-          </Link>
-        </div>
-      </div>
+            <span>{iAmSeller ? "Sprzedajesz" : "Kupujesz"} · {otherParty.display_name}</span>
+            {isActive ? <span><Clock3 size={12} /> ważna do {formatDateTime(negotiation.expires_at)}</span> : null}
+          </>
+        }
+        actions={
+          <>
+            <Link href={`/panel/wiadomosci/${negotiation.conversation_id}`} className="btn btn-outline">
+              <MessageCircle size={15} /> Wiadomości
+            </Link>
+            <Link href={`/samochody/${listing.slug}`} className="btn btn-ghost">
+              <ExternalLink size={15} /> Ogłoszenie
+            </Link>
+          </>
+        }
+      />
 
       {query.wyslano === "1" ? (
-        <div className="alert alert-success panel-alert">
-          Propozycja została wysłana. Sprzedający otrzyma powiadomienie i może odpowiedzieć.
-        </div>
-      ) : null}
-
-      {isAccepted ? (
-        <div className="deal-agreement">
-          <div className="deal-agreement-icon"><HandCoins size={24} /></div>
-          <div>
-            <span className="section-index">Porozumienie cenowe</span>
-            <h2>{formatPrice(negotiation.current_offer_amount)}</h2>
-            <p>
-              Strony zaakceptowały tę kwotę. To nie jest umowa sprzedaży ani przeniesienie
-              własności — ustalcie oględziny i finalizację bezpośrednio.
-            </p>
-            {contactsReleased ? (
-              <div className="deal-contact-box">
-                <div>
-                  <span>Kontakt do drugiej strony</span>
-                  <strong>{otherParty.display_name}</strong>
-                  <a href={`tel:${otherParty.phone?.replace(/\s/g, "") || ""}`}>
-                    {otherParty.phone || "Telefon nie został podany"}
-                  </a>
-                </div>
-                <div>
-                  <span>Numer ogłoszenia</span>
-                  <strong>{listing.public_id}</strong>
-                  <Link href={`/panel/wiadomosci/${negotiation.conversation_id}`}>Otwórz rozmowę</Link>
-                </div>
-              </div>
-            ) : null}
-          </div>
-        </div>
+        <ServiceNotice tone="success" icon={<Check size={16} />}>
+          Propozycja została wysłana. Sprzedający dostanie powiadomienie i może odpowiedzieć.
+        </ServiceNotice>
       ) : null}
 
       {["rejected", "cancelled", "expired"].includes(negotiation.status) ? (
-        <div className={`alert ${negotiation.status === "expired" ? "alert-warning" : "alert-info"} panel-alert`}>
-          {negotiation.status === "rejected" ? <X size={16} /> : <Info size={16} />}
-          <span>
-            {negotiation.status === "rejected"
-              ? "Propozycja została odrzucona. Nadal możesz skontaktować się ze sprzedającym w wiadomościach."
-              : negotiation.status === "cancelled"
-                ? "Ta negocjacja została anulowana."
-                : "Ta negocjacja wygasła. Możesz rozpocząć nową rozmowę o cenie z ogłoszenia, o ile nadal jest aktywne."}
-          </span>
+        <ServiceNotice
+          tone={negotiation.status === "rejected" ? "danger" : negotiation.status === "expired" ? "warning" : "neutral"}
+          icon={negotiation.status === "rejected" ? <X size={16} /> : <Info size={16} />}
+          action={negotiation.status === "expired" && !iAmSeller ? { href: `/samochody/${listing.slug}`, label: "Wróć do ogłoszenia" } : undefined}
+        >
+          {negotiation.status === "rejected"
+            ? "Propozycja została odrzucona. Możesz nadal napisać do drugiej strony w wiadomościach."
+            : negotiation.status === "cancelled"
+              ? "Ta negocjacja została anulowana."
+              : "Termin ważności minął. Jeśli ogłoszenie jest aktywne, możesz rozpocząć nową negocjację."}
+        </ServiceNotice>
+      ) : null}
+
+      {isAccepted ? (
+        <div className="svc-outcome">
+          <span className="svc-outcome-icon"><CheckCircle2 size={24} /></span>
+          <div className="svc-outcome-copy">
+            <span>Uzgodniona cena</span>
+            <strong>{formatPrice(current)}</strong>
+            <p>To porozumienie cenowe, nie umowa sprzedaży. Oględziny, dokumenty i płatność ustalacie bezpośrednio.</p>
+          </div>
+          <div className="svc-outcome-contact">
+            <span>Kontakt: {otherParty.display_name}</span>
+            {phoneHref ? (
+              <a href={phoneHref} className="btn btn-primary btn-sm"><Phone size={14} /> {otherParty.phone}</a>
+            ) : (
+              <span className="svc-muted">Telefon nie został podany</span>
+            )}
+            <Link href={`/panel/wiadomosci/${negotiation.conversation_id}`} className="btn btn-outline btn-sm">
+              <MessageCircle size={14} /> Napisz wiadomość
+            </Link>
+          </div>
         </div>
       ) : null}
 
-      <div className="deal-detail-layout">
-        <div className="stack-md">
-          <section className="panel-card">
-            <div className="panel-card-head">
-              <div>
-                <h2>Oś negocjacji</h2>
-                <p>Każda propozycja i odpowiedź jest zapisana w historii</p>
-              </div>
-              <Badge tone={dealTone(negotiation.status)}>
-                {DEAL_STATUS_LABELS[negotiation.status] || negotiation.status}
-              </Badge>
+      <div className="svc-detail">
+        <div className="svc-detail-main">
+          <div className="svc-figures">
+            <div>
+              <span>Cena w ogłoszeniu</span>
+              <strong>{formatPrice(listing.price)}</strong>
             </div>
-            <div className="deal-timeline">
-              {offers.map((offer, index) => {
-                const mine = offer.sender_id === user.id;
-                const offerStatus = offer.status;
-                return (
-                  <div key={offer.id} className={`deal-offer${mine ? " mine" : ""}${offerStatus === "accepted" ? " accepted" : ""}`}>
-                    <div className="deal-offer-marker">
-                      {offerStatus === "accepted" ? <Check size={13} /> : index + 1}
-                    </div>
-                    <div className="deal-offer-body">
-                      <div className="deal-offer-head">
-                        <div>
-                          <strong>{mine ? "Twoja propozycja" : `Propozycja: ${offer.sender_name}`}</strong>
-                          <span>{offer.kind === "counter" ? "Kontroferta" : "Pierwsza propozycja"} · {formatDateTime(offer.created_at)}</span>
-                        </div>
-                        <strong className="deal-offer-amount">{formatPrice(offer.amount)}</strong>
-                      </div>
-                      {offer.message ? <p className="deal-offer-message">{offer.message}</p> : null}
-                      <div className="cluster">
-                        <Badge tone={
-                          offerStatus === "accepted" ? "mint"
-                            : offerStatus === "pending" ? "warning"
-                            : offerStatus === "rejected" ? "danger" : "neutral"
-                        }>
-                          {offerStatus === "accepted" ? "Zaakceptowana"
-                            : offerStatus === "pending" ? "Oczekuje"
-                            : offerStatus === "rejected" ? "Odrzucona"
-                            : offerStatus === "superseded" ? "Zastąpiona"
-                            : offerStatus === "expired" ? "Wygasła" : offerStatus}
-                        </Badge>
-                        {offer.expires_at ? <span className="tiny muted">Ważna do {formatDateTime(offer.expires_at)}</span> : null}
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
+            <div className="is-primary">
+              <span>{isAccepted ? "Uzgodniona cena" : "Aktualna propozycja"}</span>
+              <strong>{formatPrice(current)}</strong>
             </div>
-            <div className="panel-card-body" style={{ borderTop: "1px solid var(--border)" }}>
+            <div>
+              <span>Różnica</span>
+              <strong className={diff === 0 ? "" : (diff < 0) === iAmSeller ? "is-down" : "is-up"}>
+                {diff === 0 ? "0 zł" : `${diff > 0 ? "+" : "−"}${formatPrice(Math.abs(diff))}`}
+              </strong>
+              {diff !== 0 ? <small>{diffPct > 0 ? "+" : "−"}{Math.abs(diffPct)}%</small> : null}
+            </div>
+          </div>
+
+          {isActive || negotiation.status === "accepted" ? (
+            <ServiceSection
+              title={actionTitle}
+              description={actionDescription}
+              className={canRespond ? "svc-card-action" : ""}
+            >
               <DealActions
                 negotiationId={negotiation.id}
                 status={negotiation.status}
@@ -186,102 +188,85 @@ export default async function DealDetailPage({
                 latestPending={latestPending ? { ...latestPending } : null}
                 listingPrice={listing.price}
               />
-            </div>
-          </section>
+            </ServiceSection>
+          ) : null}
 
-          <section className="panel-card">
-            <div className="panel-card-body">
-              <div className="deal-rules">
-                <ShieldCheck size={19} />
-                <div>
-                  <h3>Zasady Brykado Deal</h3>
-                  <p>
-                    Deal służy do prowadzenia rozmowy o cenie. Zaakceptowanie propozycji
-                    nie tworzy umowy sprzedaży i nie przenosi własności pojazdu.
-                    Ostateczne warunki, oględziny i płatność ustalają strony poza platformą.
-                    Nie wysyłaj zaliczki przed weryfikacją auta i dokumentów.
-                  </p>
-                  <Link href="/bezpieczenstwo">Zasady bezpieczeństwa</Link>
-                </div>
-              </div>
-            </div>
-          </section>
+          <ServiceSection
+            title="Historia negocjacji"
+            description={`${offers.length} ${offers.length === 1 ? "propozycja" : offers.length < 5 ? "propozycje" : "propozycji"} · od najstarszej`}
+          >
+            <Timeline>
+              {offers.map((offer, index) => {
+                const mine = offer.sender_id === user.id;
+                const status = OFFER_STATUS[offer.status] || { label: offer.status, tone: "neutral" as const };
+                return (
+                  <TimelineItem
+                    key={offer.id}
+                    mine={mine}
+                    state={offer.status === "accepted" ? "accepted" : offer.status === "pending" ? "pending" : "muted"}
+                    marker={offer.status === "accepted" ? <Check size={13} /> : index + 1}
+                    title={mine ? "Ty" : offer.sender_name}
+                    meta={`${offer.kind === "counter" ? "Kontroferta" : "Pierwsza propozycja"} · ${formatDateTime(offer.created_at)}`}
+                    value={formatPrice(offer.amount)}
+                    message={offer.message}
+                    footer={
+                      <>
+                        <Badge tone={status.tone}>{status.label}</Badge>
+                        {offer.status === "pending" && offer.expires_at ? (
+                          <span>ważna do {formatDateTime(offer.expires_at)}</span>
+                        ) : null}
+                      </>
+                    }
+                  />
+                );
+              })}
+            </Timeline>
+          </ServiceSection>
         </div>
 
-        <aside className="deal-detail-side">
-          <div className="panel-card">
-            <div className="panel-card-head">
-              <div><h2>Przedmiot negocjacji</h2></div>
-            </div>
-            <Link href={`/samochody/${listing.slug}`} className="deal-listing-preview">
-              {listing.primary_image ? (
-                <img src={listing.primary_image} alt="" />
-              ) : null}
-              <span>{listing.brand} {listing.model}</span>
-              <strong>{formatPrice(listing.price)}</strong>
-              <small>{listing.year} · {listing.location_city}</small>
+        <aside className="svc-detail-side">
+          <ServiceSection flush>
+            <Link href={`/samochody/${listing.slug}`} className="svc-vehicle">
+              <VehicleThumb src={listing.primary_image} fallback={<HandCoins size={22} />} />
+              <div>
+                <strong>{listing.brand} {listing.model}</strong>
+                <span>{listing.year} · {listing.location_city}</span>
+                <span className="svc-vehicle-id">Nr {listing.public_id}</span>
+              </div>
             </Link>
-            <div className="panel-card-body">
-              <div className="deal-side-row">
-                <span>Rola</span>
-                <strong>{iAmSeller ? "Sprzedający" : "Kupujący"}</strong>
+            <div className="svc-card-body">
+              <KeyValueList
+                rows={[
+                  { label: "Twoja rola", value: iAmSeller ? "Sprzedający" : "Kupujący" },
+                  { label: "Druga strona", value: otherParty.display_name },
+                  { label: "Ostatnia aktywność", value: formatRelative(negotiation.updated_at) },
+                  isActive && { label: "Termin ważności", value: formatDateTime(negotiation.expires_at) },
+                ]}
+              />
+              <div className="svc-side-actions">
+                <Link href={`/panel/wiadomosci/${negotiation.conversation_id}`} className="btn btn-outline btn-sm btn-block">
+                  <MessageCircle size={14} /> Otwórz rozmowę
+                </Link>
+                {isAccepted && phoneHref ? (
+                  <a href={phoneHref} className="btn btn-primary btn-sm btn-block">
+                    <Phone size={14} /> Zadzwoń
+                  </a>
+                ) : null}
               </div>
-              <div className="deal-side-row">
-                <span>Druga strona</span>
-                <strong>{otherParty.display_name}</strong>
-              </div>
-              <div className="deal-side-row">
-                <span>Ostatnia propozycja</span>
-                <strong>{formatPrice(negotiation.current_offer_amount)}</strong>
-              </div>
-              <div className="deal-side-row">
-                <span>Ostatnia aktywność</span>
-                <strong>{formatRelative(negotiation.updated_at)}</strong>
-              </div>
-              {isActive ? (
-                <div className="deal-side-row">
-                  <span>Termin ważności</span>
-                  <strong>{formatDateTime(negotiation.expires_at)}</strong>
-                </div>
-              ) : null}
             </div>
-          </div>
+          </ServiceSection>
 
-          <div className="panel-card">
-            <div className="panel-card-body">
-              <h3 style={{ fontSize: 14, marginBottom: 8 }}>Kontakt</h3>
-              <p className="tiny muted">
-                {isAccepted
-                  ? "Porozumienie osiągnięte. Skontaktuj się bezpośrednio, aby umówić oględziny."
-                  : "Przed akceptacją możesz zadawać pytania w prywatnej rozmowie."}
-              </p>
-              <Link href={`/panel/wiadomosci/${negotiation.conversation_id}`} className="btn btn-outline btn-sm btn-block" style={{ marginTop: 11 }}>
-                <MessageCircle size={14} /> Otwórz rozmowę
-              </Link>
-              {isAccepted && otherParty.phone ? (
-                <a href={`tel:${otherParty.phone.replace(/\s/g, "")}`} className="btn btn-primary btn-sm btn-block" style={{ marginTop: 7 }}>
-                  Zadzwoń: {otherParty.phone}
-                </a>
-              ) : null}
-            </div>
-          </div>
-
-          <div className="panel-card">
-            <div className="panel-card-body">
-              <div className="deal-deadline">
-                <CalendarClock size={17} />
-                <p>Odpowiadaj spokojnie, ale pamiętaj o terminie ważności oferty. Po jego upływie negocjacja zostanie oznaczona jako wygasła.</p>
-              </div>
-            </div>
+          <div className="svc-rules">
+            <h3><ShieldCheck size={16} /> Zasady Brykado Deal</h3>
+            <ul>
+              <li>Akceptacja ceny nie jest umową sprzedaży i nie przenosi własności.</li>
+              <li>Propozycje wygasają po ustalonym czasie — odpowiadaj przed terminem.</li>
+              <li>Nie wpłacaj zaliczki przed obejrzeniem auta i dokumentów.</li>
+            </ul>
+            <Link href="/bezpieczenstwo">Zasady bezpieczeństwa →</Link>
           </div>
         </aside>
       </div>
-
-      <div className="detail-section" style={{ marginTop: 22 }}>
-        <Link href="/panel/deal" className="link-arrow">
-          <ArrowRight size={14} style={{ transform: "rotate(180deg)" }} /> Wróć do centrum Deal
-        </Link>
-      </div>
-    </>
+    </ServicePage>
   );
 }

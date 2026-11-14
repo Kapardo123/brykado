@@ -2,8 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
-  ArrowLeft,
-  ArrowRight,
   Camera,
   Check,
   Eye,
@@ -11,6 +9,7 @@ import {
   ExternalLink,
   FileText,
   Info,
+  Pencil,
   Play,
   ShieldCheck,
   Trash2,
@@ -32,7 +31,8 @@ import {
   deleteProofMediaAction,
   toggleProofVisibilityAction,
 } from "@/lib/actions/proof";
-import { formatDate } from "@/lib/format";
+import { formatDate, pluralize } from "@/lib/format";
+import { ProgressBar, ServiceHeader, ServiceNotice, ServicePage } from "@/components/panel/service-ui";
 
 export const metadata: Metadata = {
   title: "Kreator Brykado Proof",
@@ -65,169 +65,206 @@ export default async function ProofBuilderPage({
   const documents = proof.documents;
   const isPublicProof = listing.status === "active";
 
+  const imageCount = proof.media.filter((item) => item.kind === "image").length;
+  const videoCount = proof.media.filter((item) => item.kind === "video").length;
+  const stageList = PROOF_STAGES.map((stage, index) => {
+    const progress = proof.stages[stage] || { required: 0, provided: 0, complete: false };
+    const optional = progress.required === 0;
+    const stageCategories = (Object.entries(PROOF_CATEGORIES) as Array<[ProofCategory, (typeof PROOF_CATEGORIES)[ProofCategory]]>)
+      .filter(([, definition]) => definition.stage === stage);
+    const anyProvided = stageCategories.some(([key]) => (mediaByCategory.get(key)?.length ?? 0) > 0)
+      || (stage === "Wady i uszkodzenia" && proof.damageMarkers.length > 0);
+    return {
+      stage,
+      index,
+      progress,
+      optional,
+      categories: stageCategories,
+      complete: optional ? anyProvided : progress.complete,
+    };
+  });
+
   return (
-    <>
-      <div className="panel-page-head">
-        <div>
-          <Link href="/panel/proof" className="link-arrow" style={{ marginBottom: 8 }}>
-            <ArrowLeft size={13} /> Centrum Proof
-          </Link>
-          <div className="cluster">
-            <Badge tone={proof.checklist.format_verified === 1 ? "mint" : "warning"}>
+    <ServicePage tone="proof">
+      <ServiceHeader
+        back={{ href: "/panel/proof", label: "Wszystkie auta" }}
+        eyebrow="Brykado Proof · dokumentacja"
+        title={`${listing.brand} ${listing.model}`}
+        meta={
+          <>
+            <Badge tone={proof.checklist.format_verified === 1 ? "mint" : "neutral"}>
               {proof.checklist.format_verified === 1 ? <Check size={11} /> : <Info size={11} />}
               {proof.checklist.format_verified === 1 ? "Format zweryfikowany" : "Materiały sprzedającego"}
             </Badge>
-            <span className="tiny muted">Aktualizacja {formatDate(proof.checklist.updated_at)}</span>
-          </div>
-          <h1>{listing.brand} {listing.model} — Proof</h1>
-          <p>Uzupełnij dowody stanu krok po kroku. Wszystkie materiały możesz później usunąć lub zmienić ich widoczność.</p>
-        </div>
-        <div className="panel-page-actions">
-          {isPublicProof && proof.media.length ? (
-            <Link href={`/samochody/${listing.slug}#proof`} className="btn btn-outline">
-              <ExternalLink size={14} /> Podgląd publiczny
+            <span>Aktualizacja {formatDate(proof.checklist.updated_at)}</span>
+            {!isPublicProof ? <span>Ogłoszenie nieaktywne — Proof niewidoczny publicznie</span> : null}
+          </>
+        }
+        actions={
+          <>
+            {isPublicProof && proof.media.length ? (
+              <Link href={`/samochody/${listing.slug}#proof`} className="btn btn-outline">
+                <ExternalLink size={15} /> Podgląd publiczny
+              </Link>
+            ) : null}
+            <Link href={`/panel/ogloszenia/${listing.id}/edytuj`} className="btn btn-ghost">
+              <Pencil size={15} /> Edytuj ogłoszenie
             </Link>
+          </>
+        }
+      />
+
+      {query.dodano === "wade" ? <ServiceNotice tone="success" icon={<Check size={16} />}>Wada została zaznaczona w dokumentacji.</ServiceNotice> : null}
+      {query.usunieto ? <ServiceNotice tone="success" icon={<Check size={16} />}>Materiał został usunięty.</ServiceNotice> : null}
+      {query.zmieniono ? <ServiceNotice tone="success" icon={<Check size={16} />}>Widoczność materiału została zmieniona.</ServiceNotice> : null}
+      {query.blad ? <ServiceNotice tone="danger" icon={<TriangleAlert size={16} />}>{query.blad}</ServiceNotice> : null}
+
+      <div className="svc-proof-summary">
+        <div className="svc-proof-summary-main">
+          <span>Kompletność dokumentacji</span>
+          <strong>{proof.completeness}%</strong>
+          <ProgressBar value={proof.completeness} label="Kompletność dokumentacji" />
+        </div>
+        <ul className="svc-proof-counts">
+          <li><Camera size={15} /><strong>{imageCount}</strong> {pluralize(imageCount, "zdjęcie", "zdjęcia", "zdjęć")}</li>
+          <li><Video size={15} /><strong>{videoCount}</strong> {pluralize(videoCount, "film", "filmy", "filmów")}</li>
+          <li><FileText size={15} /><strong>{documents.length}</strong> {pluralize(documents.length, "dokument", "dokumenty", "dokumentów")}</li>
+          <li><TriangleAlert size={15} /><strong>{proof.damageMarkers.length}</strong> {pluralize(proof.damageMarkers.length, "wada", "wady", "wad")}</li>
+        </ul>
+      </div>
+
+      <div className="svc-builder">
+        <nav className="svc-stage-nav" aria-label="Etapy dokumentacji">
+          {stageList.map((item) => (
+            <a key={item.stage} href={`#proof-stage-${item.index + 1}`} className={item.complete ? "is-done" : ""}>
+              <span className="svc-stage-nav-num">{item.complete ? <Check size={13} /> : item.index + 1}</span>
+              <span className="svc-stage-nav-copy">
+                <strong>{item.stage}</strong>
+                <small>{item.optional ? "opcjonalne" : `${item.progress.provided} z ${item.progress.required}`}</small>
+              </span>
+            </a>
+          ))}
+        </nav>
+
+        <div className="svc-stages">
+          {proof.media.length === 0 ? (
+            <ServiceNotice tone="accent" icon={<Camera size={16} />}>
+              <strong>Zacznij od nadwozia.</strong> Przód, tył, oba boki, dach, felgi i opony — resztę możesz dodać później.
+            </ServiceNotice>
           ) : null}
-          <Link href={`/panel/ogloszenia/${listing.id}/edytuj`} className="btn btn-ghost">
-            Edytuj ogłoszenie
-          </Link>
-        </div>
-      </div>
 
-      {query.dodano === "wade" ? <div className="alert alert-success panel-alert"><Check size={16} /> Wada została wskazana w dokumentacji.</div> : null}
-      {query.usunieto ? <div className="alert alert-success panel-alert"><Check size={16} /> Materiał został usunięty.</div> : null}
-      {query.zmieniono ? <div className="alert alert-success panel-alert"><Check size={16} /> Widoczność materiału została zmieniona.</div> : null}
-      {query.blad ? <div className="alert alert-error panel-alert">{query.blad}</div> : null}
-
-      <div className="proof-builder-summary">
-        <div className="proof-progress-ring proof-builder-ring" style={{ "--value": proof.completeness } as React.CSSProperties}>
-          <div>
-            <strong>{proof.completeness}%</strong>
-            <small>materiałów</small>
-          </div>
-        </div>
-        <div>
-          <h2>Kompletność dokumentacji</h2>
-          <p>
-            Liczymy pełne etapy na podstawie wymaganych materiałów. To nie jest ocena
-            stanu technicznego ani potwierdzenie bezwypadkowości.
-          </p>
-        </div>
-        <div className="proof-builder-badges">
-          <Badge tone="info"><Camera size={11} /> {proof.media.filter((item) => item.kind === "image").length} zdjęć</Badge>
-          <Badge tone="info"><Video size={11} /> {proof.media.filter((item) => item.kind === "video").length} filmów</Badge>
-          <Badge tone="info"><FileText size={11} /> {documents.length} dokumentów</Badge>
-          <Badge tone="warning"><TriangleAlert size={11} /> {proof.damageMarkers.length} wad</Badge>
-        </div>
-      </div>
-
-      {proof.media.length === 0 ? (
-        <div className="proof-start-banner">
-          <Camera size={22} />
-          <div>
-            <strong>Zacznij od zdjęć zewnętrznych</strong>
-            <p>Wymagane są co najmniej ujęcia przodu, tyłu, lewego i prawego boku, dachu, felg oraz opon. Resztę możesz dodać później.</p>
-          </div>
-        </div>
-      ) : null}
-
-      <div className="proof-builder">
-        {PROOF_STAGES.map((stage, stageIndex) => {
-          const categories = (Object.entries(PROOF_CATEGORIES) as Array<[ProofCategory, (typeof PROOF_CATEGORIES)[ProofCategory]]>)
-            .filter(([, definition]) => definition.stage === stage);
-          const progress = proof.stages[stage] || { required: 0, provided: 0, complete: false };
-          return (
-            <section className="proof-builder-stage" key={stage} id={`proof-stage-${stageIndex + 1}`}>
-              <div className="proof-builder-stage-head">
+          {stageList.map(({ stage, index, progress, optional, categories, complete }) => (
+            <section className={`svc-stage${complete ? " is-done" : ""}`} key={stage} id={`proof-stage-${index + 1}`}>
+              <div className="svc-stage-head">
+                <span className="svc-stage-num">{String(index + 1).padStart(2, "0")}</span>
                 <div>
-                  <span className="proof-stage-number">{String(stageIndex + 1).padStart(2, "0")}</span>
-                  <div>
-                    <h2>{stage}</h2>
-                    <p>{stageGuide(stage)}</p>
-                  </div>
+                  <h2>{stage}</h2>
+                  <p>{stageGuide(stage)}</p>
                 </div>
-                <Badge tone={progress.complete ? "mint" : "neutral"}>
-                  {progress.complete ? <Check size={11} /> : null}
-                  {progress.required ? `${progress.provided} / ${progress.required} wymaganych` : "Sekcja opcjonalna"}
+                <Badge tone={complete ? "mint" : "neutral"}>
+                  {complete ? <Check size={11} /> : null}
+                  {optional ? (complete ? "Dodano" : "Opcjonalne") : `${progress.provided} / ${progress.required} wymaganych`}
                 </Badge>
               </div>
-              <div className="proof-category-editor-grid">
+
+              <div className="svc-cat-grid">
                 {categories.map(([key, definition]) => {
                   const items = mediaByCategory.get(key) || [];
                   const docItems = key === "service_docs" ? documents : [];
+                  const has = items.length + docItems.length > 0;
                   return (
-                    <div className="proof-editor-card" key={key}>
-                      <div className="proof-editor-head">
+                    <div className={`svc-cat${has ? " is-done" : ""}${definition.required ? " is-required" : ""}`} key={key}>
+                      <div className="svc-cat-head">
+                        <span className="svc-cat-status" aria-hidden="true">
+                          {has ? <Check size={12} /> : definition.kind === "video" ? <Video size={12} /> : definition.kind === "document" ? <FileText size={12} /> : <Camera size={12} />}
+                        </span>
                         <div>
                           <strong>{definition.label}</strong>
-                          <span>{definition.required ? "Wymagane" : "Opcjonalne"} · {definition.kind === "image" ? "zdjęcie" : definition.kind === "video" ? "film" : "PDF"}</span>
+                          <span>
+                            {definition.required ? "Wymagane" : "Opcjonalne"} · {definition.kind === "image" ? "zdjęcie" : definition.kind === "video" ? "film" : "PDF"}
+                          </span>
                         </div>
-                        {items.length || docItems.length ? <span className="proof-editor-count">{items.length + docItems.length}</span> : null}
+                        {has ? <span className="svc-cat-count">{items.length + docItems.length}</span> : null}
                       </div>
+
                       {items.length ? (
-                        <div className="proof-editor-items">
+                        <div className="svc-media">
                           {items.map((item) => (
-                            <div className="proof-editor-item" key={item.id}>
-                              <a href={item.url} target="_blank" rel="noopener noreferrer" className="proof-editor-thumb">
+                            <figure className={`svc-media-item${item.visibility === "public" ? "" : " is-private"}`} key={item.id}>
+                              <a href={item.url} target="_blank" rel="noopener noreferrer" className="svc-media-thumb" title={item.proof_title || definition.label}>
                                 {item.kind === "video" ? (
                                   <>
                                     <video src={item.url} muted preload="metadata" />
-                                    <span><Play size={15} /></span>
+                                    <span className="svc-media-play"><Play size={14} /></span>
                                   </>
                                 ) : (
-                                  <img src={item.url} alt="" loading="lazy" />
+                                  <img src={item.url} alt={item.proof_title || definition.label} loading="lazy" />
                                 )}
                               </a>
-                              <div className="proof-editor-item-info">
-                                <strong>{item.proof_title || definition.label}</strong>
-                                <span>{item.visibility === "public" ? "Publiczne" : "Prywatne"}</span>
-                                <div className="proof-editor-item-actions">
+                              <figcaption>
+                                <span className="svc-media-vis">
+                                  {item.visibility === "public" ? <Eye size={12} /> : <EyeOff size={12} />}
+                                  {item.visibility === "public" ? "Publiczne" : "Prywatne"}
+                                </span>
+                                <span className="svc-media-actions">
                                   <form action={toggleProofVisibilityAction}>
                                     <input type="hidden" name="listingId" value={listing.id} />
                                     <input type="hidden" name="mediaId" value={item.id} />
-                                    <button type="submit" className="icon-button" title="Zmień widoczność" aria-label="Zmień widoczność">
-                                      {item.visibility === "public" ? <Eye size={13} /> : <EyeOff size={13} />}
+                                    <button
+                                      type="submit"
+                                      className="icon-button"
+                                      title={item.visibility === "public" ? "Ukryj przed kupującymi" : "Pokaż kupującym"}
+                                      aria-label={item.visibility === "public" ? "Ukryj przed kupującymi" : "Pokaż kupującym"}
+                                    >
+                                      {item.visibility === "public" ? <EyeOff size={13} /> : <Eye size={13} />}
                                     </button>
                                   </form>
                                   <form action={deleteProofMediaAction}>
                                     <input type="hidden" name="listingId" value={listing.id} />
                                     <input type="hidden" name="mediaId" value={item.id} />
-                                    <ConfirmSubmitButton className="icon-button" message="Czy usunąć ten materiał z dokumentacji?">
+                                    <ConfirmSubmitButton className="icon-button svc-danger" message="Czy usunąć ten materiał z dokumentacji?">
                                       <Trash2 size={13} />
                                     </ConfirmSubmitButton>
                                   </form>
-                                </div>
-                              </div>
-                            </div>
+                                </span>
+                              </figcaption>
+                            </figure>
                           ))}
                         </div>
                       ) : null}
+
                       {docItems.length ? (
-                        <div className="proof-editor-docs">
+                        <ul className="svc-docs">
                           {docItems.map((document) => (
-                            <div key={document.id} className="proof-editor-doc-row">
+                            <li key={document.id}>
                               <a href={document.url} target="_blank" rel="noopener noreferrer">
                                 <FileText size={14} /> {document.title}
                               </a>
-                              <div className="cluster">
-                                <span className="tiny muted">{document.visibility === "public" ? "Publiczny" : "Prywatny"}</span>
+                              <span className="svc-media-vis">
+                                {document.visibility === "public" ? <Eye size={12} /> : <EyeOff size={12} />}
+                                {document.visibility === "public" ? "Publiczny" : "Prywatny"}
+                              </span>
+                              <span className="svc-media-actions">
                                 <form action={toggleProofVisibilityAction}>
                                   <input type="hidden" name="listingId" value={listing.id} />
                                   <input type="hidden" name="mediaId" value={document.media_id} />
-                                  <button type="submit" className="icon-button" aria-label="Zmień widoczność dokumentu"><Eye size={13} /></button>
+                                  <button type="submit" className="icon-button" aria-label="Zmień widoczność dokumentu" title="Zmień widoczność">
+                                    {document.visibility === "public" ? <EyeOff size={13} /> : <Eye size={13} />}
+                                  </button>
                                 </form>
                                 <form action={deleteProofMediaAction}>
                                   <input type="hidden" name="listingId" value={listing.id} />
                                   <input type="hidden" name="mediaId" value={document.media_id} />
-                                  <ConfirmSubmitButton className="icon-button" message="Czy usunąć ten dokument?">
+                                  <ConfirmSubmitButton className="icon-button svc-danger" message="Czy usunąć ten dokument?">
                                     <Trash2 size={13} />
                                   </ConfirmSubmitButton>
                                 </form>
-                              </div>
-                            </div>
+                              </span>
+                            </li>
                           ))}
-                        </div>
+                        </ul>
                       ) : null}
+
                       <ProofUploadButton
                         listingId={listing.id}
                         category={key}
@@ -236,45 +273,37 @@ export default async function ProofBuilderPage({
                         required={definition.required}
                       />
                       {key === "service_docs" ? (
-                        <p className="proof-doc-hint">
-                          <EyeOff size={12} /> Dokumenty są domyślnie prywatne. Zasłoń dane osobowe,
-                          jeśli chcesz udostępnić je publicznie.
+                        <p className="svc-cat-hint">
+                          <EyeOff size={12} /> Dokumenty są domyślnie prywatne. Zasłoń dane osobowe przed udostępnieniem.
                         </p>
                       ) : null}
                     </div>
                   );
                 })}
               </div>
+
               {stage === "Wady i uszkodzenia" ? (
-                <div id="wady">
+                <div id="wady" className="svc-damage">
                   <DamageMarkerTool listingId={listing.id} markers={proof.damageMarkers.map((marker) => ({ ...marker }))} />
                 </div>
               ) : null}
             </section>
-          );
-        })}
-      </div>
+          ))}
 
-      <div className="proof-final-notes">
-        <div>
-          <Info size={17} />
-          <p>
-            Nie dodawaj materiałów z innych pojazdów ani nie usuwaj oznaczeń dat. Moderacja
-            może zgłosić niezgodność, a kupujący może zgłosić podejrzenie oszustwa.
-          </p>
+          <div className="svc-rules svc-rules-wide">
+            <h3><ShieldCheck size={16} /> Zasady dokumentacji</h3>
+            <ul>
+              <li>Dodawaj tylko materiały tego pojazdu i nie usuwaj oznaczeń dat.</li>
+              <li>Proof pokazuje materiał sprzedającego — to nie certyfikacja stanu technicznego.</li>
+              <li>„Format zweryfikowany” oznacza sprawdzenie formy, nie stanu auta.</li>
+            </ul>
+            <Link href={isPublicProof ? `/samochody/${listing.slug}#proof` : `/panel/ogloszenia/${listing.id}/edytuj`}>
+              {isPublicProof ? "Zobacz publiczny profil Proof →" : "Aktywuj ogłoszenie, aby pokazać Proof →"}
+            </Link>
+          </div>
         </div>
-        <div>
-          <ShieldCheck size={17} />
-          <p>
-            Proof pokazuje wyłącznie materiał dodany przez sprzedającego. Nie jest
-            certyfikacją techniczną. Oznaczenie „Format zweryfikowany” nie potwierdza stanu pojazdu.
-          </p>
-        </div>
-        <Link href={isPublicProof ? `/samochody/${listing.slug}#proof` : `/panel/ogloszenia/${listing.id}/edytuj`} className="btn btn-dark btn-sm">
-          {isPublicProof ? <>Zobacz publiczny profil Proof <ArrowRight size={14} /></> : "Aktywuj ogłoszenie"}
-        </Link>
       </div>
-    </>
+    </ServicePage>
   );
 }
 

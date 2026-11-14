@@ -1,15 +1,22 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Camera, Check, ShieldCheck } from "lucide-react";
-import { PROOF_CATEGORIES, PROOF_REQUIRED_CATEGORIES, PROOF_STAGES, type ProofCategory } from "@/lib/constants";
+import { ArrowRight, Camera, Check, CircleDashed, ShieldCheck } from "lucide-react";
+import { PROOF_CATEGORIES, PROOF_STAGES, type ProofCategory } from "@/lib/constants";
 import { requireUser } from "@/lib/auth";
 import { getUserListings } from "@/lib/queries/listings";
 import { getProofOverview } from "@/lib/queries/proof";
 import { Badge } from "@/components/ui/badge";
-import { EmptyState } from "@/components/ui/empty-state";
 import { ProofIcon } from "@/components/ui/service-icon";
-import { ServiceCenterHeader } from "@/components/panel/service-center-header";
-import { ServiceStats } from "@/components/panel/service-stats";
+import {
+  ProgressBar,
+  ServiceEmpty,
+  ServiceHeader,
+  ServiceNotice,
+  ServicePage,
+  ServiceStats,
+  VehicleThumb,
+} from "@/components/panel/service-ui";
+import { LISTING_STATUS_META } from "@/lib/status";
 import { pluralize } from "@/lib/format";
 
 export const metadata: Metadata = {
@@ -19,183 +26,194 @@ export const metadata: Metadata = {
 
 const STAGE_HINT: Record<string, string> = {
   "Nadwozie": "Zdjęcia z czterech stron, dach, felgi i opony.",
-  "Wnętrze": "Deska, fotele, kanapa, bagażnik, kierownica i stan licznika.",
-  "Stan techniczny": "Komora silnika, uruchomienie silnika i wskaźniki na filmie.",
-  "Wady i uszkodzenia": "Zaznacz rysy i ubytki na zdjęciu. Opcjonalne.",
+  "Wnętrze": "Deska, fotele, kanapa, bagażnik, kierownica i licznik.",
+  "Stan techniczny": "Komora silnika i krótkie filmy z uruchomienia.",
+  "Wady i uszkodzenia": "Zaznacz rysy i ubytki na sylwetce auta.",
   "Filmy": "Krótki film auta z zewnątrz.",
 };
 
-function requiredForStage(stage: string): number {
-  return Object.values(PROOF_CATEGORIES).filter((category) => category.stage === stage && category.required).length;
+type StageRow = {
+  stage: string;
+  index: number;
+  required: number;
+  provided: number;
+  optional: boolean;
+  complete: boolean;
+  missing: string[];
+};
+
+function buildStages(proof: ReturnType<typeof getProofOverview>): StageRow[] {
+  const provided = new Set(proof?.media.map((item) => item.proof_category) ?? []);
+  return PROOF_STAGES.map((stage, index) => {
+    const categories = (Object.entries(PROOF_CATEGORIES) as Array<[ProofCategory, (typeof PROOF_CATEGORIES)[ProofCategory]]>)
+      .filter(([, category]) => category.stage === stage);
+    const requiredCategories = categories.filter(([, category]) => category.required);
+    const progress = proof?.stages[stage];
+    const required = progress?.required ?? requiredCategories.length;
+    const done = progress?.provided ?? 0;
+    const optional = required === 0;
+    return {
+      stage,
+      index,
+      required,
+      provided: optional ? categories.filter(([key]) => provided.has(key)).length : done,
+      optional,
+      complete: optional ? categories.some(([key]) => provided.has(key)) : done >= required,
+      missing: requiredCategories.filter(([key]) => !provided.has(key)).map(([, category]) => category.label),
+    };
+  });
 }
 
 export default async function ProofCenterPage() {
   const user = await requireUser("/panel/proof");
   const listings = getUserListings(user.id).filter((listing) => listing.status !== "removed");
-  const rows = listings.map((listing) => ({ listing, proof: getProofOverview(listing.id, { includePrivate: true }) }));
-  const firstProof = rows.find((row) => row.proof)?.proof ?? null;
-  const providedSet = new Set(firstProof?.media.map((item) => item.proof_category) ?? []);
-  const totalRequired = PROOF_REQUIRED_CATEGORIES.length;
-
-  const stageRows = PROOF_STAGES.map((stage) => {
-    const progress = firstProof?.stages[stage];
-    const required = progress?.required ?? requiredForStage(stage);
-    const provided = progress?.provided ?? 0;
-    const optional = required === 0;
-    const missing = Object.entries(PROOF_CATEGORIES)
-      .filter(([key, category]) => category.stage === stage && category.required && !providedSet.has(key))
-      .map(([key]) => PROOF_CATEGORIES[key as ProofCategory].label);
-    return { stage, required, provided, optional, complete: optional ? provided > 0 : provided >= required, missing };
+  const rows = listings.map((listing) => {
+    const proof = getProofOverview(listing.id, { includePrivate: true });
+    const stages = buildStages(proof);
+    return { listing, proof, stages, completeness: proof?.completeness ?? 0 };
   });
-  const nextStage = stageRows.find((row) => !row.complete && !row.optional) ?? null;
-  const doneStages = stageRows.filter((row) => row.complete && !row.optional).length;
-  const requiredStages = stageRows.filter((row) => !row.optional).length;
-  const targetListing = rows.find((row) => row.proof && row.proof.completeness < 100)?.listing ?? rows[0]?.listing ?? null;
-  const incompleteProofs = rows.filter(({ proof }) => !proof || proof.completeness < 100).length;
-  const completeProofs = rows.filter(({ proof }) => proof?.completeness === 100).length;
+  const incomplete = rows.filter((row) => row.completeness < 100);
+  const complete = rows.filter((row) => row.completeness === 100);
+  // Następny krok: najpierw aktywne ogłoszenia, potem te najbliżej ukończenia.
+  const target = incomplete
+    .slice()
+    .sort((a, b) => Number(b.listing.status === "active") - Number(a.listing.status === "active") || b.completeness - a.completeness)[0];
+  const nextStage = target?.stages.find((row) => !row.optional && !row.complete) ?? null;
 
   return (
-    <div className="pv3-service-page tone-proof">
-      <ServiceCenterHeader
-        tone="proof"
-        icon={<ProofIcon size={23} />}
-        title="Brykado Proof"
-        description="Zdjęcia, filmy i zaznaczone wady poukładane w pięciu etapach. Proof nie jest certyfikacją techniczną ani wyceną."
+    <ServicePage tone="proof">
+      <ServiceHeader
+        icon={<ProofIcon size={26} />}
+        eyebrow="Brykado Proof"
+        title="Dokumentacja stanu aut"
+        description="Zdjęcia, filmy i zaznaczone wady uporządkowane w pięciu etapach. Kupujący widzą, co dokładnie pokazałeś — to nie jest certyfikacja techniczna."
         actions={
-          <>
-            <Link href="/proof" className="btn btn-outline">
-              Jak działa Proof <ArrowRight size={14} />
-            </Link>
-          </>
+          <Link href="/proof" className="btn btn-outline">
+            Jak działa Proof <ArrowRight size={14} />
+          </Link>
         }
       />
 
-      <ServiceStats
-        tone="proof"
-        items={[
-          {
-            icon: <ProofIcon size={17} />,
-            value: listings.length,
-            label: pluralize(listings.length, "pojazd", "pojazdy", "pojazdów"),
-          },
-          {
-            icon: <Camera size={17} />,
-            value: incompleteProofs,
-            label: pluralize(incompleteProofs, "dokumentacja do uzupełnienia", "dokumentacje do uzupełnienia", "dokumentacji do uzupełnienia"),
-          },
-          {
-            icon: <Check size={17} />,
-            value: completeProofs,
-            label: pluralize(completeProofs, "kompletna dokumentacja", "kompletne dokumentacje", "kompletnych dokumentacji"),
-          },
-        ]}
-      />
-
       {listings.length ? (
-        <section className="pv2-proof-next" aria-labelledby="pv2-proof-next-title">
-          <div className="pv2-proof-next-head">
-            <span className="pv2-eyebrow">Następny krok</span>
-            <h2 id="pv2-proof-next-title">
-              {nextStage ? `Uzupełnij: ${nextStage.stage.toLowerCase()}` : "Dokumentacja kompletna"}
+        <ServiceStats
+          items={[
+            {
+              icon: <Camera size={18} />,
+              value: incomplete.length,
+              label: pluralize(incomplete.length, "auto do uzupełnienia", "auta do uzupełnienia", "aut do uzupełnienia"),
+              highlight: incomplete.length > 0,
+            },
+            {
+              icon: <Check size={18} />,
+              value: complete.length,
+              label: pluralize(complete.length, "kompletna dokumentacja", "kompletne dokumentacje", "kompletnych dokumentacji"),
+            },
+            {
+              icon: <ProofIcon size={18} />,
+              value: listings.length,
+              label: pluralize(listings.length, "pojazd w panelu", "pojazdy w panelu", "pojazdów w panelu"),
+            },
+          ]}
+        />
+      ) : null}
+
+      {target && nextStage ? (
+        <section className="svc-next" aria-labelledby="proof-next-title">
+          <VehicleThumb src={target.listing.primary_image} fallback={<ProofIcon size={22} />} />
+          <div className="svc-next-copy">
+            <span className="svc-eyebrow">Następny krok · {target.listing.brand} {target.listing.model}</span>
+            <h2 id="proof-next-title">
+              Etap {nextStage.index + 1}: {nextStage.stage}
             </h2>
-            <p>
-              {nextStage
-                ? `${STAGE_HINT[nextStage.stage]} Zostało ${nextStage.missing.length} ${pluralize(nextStage.missing.length, "zdjęcie", "zdjęcia", "zdjęć")}.`
-                : "Masz komplet wymaganych materiałów. Możesz dodać wady i dodatkowe filmy."}
-            </p>
-            {targetListing ? (
-              <Link href={`/panel/proof/${targetListing.id}`} className="btn btn-primary btn-sm">
-                <Camera size={15} /> Dodaj materiały <ArrowRight size={14} />
-              </Link>
+            <p>{STAGE_HINT[nextStage.stage]}</p>
+            {nextStage.missing.length ? (
+              <ul className="svc-chips" aria-label="Brakujące materiały">
+                {nextStage.missing.map((label) => <li key={label}>{label}</li>)}
+              </ul>
             ) : null}
           </div>
-          <div className="pv2-proof-progress">
-            <div className="pv2-proof-progress-head">
-              <span>Wymagane etapy</span>
-              <strong>{doneStages}/{requiredStages}</strong>
+          <div className="svc-next-action">
+            <div className="svc-next-progress">
+              <strong>{target.completeness}%</strong>
+              <ProgressBar value={target.completeness} label="Kompletność dokumentacji" />
             </div>
-            <div className="pv2-proof-bar" aria-hidden="true">
-              <span style={{ width: `${requiredStages ? Math.round((doneStages / requiredStages) * 100) : 0}%` }} />
-            </div>
-            <ul className="pv2-proof-checklist">
-              {stageRows.map((row) => (
-                <li className={row.complete ? "done" : ""} key={row.stage}>
-                  <span className="pv2-check">{row.complete ? <Check size={12} /> : null}</span>
-                  <span className="pv2-proof-stage-name">{row.stage}</span>
-                  <span className="pv2-proof-stage-count">{row.optional ? "opcjonalne" : `${row.provided}/${row.required}`}</span>
-                </li>
-              ))}
-            </ul>
-            <p className="pv2-proof-foot">Razem {totalRequired} materiałów wymaganych na jedno auto.</p>
+            <Link href={`/panel/proof/${target.listing.id}#proof-stage-${nextStage.index + 1}`} className="btn btn-primary">
+              <Camera size={15} /> Dodaj materiały
+            </Link>
           </div>
         </section>
       ) : null}
 
-      <div className="pv2-proof-list-head">
-        <h2>Twoje samochody</h2>
-        <span>{listings.length} {pluralize(listings.length, "pojazd", "pojazdy", "pojazdów")}</span>
-      </div>
-
-      <div className="proof-vehicle-grid">
-        {rows.map(({ listing, proof }) => {
-          const stageList = PROOF_STAGES.map((stage) => {
-            const progress = proof?.stages[stage];
-            const required = progress?.required ?? requiredForStage(stage);
-            const provided = progress?.provided ?? 0;
-            const optional = required === 0;
-            return { stage, required, provided, complete: optional ? provided > 0 : provided >= required };
-          });
-          const incomplete = stageList.filter((item) => !item.complete && item.required > 0);
-          return (
-            <article className="proof-vehicle-card" key={listing.id}>
-              <div className="proof-vehicle-card-head">
-                <span className="proof-vehicle-icon"><ProofIcon size={19} /></span>
-                <div>
-                  <strong>{listing.brand} {listing.model}</strong>
-                  <span>{listing.year} · {listing.location_city}</span>
-                </div>
-                <Badge tone={proof?.completeness === 100 ? "mint" : "neutral"}>
-                  {proof?.completeness === 100 ? "Kompletna" : `${proof?.completeness ?? 0}%`}
-                </Badge>
-              </div>
-              <div className="pv2-card-checklist">
-                {stageList.map((item) => (
-                  <div className={item.complete ? "done" : ""} key={item.stage}>
-                    <span className="pv2-check">{item.complete ? <Check size={11} /> : null}</span>
-                    <span>{item.stage}</span>
-                    <small>{item.required === 0 ? "opcjonalne" : `${item.provided}/${item.required}`}</small>
+      {rows.length ? (
+        <>
+          <div className="svc-section-title">
+            <h2>Twoje auta</h2>
+            <span>{listings.length} {pluralize(listings.length, "pojazd", "pojazdy", "pojazdów")}</span>
+          </div>
+          <ul className="svc-proof-grid">
+            {rows.map(({ listing, stages, completeness }) => {
+              const done = completeness === 100;
+              const todo = stages.filter((row) => !row.optional && !row.complete);
+              return (
+                <li key={listing.id} className={`svc-proof-card${done ? " is-done" : ""}`}>
+                  <div className="svc-proof-card-head">
+                    <VehicleThumb src={listing.primary_image} fallback={<ProofIcon size={20} />} />
+                    <div>
+                      <h3>
+                        <Link href={`/panel/proof/${listing.id}`}>{listing.brand} {listing.model}</Link>
+                      </h3>
+                      <span>
+                        {listing.year} · {listing.location_city}
+                        {listing.status !== "active" ? ` · ${LISTING_STATUS_META[listing.status]?.label || listing.status}` : ""}
+                      </span>
+                    </div>
+                    <Badge tone={done ? "mint" : completeness > 0 ? "proof" : "neutral"}>
+                      {done ? "Kompletna" : completeness > 0 ? `${completeness}%` : "Nie rozpoczęto"}
+                    </Badge>
                   </div>
-                ))}
-              </div>
-              <div className="pv2-card-next">
-                {incomplete.length
-                  ? <span>Do zrobienia: {incomplete.map((item) => item.stage.toLowerCase()).join(", ")}</span>
-                  : <span>Wymagane materiały dodane.</span>}
-              </div>
-              <div className="proof-vehicle-card-actions">
-                <Link href={`/panel/proof/${listing.id}`} className="btn btn-primary btn-sm">
-                  {incomplete.length ? "Uzupełnij" : "Przejrzyj"} <ArrowRight size={13} />
-                </Link>
-                <Link href={`/samochody/${listing.slug}`} className="btn btn-ghost btn-sm">Karta auta</Link>
-              </div>
-            </article>
-          );
-        })}
-      </div>
-
-      {!listings.length ? (
-        <EmptyState
-          icon={<Camera size={25} />}
-          title="Nie masz jeszcze samochodu do udokumentowania"
+                  <ProgressBar value={completeness} label={`Kompletność: ${listing.brand} ${listing.model}`} />
+                  <ol className="svc-stage-pills">
+                    {stages.map((row) => (
+                      <li
+                        key={row.stage}
+                        className={row.complete ? "is-done" : row.optional ? "is-optional" : row.provided > 0 ? "is-partial" : ""}
+                        title={row.optional ? `${row.stage}: opcjonalne` : `${row.stage}: ${row.provided}/${row.required}`}
+                      >
+                        <span className="svc-stage-pill-icon">
+                          {row.complete ? <Check size={11} /> : <CircleDashed size={11} />}
+                        </span>
+                        <span className="svc-stage-pill-name">{row.stage}</span>
+                        <small>{row.optional ? "opcj." : `${row.provided}/${row.required}`}</small>
+                      </li>
+                    ))}
+                  </ol>
+                  <div className="svc-proof-card-foot">
+                    <span>
+                      {todo.length
+                        ? `Zostało: ${todo.map((row) => row.stage.toLowerCase()).join(", ")}`
+                        : "Wszystkie wymagane materiały dodane"}
+                    </span>
+                    <Link href={`/panel/proof/${listing.id}`} className={`btn btn-sm ${done ? "btn-outline" : "btn-primary"}`}>
+                      {done ? "Zarządzaj" : completeness > 0 ? "Uzupełnij" : "Rozpocznij"} <ArrowRight size={14} />
+                    </Link>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </>
+      ) : (
+        <ServiceEmpty
+          icon={<Camera size={24} />}
+          title="Nie masz jeszcze auta do udokumentowania"
           description="Dodaj ogłoszenie, a potem wróć tutaj. Dokumentacja jest opcjonalna i nie blokuje publikacji."
-          action={{ href: "/wystaw", label: "Dodaj samochód" }}
+          actions={<Link href="/wystaw" className="btn btn-primary btn-sm">Dodaj samochód</Link>}
         />
-      ) : null}
+      )}
 
-      <div className="pv2-note pv3-service-note">
-        <ShieldCheck size={15} />
-        <span>Materiały są podpisane jako dodane przez sprzedającego. Weryfikację formatu wykonuje moderator; Proof nie zastępuje oględzin ani ekspertyzy.</span>
-      </div>
-    </div>
+      <ServiceNotice icon={<ShieldCheck size={16} />}>
+        Materiały są oznaczone jako dodane przez sprzedającego. Moderator sprawdza tylko format — Proof nie zastępuje oględzin ani ekspertyzy.
+      </ServiceNotice>
+    </ServicePage>
   );
 }

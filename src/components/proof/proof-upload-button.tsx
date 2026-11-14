@@ -108,11 +108,10 @@ export function ProofUploadButton({
         {uploading ? "Dodawanie…" : success ? "Dodano" : `Dodaj ${kind === "video" ? "film" : kind === "document" ? "dokument" : "zdjęcie"}`}
       </button>
       <span className="proof-upload-hint">
-        {required ? "Materiał wymagany do pełnej dokumentacji" : "Materiał opcjonalny"} ·{" "}
-        {kind === "video" ? "MP4/WebM, maks. 60 MB" : kind === "document" ? "PDF, maks. 12 MB" : "JPG/PNG/WebP/AVIF, maks. 12 MB"}
+        {kind === "video" ? "MP4 lub WebM, do 60 MB" : kind === "document" ? "PDF, do 12 MB" : "JPG, PNG, WebP lub AVIF, do 12 MB"}
       </span>
       {error ? <span className="proof-upload-error">{error}</span> : null}
-      <span className="sr-only">{label}</span>
+      <span className="sr-only">{label}{required ? " — materiał wymagany" : " — materiał opcjonalny"}</span>
     </div>
   );
 }
